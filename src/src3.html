@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Italian Wine Wars</title>
+<meta name="claude:search" content="An interactive, irreverent Christmas Eve wine tasting guide: eleven wines from Champagne and Italy in three acts, each with a map that glides to where it's made, the story, why it's in your glass, critic and Vivino ratings, and a food pairing. Guests scan a QR code and vote from their phones on full-screen polls with funny answers, followed by round rankings and a France vs. Italy scoreboard.">
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE party: irreverent, warm, a little cheeky, still teaching something
+   IDEA a family game show built on a wine map: story, sip, vote, scoreboard
+   PICTURE a tinted map of France and Italy that glides to each wine; full-screen vote boards
+   COLOUR claret night ground, champagne gold for what matters, French blue vs Italian green
+   TYPE DM Serif Display + Figtree
+   LAYOUT bar with title and 11 glasses; map left, story right; polls take the whole screen */
+:root{color-scheme:dark;--bg:#1d0810;--panel:#2a0f19;--panel2:#361522;--line:#4e2433;--ink:#f7ede0;--mute:#cbb5a6;--gold:#ecc96f;--fr:#7fa6ff;--it:#46c487;--red:#e8646a;--sea:#14060b;--land:#331620;--frl:#2e2741;--itl:#20352a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.3vw,44px);margin-bottom:.3em}
+h3{font-size:21px;margin:.9em 0 .3em}
+p{margin:.5em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;padding:10px max(2vw,16px);border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.brand{font-family:"DM Serif Display",serif;font-size:21px;white-space:nowrap;background:none;border:0;padding:0}
+.actlbl{color:var(--mute);font-size:14px;white-space:nowrap}
+.glasses{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.gl{width:30px;height:40px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:6px}
+.gl svg{width:22px;height:34px}
+.gl.cur{background:var(--panel2)}
+.joinb{border:1px solid var(--gold);background:none;color:var(--gold);border-radius:99px;padding:6px 14px;font-weight:700;min-height:40px;white-space:nowrap}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);overflow:hidden;min-height:0}
+.vis{position:relative;background:var(--sea);min-height:0;overflow:hidden}
+#mapsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene{position:absolute;left:0;right:0;top:0;height:58%;display:none;overflow:hidden;border-bottom:2px solid var(--gold)}
+#scene svg{width:100%;height:100%;display:block}
+.vis.withscene #scene{display:block}
+.vis.withscene #mapsvg{top:58%;height:42%}
+#scene .cap{position:absolute;left:12px;bottom:10px;background:#1d0810cc;color:var(--ink);font-size:14px;padding:4px 10px;border-radius:99px}
+#art{position:absolute;inset:0;overflow:auto;padding:clamp(16px,3vw,40px);display:none;background:radial-gradient(120% 90% at 30% 20%,#3a1424,var(--sea))}
+#art.on{display:flex}
+#art>div{margin:auto;width:100%;max-width:620px}
+.txt{overflow-y:auto;padding:clamp(20px,2.6vw,40px);min-height:0}
+.kick{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:6px}
+.where{color:var(--mute);margin:-2px 0 10px;font-size:15px}
+.lead{font-size:19px}
+.why{background:var(--gold);color:#2a1205;border-radius:14px;padding:12px 16px;margin:12px 0}
+.why b{display:block;font-size:13px;letter-spacing:.02em;opacity:.75}
+ul.pts{padding-left:1.1em;margin:.5em 0}ul.pts li{margin:.3em 0}
+.fact{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:12px 0;color:#efe0cf}
+.fact b{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.4em 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
+.food{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.food b{color:var(--gold)}
+.qs{color:#efe0cf;font-style:italic;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.reveal{border:1px dashed var(--gold);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;min-height:48px;margin:10px 0}
+.reveal span{display:none;margin-top:6px;color:var(--gold)}
+.reveal[aria-expanded=true] span{display:block}
+.foot{display:flex;gap:10px;align-items:center;padding:10px max(2vw,16px);border-top:1px solid var(--line);background:var(--bg)}
+.nav{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 18px;min-height:46px;font-weight:700}
+.nav.next{margin-left:auto;background:var(--gold);color:#2a1205;border-color:var(--gold)}
+.nav:disabled{opacity:.35;cursor:default}
+.hostb{background:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:46px;color:var(--mute)}
+.stepn{color:var(--mute);font-size:14px;white-space:nowrap}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:72vh;background:#24101a;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;z-index:20;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet header{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.sheet header b{font-family:"DM Serif Display",serif;font-size:22px;font-weight:400}
+.sheet header button{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 14px}
+.sheet .body{overflow-y:auto;padding:8px clamp(18px,4vw,60px) 30px;font-size:19px;line-height:1.6;max-width:820px}
+.modal{position:fixed;inset:0;background:#0b0306e6;z-index:30;display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:24px;max-width:460px;width:100%;text-align:center}
+.qr{background:#fff;border-radius:14px;padding:14px;width:min(300px,70vw);margin:12px auto}
+.qr svg{display:block;width:100%;height:auto}
+.url{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+/* map */
+.cty{fill:var(--land);stroke:#5a2b3a;stroke-width:.6}
+.cty.fr{fill:var(--frl)}.cty.it{fill:var(--itl)}
+.rg{fill:transparent;stroke:#3f6a52;stroke-width:.4}
+.rg.hi{fill:#ecc96f33;stroke:var(--gold);stroke-width:1}
+.lake{fill:var(--sea)}
+#mapsvg text{paint-order:stroke;stroke:var(--sea);stroke-linejoin:round;font-family:Figtree,sans-serif}
+.lb-city{fill:var(--mute)}.lb-place{fill:var(--gold);font-weight:700}.lb-big{fill:#ffffff38;stroke:none!important;font-family:"DM Serif Display",serif!important}
+.lb-sea{fill:#7a4a5a;font-style:italic}
+.route{fill:none;stroke:var(--gold);opacity:.35}
+.route.done{opacity:.9;stroke-dasharray:none}
+.pin{fill:var(--panel2);stroke:var(--gold)}
+.pin.done{fill:var(--gold)}
+.curpin{fill:var(--gold);stroke:#2a1205}
+.curnum{fill:#2a1205;font-weight:700;stroke:none!important}
+.pulse{fill:none;stroke:var(--gold);animation:pul 2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.sheet,.prog i{transition:none}}
+/* ratings + diagrams */
+.rate{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge b{display:block;font-family:"DM Serif Display",serif;font-size:42px;line-height:1;color:var(--gold)}
+.badge span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.badge.viv b{color:#f2a3b0}
+.stars{color:#f2a3b0;letter-spacing:2px;font-size:15px}
+.rnote{font-size:13px;color:var(--mute);margin-top:8px}
+.mini{margin-top:22px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;text-align:center}
+.cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.cmp td,.cmp th{border-top:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.cmp th{color:var(--mute);font-weight:500;width:30%}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .yr{font-family:"DM Serif Display",serif;font-size:26px;line-height:1;color:var(--gold);white-space:nowrap}
+.tl .tx span{color:var(--mute);font-size:15px}
+.pyr{display:grid;gap:6px;justify-items:center}
+.pyr div{padding:8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);text-align:center;font-size:14px}
+.pyr div b{display:block;font-size:17px}
+.pyr div.hi{background:var(--gold);color:#2a1205;border-color:var(--gold)}
+.mark{display:inline-block;margin-top:3px;background:#2a1205;color:var(--gold);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:10em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+.bar{height:22px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--gold);transition:width .6s}
+.row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center}
+.gauges svg{width:100%;max-width:220px;height:auto}
+.big{font-family:"DM Serif Display",serif;font-size:clamp(40px,5.4vw,72px);line-height:1;margin:.1em 0 .25em}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.acts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.acts b{display:block;font-family:"DM Serif Display",serif;font-size:34px;color:var(--gold);line-height:1}
+.cta{background:var(--gold);color:#2a1205;border:0;border-radius:12px;padding:14px 24px;font-weight:800;font-size:18px;min-height:52px}
+.cta.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
+.ll{list-style:none;padding:0;margin:10px 0}
+.ll li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.ll .n{font-family:"DM Serif Display",serif;color:var(--gold);font-size:22px;width:1.4em;flex:none}
+/* full-screen polls */
+#pollv{display:none;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);background:radial-gradient(90% 70% at 50% 0%,#3a1424,var(--bg))}
+body.pollmode main{display:none}
+body.pollmode #pollv{display:block}
+.pv{max-width:1100px;margin:0 auto}
+.pv h1{font-size:clamp(36px,4.6vw,64px);margin:4px 0 6px}
+.pv .sub{color:var(--mute);font-size:18px;margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ob{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:clamp(18px,1.8vw,24px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.ob .k{font-family:"DM Serif Display",serif;color:var(--gold);font-size:30px;line-height:1}
+.state{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:22px 0 6px}
+.count{font-family:"DM Serif Display",serif;font-size:clamp(64px,8vw,110px);line-height:.9;color:var(--gold)}
+.res{display:grid;gap:12px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end;font-size:clamp(17px,1.6vw,22px)}
+.rr .bar{grid-column:1/-1;height:26px}
+.rr .n{font-family:"DM Serif Display",serif;font-size:30px;line-height:1;color:var(--gold)}
+.rr .who{grid-column:1/-1;color:var(--mute);font-size:15px;margin-top:-2px}
+.rr.top .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}
+.score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:18px 0}
+.score .big{margin:0;color:var(--gold)}
+.vs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.vs2 div{border-radius:16px;padding:16px;text-align:center}
+.vs2 .f{background:#7fa6ff22;border:1px solid var(--fr)}.vs2 .i{background:#46c48722;border:1px solid var(--it)}
+.vs2 b{display:block;font-family:"DM Serif Display",serif;font-size:clamp(44px,6vw,80px);line-height:1}
+.note{color:var(--mute);font-size:14px}
+.tally{display:inline-flex;gap:6px;align-items:center}
+.tally button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;min-width:40px;min-height:40px}
+/* guest phone view */
+body.guest{display:block;overflow:auto;height:auto;min-height:100%}
+body.guest .top,body.guest main,body.guest .foot,body.guest .prog,body.guest #pollv{display:none!important}
+#guest{display:none;max-width:560px;margin:0 auto;padding:18px 16px 60px}
+body.guest #guest{display:block}
+#guest h1{font-size:32px;margin:6px 0 4px}
+#guest input{font:inherit;font-size:17px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
+.opt[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
+@media(max-width:860px){
+ body{overflow:auto;height:auto;display:block}
+ main{display:block;overflow:visible}
+ .vis{height:44svh;min-height:280px}
+ .txt{overflow:visible}
+ .foot{position:sticky;bottom:0;z-index:5}
+ .top{position:sticky;top:0;z-index:6}
+ .opts{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+ .glasses{margin-left:0;width:100%;justify-content:space-between}
+ .gl{width:24px}.gl svg{width:18px}
+ .actlbl,.stepn{display:none}
+ .row{grid-template-columns:7.5em minmax(0,1fr) 3.6em;font-size:14px}
+ .acts{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="prog"><i id="prog"></i></div>
+<header class="top">
+ <button class="brand" id="home">The Italian Wine Wars</button>
+ <span class="actlbl" id="actlbl"></span>
+ <nav class="glasses" id="glasses" aria-label="Jump to a wine"></nav>
+ <button class="joinb" id="joinb">Join &amp; vote</button>
+</header>
+<main>
+ <section class="vis" aria-label="Picture"><div id="scene"></div><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg><div id="art"></div></section>
+ <section class="txt" id="txt" aria-live="polite"></section>
+</main>
+<section id="pollv" aria-live="polite"></section>
+<footer class="foot">
+ <button class="nav" id="prev">Back</button>
+ <button class="hostb" id="hostb" aria-expanded="false">Host script</button>
+ <span class="stepn" id="stepn"></span>
+ <button class="nav next" id="next">Next</button>
+</footer>
+<div class="sheet" id="sheet" role="dialog" aria-label="Read-aloud host script"><header><b>Host script</b><button id="sheetx">Close</button></header><div class="body" id="sheetb"></div></div>
+<div class="modal" id="modal" role="dialog" aria-label="Join the vote"><div class="box">
+ <h2 style="font-size:34px">Grab your phone</h2>
+ <p>Scan, type your name, vote. No account, no app, no excuses.</p>
+ <div class="qr"><!--QR--></div>
+ <p class="url">JOINURL</p>
+ <p><button class="chip" id="resetv">Clear all votes (after a test run)</button></p>
+ <button class="cta" id="modalx">Back to the tasting</button>
+</div></div>
+<div id="guest"></div>
+
+<script>
+{
+const MAP=/*MAP*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- the wines ---------- */
+const CRITIC={JS:'James Suckling',WS:'Wine Spectator',WA:'Wine Advocate',RP:'Robert Parker',WE:'Wine Enthusiast',D:'Decanter',V:'Vinous',JD:'Jeb Dunnuck','W&S':'Wine & Spirits',TP:'Tasting Panel',G:'Gambero Rosso',BH:'Burghound',WW:'Wine & Spirits'};
+const W={
+1:{short:'Laurent-Perrier 2018',name:'Laurent-Perrier Brut Millésimé 2018',where:'Champagne, France',c:'fr',pin:'lp',food:'Kettle-cooked potato chips',
+ opts:['Merry Christmas to ME. Fill the bathtub.','Classy. I suddenly own a yacht.',"It's bubbly. I'm mostly here for the chips.",'Tastes like a very fancy headache.'],
+ taste:['Citrus','Pear','Stone fruit','Biscuit','Brioche'],rt:null},
+2:{short:'Delamotte 2018',name:'Delamotte Blanc de Blancs 2018',where:'Côte des Blancs, Champagne, France',c:'fr',pin:'dm',food:'Parmigiano-Reggiano',
+ opts:['I would trade a sibling for this.','Crisp and fancy. My pinky is up.','Fine, but I miss wine #1.','Tastes like licking a chalkboard.'],
+ taste:['Lemon','Grapefruit','Green apple','Chalk','Hazelnut'],rt:null},
+3:{short:'Nino Franco Rustico',name:'Nino Franco Rustico Valdobbiadene Prosecco Superiore',where:'Valdobbiadene, Veneto, Italy',c:'it',pin:'nf',food:'Marinated Italian olives',
+ opts:['Brunch me forever.','Happy. Bubbly. Uncomplicated. Like me.','Grown-up grape soda.','Save it for the mimosas.'],
+ taste:['Pear','Green apple','Peach','Flowers'],rt:null},
+4:{short:"Berlucchi '61",name:"Berlucchi '61 Extra Brut Franciacorta",where:'Franciacorta, Lombardy, Italy',c:'it',pin:'gb',food:'Prosciutto',
+ opts:['TAKE THAT, FRANCE!','The count can play piano at my house anytime.','Nice try, Italy. Close, but no Champagne.','He should have just fixed the white wine.'],
+ taste:['Lemon','Apple','Almond','Toast'],rt:null},
+5:{short:'Barone Pizzini Satèn',name:'Barone Pizzini Franciacorta Satèn 2019',where:'Franciacorta, Lombardy, Italy',c:'it',pin:'bp',food:'Burrata on crostini',
+ opts:['Silky. I want pajamas made of this.','Soft bubbles, soft heart.','Wait, where did the bubbles go?','Flat. Like my New Year\'s resolutions.'],
+ taste:['White flowers','Citrus','Ripe apple','Pastry','Silky'],rt:null},
+6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Pecorino Toscano',
+ opts:["Dante was right. I'd do Purgatory for this.",'Build this wine a tower.','Nice, but the pope can keep it.','Tastes like a medieval tax bill.'],
+ taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
+7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Chilled shrimp',
+ opts:['Basic and proud. Hand me the bottle.','Pool party in a glass. In December.',"It's... wet.",'Tastes like a dentist office holiday party.'],
+ taste:['Green apple','Pear','Lemon','Crisp'],rt:null},
+8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Mushroom crostini',
+ opts:['Bring me a checkered tablecloth and leave me alone.','The rooster earned his breakfast.','Fine. Very... red.','Tastes like a cheap straw bottle in disguise.'],
+ taste:['Sour cherry','Red berries','Herbs','Leather'],rt:null},
+9:{short:'Altesino Brunello',name:'Altesino Brunello di Montalcino 2021',where:'Montalcino, Tuscany, Italy',c:'it',pin:'al',food:'Aged Pecorino Toscano',
+ opts:['Worth the five-year wait. I would have waited ten.',"Fancy. I'm sitting up straighter.","Expensive Chianti. Don't tell anyone.",'Five years for THIS?'],
+ taste:['Dark cherry','Dried flowers','Leather','Tobacco'],rt:null},
+10:{short:'Elio Altare Barolo',name:'Elio Altare Barolo 2022',where:'La Morra, Piedmont, Italy',c:'it',pin:'ea',food:'Truffle or mushroom crostini',
+ opts:["Hand me a chainsaw. I'm converted.",'Tar and roses and I am in love.','My gums have filed a complaint.','Disinherit this one.'],
+ taste:['Rose petals','Cherry','Licorice','Tar'],rt:null},
+11:{short:'Guidalberto 2024',name:'Tenuta San Guido Guidalberto 2024',where:'Bolgheri, Tuscany, Italy',c:'it',pin:'sg',food:'Thinly sliced roast beef with rosemary',
+ opts:['"Table wine" my foot. This is royalty.','Smooth operator.','Tastes like a French wine that got lost.','Sorry, Marquis. Should have planted Sangiovese.'],
+ taste:['Blackcurrant','Plum','Cedar','Herbs'],rt:null}
+};
+const RT={
+1:{critics:[['V',91]],viv:[4.3,''],note:'Few critics have scored the 2018 yet. Vivino score is for the 2018.'},
+2:{critics:[['WS',95],['JD',94],['V',91]],viv:[4.2,'161']},
+3:{critics:[['TP',95],['WE',93],['V',91],['JS',90]],viv:[3.9,'10,900+']},
+4:{critics:[['JS',92],['V',92],['D',91]],viv:[4.0,'2,450']},
+5:{critics:[['WE',92]],viv:[3.9,'681']},
+6:{critics:[['WS',91]],viv:[4.0,'about 60']},
+7:{critics:[],viv:[3.9,'800+'],note:'Critics barely bother scoring it. Millions of people buy it anyway. Make of that what you will.'},
+8:{critics:[['V',93],['JS',91],['D',91]],viv:[3.8,'33']},
+9:{critics:[['JS',95],['WS',94],['JD',94],['D',93]],viv:[4.2,'163']},
+10:{critics:[['JD',94],['WA',93],['D',91]],viv:[4.3,'7,100+'],note:'Vivino score covers all vintages of this wine; the 2022 is too new.'},
+11:{critics:[['JS',95],['D',93],['WA',92],['WS',91]],viv:[4.2,'about 100']}
+};for(const k in RT)W[k].rt=RT[k];
+const GROUPS={sparkling:{t:'Bubbles',w:[1,2,3,4,5]},white:{t:'Whites',w:[6,7]},red:{t:'Reds',w:[8,9,10,11]}};
+const ORDER=[1,2,3,4,5,6,7,8,9,10,11];
+
+/* ---------- small pictures ---------- */
+const glassIco=(fill,c)=>`<svg viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${fill}" stroke="${c}" stroke-width="1.5"/><path d="M11 17v12M5 31h12" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const tl=items=>`<ul class="tl">${items.map(([y,b,s])=>`<li><span class="yr">${y}</span><span class="tx"><b>${b}</b><br><span>${s||''}</span></span></li>`).join('')}</ul>`;
+const rows=(data,max)=>`<div class="rows">${data.map(([l,v,c,lab])=>`<div class="row"><span>${l}</span><span class="bar"><i style="width:${Math.max(0,v/max*100).toFixed(1)}%;background:${c||'var(--gold)'}"></i></span><span class="v">${lab}</span></div>`).join('')}</div>`;
+function ratings(n){const r=W[n].rt;
+ if(!r||(!r.critics?.length&&!r.viv))return `<div class="card"><b>Ratings</b><p class="note">No published scores found for this bottle. You're the critics tonight.</p></div>`;
+ const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
+ const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?', '+esc(r.viv[1])+' ratings':''}</span></div>`:'';
+ return `<div><h3 style="margin-top:0">What the pros (and the internet) say</h3><div class="rate">${b}${v}</div>${r.note?`<p class="rnote">${esc(r.note)}</p>`:''}</div>`}
+const MINI={
+ tank:`<div class="duo"><div><svg viewBox="0 0 120 150" style="height:110px" aria-hidden="true"><path d="M20 30Q20 8 60 8Q100 8 100 30V140H20Z" fill="#b9c2c6"/><rect x="30" y="44" width="60" height="88" rx="4" fill="#e7e0a8"/>${Array.from({length:12},(_,i)=>`<circle cx="${36+(i*23)%48}" cy="${52+(i*37)%72}" r="${2+i%3}" fill="#fff9"/>`).join('')}</svg><b style="display:block">Prosecco</b><span class="note">One giant tank. Weeks. Fresh fruit.</span></div><div><svg viewBox="0 0 120 150" style="height:110px" aria-hidden="true">${Array.from({length:8},(_,i)=>`<g transform="translate(${10+(i%4)*26} ${i<4?10:78})"><path d="M8 0h6v18q6 6 6 14v30H2V32q0-8 6-14z" fill="#1f3a28"/><circle cx="11" cy="44" r="2" fill="#fff9"/></g>`).join('')}</svg><b style="display:block">Champagne</b><span class="note">Every single bottle. Years. Toast and brioche.</span></div></div>`,
+ pinot:`<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;text-align:center">${[['#c8794e','Days on the skins','Ramato (copper)'],['#e7b28e','A few hours','Salmon'],['#efe6b4','Pressed at once','Santa Margherita, 1961']].map(([c,a,b])=>`<div style="width:130px"><svg viewBox="0 0 40 60" style="width:44px" aria-hidden="true"><path d="M6 4h28c0 18-5 26-14 27C11 30 6 22 6 4z" fill="${c}" stroke="#f7ede0" stroke-width="1.5"/><path d="M20 31v20M11 55h18" stroke="#f7ede0" stroke-width="1.5"/></svg><b style="display:block;font-size:15px">${a}</b><span class="note">${b}</span></div>`).join('')}</div>`,
+ aging:rows([['Chianti Classico',12,'#46c487','~1 yr'],['Barolo',38,'#46c487','38 mo'],['Brunello',52,'#ecc96f','~4.3 yrs']],60)+`<p class="note">Minimum wait before it can be sold. Our 2021 Brunello became legal in January 2026.</p>`,
+ barrel:(()=>{const br=(w,lab,sub)=>`<div><svg viewBox="-60 -60 120 120" style="width:${w}px" aria-hidden="true"><ellipse rx="46" ry="54" fill="#8a5a34"/>${[-30,-10,10,30].map(x=>`<path d="M${x} -52Q${x*1.15} 0 ${x} 52" stroke="#5a3a20" stroke-width="2" fill="none"/>`).join('')}<path d="M-46 -24Q0 -30 46 -24M-46 24Q0 30 46 24" stroke="#2b2b2b" stroke-width="5" fill="none"/></svg><b style="display:block">${lab}</b><span class="note">${sub}</span></div>`;return `<div class="duo" style="align-items:end">${br(140,"Dad's botte",'~2,500 L')}${br(63,"Elio's barrique",'225 L')}</div><p class="note" style="text-align:center">Drawn to true relative size</p>`})(),
+ ladder:`<div class="pyr">${[['DOCG','The VIP list'],['DOC','Protected, with rules'],['IGT','Created 1992. Guidalberto lives here'],['Vino da Tavola','"Table wine". Sassicaia started here']].map(([n,s],i)=>`<div class="${i>1?'hi':''}" style="width:${46+i*18}%"><b>${n}</b>${s}</div>`).join('')}</div>`
+};
+
+/*SCENES*/
+/* ---------- map ---------- */
+/*MAPCODE*/
+
+/* ---------- steps ---------- */
+const S=[];const add=o=>S.push(o);
+const RG={lp:['Champagne'],dm:['Champagne'],nf:['Veneto'],gb:['Lombardia'],bp:['Lombardia'],mn:['Toscana'],aa:['Trentino-Alto Adige'],rm:['Toscana'],al:['Toscana'],ea:['Piemonte'],sg:['Toscana']};
+const SCN={1:['champagne','Champagne'],2:['champagne','Côte des Blancs'],3:['prosecco','The Prosecco hills'],4:['iseo','Lake Iseo'],5:['iseo','Franciacorta'],6:['sangim','San Gimignano'],7:['adige','The Adige valley'],8:['chianti','Chianti'],9:['montalcino','Montalcino'],10:['langhe','The Langhe hills'],11:['bolgheri','The road to Bolgheri']};
+const wineMap=(n,keys,min)=>({scene:SCN[n],map:{box:boxFor(keys,min),cur:n,done:n-1,hi:RG[W[n].pin]}});
+function glassPage(n,extra,mini){return {id:'w'+n+'-glass',act:W[n].act,wine:n,art:()=>`<div>${ratings(n)}${mini?`<div class="mini">${MINI[mini]}</div>`:''}</div>`,html:`
+<div class="kick">Wine ${n} of 11 · In your glass</div><h2>${W[n].name}</h2>
+<h3>Look for</h3><div class="chips">${W[n].taste.map(t=>`<button class="chip" data-a="${n}|${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+${extra}
+<div class="food"><b>Eat with: ${W[n].food}</b></div>`}}
+const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Thirty seconds, or until everyone's locked in.`});
+[1,2,3,4,5].forEach(n=>W[n].act=1);[6,7].forEach(n=>W[n].act=2);[8,9,10,11].forEach(n=>W[n].act=3);
+
+add({id:'cover',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:0,hi:[]},html:`
+<div class="kick">Christmas Eve 2026</div>
+<h1 class="big">The Italian Wine Wars</h1>
+<p class="lead">France vs. Italy. Eleven wines. One family. Zero chill.</p>
+<div class="acts"><div><b>5</b>Bubbles</div><div><b>2</b>Whites</div><div><b>4</b>Reds</div></div>
+<p>You taste, we tell the story, you vote on your phone, and at the end we find out if Italy can beat France. Spoiler: someone at this table will be wrong.</p>
+<p><button class="cta" data-join>Show the QR code</button> <button class="cta ghost" data-go>Let's go</button></p>`,
+host:`Welcome, everyone! Before we pour a single drop: phones out. Scan the code on the screen and type your name. You're going to vote on every wine tonight, and the results go up on the big screen. So, no pressure, but your taste is about to be judged by your whole family.`});
+
+add({id:'opening',act:0,scene:['tuscany','Tuscany, this summer'],map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200),cur:0,done:0,hi:['Toscana','Lombardia']},html:`
+<div class="kick">How we got here</div><h2>Our summer in Italy</h2>
+<p class="lead">This summer Matt and I spent a lot of time in Italy, mostly Tuscany and Lombardy. We came home with two things: a few extra pounds and a slightly unhinged obsession with Italian wine.</p>
+<p>Here's what got us. Italy has rules for everything in wine: where it grows, which grapes, how long it ages, what you can call it. And some of Italy's greatest wines exist because somebody looked at the rules and said "nah".</p>
+<h3>Coming up tonight</h3>
+<ul class="pts"><li>A count playing the piano who said yes to a crazy idea</li><li>A pope who loved his wine so much Dante put him in Purgatory</li><li>A son who took a chainsaw to his dad's barrels</li><li>A "table wine" that beat the best wines in the world</li></ul>`,
+host:`Every year, Matt and I put together a wine tasting inspired by something we picked up on our travels.
+
+This summer, we spent a lot of time in Italy, particularly Tuscany and Lombardy. And we came home slightly obsessed with Italian wine.
+
+Here's the thing about Italy. They've been making wine for thousands of years. The Romans drank it, monks grew it, rich families built empires on it. And Italians take it very, very seriously.
+
+There are rules about where wine can be made, which grapes you can use, how long it has to age, and what you're allowed to call it.
+
+But some of Italy's most famous wines exist because somebody looked at those rules and said: nah.
+
+Tonight you'll meet a count playing the piano, a pope who ended up in Dante's Purgatory over his wine habit, a son who took a chainsaw to his father's barrels, and a wine that was officially labeled "table wine" right before it beat the best wines in the world.
+
+And you'll drink the actual wines from those stories.
+
+But first. It's Christmas. So we're starting where we always start.`});
+
+/* ACT I */
+add({id:'act1',act:1,map:{box:boxFor(['lp','nf','gb','paris'],200),cur:0,done:0,hi:['Champagne','Veneto','Lombardia']},html:`
+<div class="kick">Act I</div><h2>Bubbles</h2><p class="lead">France shows off. Italy tries to keep up. You decide who wins.</p>
+<ul class="ll">${[1,2,3,4,5].map(n=>`<li><span class="n">${n}</span><span><b>${W[n].short}</b><br><span class="note">${W[n].where}</span></span></li>`).join('')}</ul>`,
+host:`Act One: bubbles. Two from France, three from Italy. France sets the bar, and Italy spends sixty years trying to jump over it. You get to decide if they made it.`});
+
+add({id:'w1-story',act:1,wine:1,...wineMap(1,['lp','reims','paris'],160),html:`
+<div class="kick">Wine 1 of 11</div><h2>It's Christmas. We start in France.</h2><p class="where">Laurent-Perrier, Champagne, France</p>
+<div class="why"><b>Why it's in your glass</b>Because it's Christmas, we all love Champagne, and we always start in France. Tradition. Also, this is the bar every Italian wine tonight is trying to clear.</div>
+<ul class="pts"><li><b>It's a vintage.</b> <i>Millésimé</i> means every grape came from one great year, 2018. Most Champagne blends several years.</li><li><b>It napped for seven years</b> in the cellar before anyone was allowed to open it.</li><li><b>Half of it is a red grape.</b> Pinot Noir joins Chardonnay. The color lives in the skins, so if you press fast, the juice stays pale.</li></ul>
+<div class="fact"><b>Fun fact:</b> early Champagne bottles used to explode in the cellar, setting off chain reactions. Monks called it the devil's wine. We call it Tuesday.</div>`,
+host:`We always start our wine tasting with French Champagne, and I'm not changing that tradition. It's Christmas. We all love it. Done.
+
+Quick bit of history. Champagne is cold. Way back, the cold would stop the wine fermenting in winter, and it would wake up again in spring, after it was already in the bottle. The gas had nowhere to go, and the bottles exploded in the cellar, sometimes setting off a chain reaction. It took a few centuries, and much stronger glass, to turn that disaster into the drink of every celebration on earth.
+
+Now, this bottle. It's Laurent-Perrier Brut Millésimé 2018. Millésimé is French for vintage. Most Champagne blends wines from lots of years so it tastes the same every time. A vintage Champagne only happens when the house thinks one year was special enough to bottle on its own. So every grape in here was picked in 2018.
+
+It's Chardonnay plus Pinot Noir. And yes, Pinot Noir is a red grape. The color is all in the skins, so if you separate the juice quickly, it stays pale. Chardonnay brings freshness, Pinot Noir brings body.
+
+And it spent more than seven years in the cellar before release. Seven years. That's where those toasty, biscuity flavors come from.
+
+Remember this glass. It's the benchmark. Everything Italian tonight is trying to beat it.`});
+
+add(glassPage(1,`<p class="qs">Tiny bubbles or big ones? Creamy or sharp? Does the flavor hang around after you swallow?</p>
+<p><b>Why chips?</b> Salt and fat plus Champagne's acidity is one of the great food matches of all time. Also: expensive Champagne and potato chips is extremely on brand for this family.</p>`));
+add(votePage(1));
+
+add({id:'w2-story',act:1,wine:2,...wineMap(2,['dm','lp'],110),html:`
+<div class="kick">Wine 2 of 11</div><h2>Same year. Same region. Totally different.</h2><p class="where">Delamotte, Le Mesnil-sur-Oger, Champagne</p>
+<div class="why"><b>Why it's in your glass</b>It's a science experiment you can drink. Same 2018 harvest, same region, same method as wine 1. The only big change: this one is 100% Chardonnay. So whatever's different, you're tasting the grape and the place.</div>
+<ul class="pts"><li><b>Blanc de Blancs</b> means "white from whites". White grapes only.</li><li><b>Founded in 1760.</b> One of Champagne's oldest houses. Older than the United States.</li><li>It grows on the <b>Côte des Blancs</b>, a chalky slope that makes wines taste crisp, lemony and mineral.</li></ul>
+<div class="fact"><b>Family gossip:</b> Delamotte and Laurent-Perrier belong to the same group today. Glasses 1 and 2 are cousins. Who's the favorite cousin?</div>`,
+host:`One more from France, and this one's a little experiment.
+
+It's Delamotte Blanc de Blancs, also from 2018. Blanc de Blancs means "white from whites": it's made only from white grapes, in this case 100 percent Chardonnay.
+
+Delamotte was founded in 1760, which makes it one of the oldest houses in Champagne. It's in a village called Le Mesnil-sur-Oger on the Côte des Blancs, the slope of the whites, where the soil is basically chalk. Chalk plus a cold climate gives you wines that are crisp, lemony and mineral.
+
+Here's why it's fun. Same year as the first one. Same region. Same method. Both aged for years. The big difference is that the first one mixed in Pinot Noir, and this one is all Chardonnay.
+
+So taste them side by side. Is this one sharper? More lemony? Does the first one feel fuller? There's no wrong answer, except not finishing your glass.
+
+And remember this one too. Later, Italy is going to try its own all-Chardonnay bubbly.`});
+
+add(glassPage(2,`<p class="qs">Go back and forth with wine 1. Which is crisper? Which is richer? Which would you rather have at midnight on New Year's?</p>
+<p><b>Why Parmigiano?</b> The salty, nutty cheese and the toasty notes in the wine are best friends, and the acidity cuts the richness.</p>`));
+add(votePage(2));
+
+add({id:'w3-story',act:1,wine:3,...wineMap(3,['nf','venice'],160),html:`
+<div class="kick">Wine 3 of 11</div><h2>Finally, Italy. Hello, Prosecco.</h2><p class="where">Nino Franco, Valdobbiadene, Veneto</p>
+<div class="why"><b>Why it's in your glass</b>Every story needs a starting point, and this is Italian bubbly as the world knows it. Prosecco isn't trying to be Champagne. It's made a different way, on purpose, to taste fresh and fruity.</div>
+<ul class="pts"><li><b>Bubbles in a tank, not a bottle.</b> Faster and cheaper, and it keeps the fresh pear and apple flavors. An Italian, Federico Martinotti, invented it. A Frenchman, Eugène Charmat, got the credit. Typical.</li><li><b>This bottle has history.</b> Rustico used to be made the old way, in the bottle, until Nino Franco switched it to tanks in 1979.</li><li><b>Real-deal hills.</b> "Valdobbiadene Superiore DOCG" means it's from the steep original hills, not generic Prosecco from the flatlands.</li></ul>
+<div class="fact"><b>Fun fact:</b> the grape used to be called Prosecco too. In 2009 Italy renamed it Glera so nobody else could put "Prosecco" on a label.</div>`,
+host:`Now we're finally in Italy. And we start with the Italian bubbly everyone knows: Prosecco.
+
+Here's the big difference from Champagne. In Champagne, the bubbles are made inside each individual bottle, which takes years. Most Prosecco gets its bubbles in big stainless-steel tanks. It's faster, it's cheaper, and it keeps the fresh fruit flavors instead of the toasty ones.
+
+Fun twist: the tank method was invented by an Italian, Federico Martinotti, in the late 1800s. Then a Frenchman, Eugène Charmat, improved it, sold it, and put his name on it. So it's called the Charmat method. Classic.
+
+Our bottle is Nino Franco Rustico. Nino Franco has been around since 1919. When they first made Rustico in the 1970s, it was made the old-fashioned way, fermented in the bottle with the yeast left in. In 1979 they switched to tanks. So this bottle is basically the history of modern Prosecco.
+
+And look at the label: Valdobbiadene Prosecco Superiore DOCG. Those letters mean this comes from the steep, historic hills where it all started, where a lot of the vineyard work is still done by hand. DOCG is Italy's top protected label. Remember those letters. They're going to matter later.`});
+
+add(glassPage(3,`<p class="qs">Compared with the Champagnes: fruitier? Less toasty? Bigger, softer bubbles?</p>
+<p><b>Why olives?</b> Salty and savory against fresh and fruity. Like a little aperitivo in Venice.</p>`,'tank'));
+add(votePage(3));
+
+add({id:'w4-story',act:1,wine:4,...wineMap(4,['gb','milan','iseo'],150),html:`
+<div class="kick">Wine 4 of 11</div><h2>The count at the piano</h2><p class="where">Berlucchi, Franciacorta, near Lake Iseo, Lombardy</p>
+<div class="why"><b>Why it's in your glass</b>This is the story that hooked us this summer, and it's from the actual winery where it happened. It's also round one of the real fight: Italy making bubbly the French way, trying to beat Champagne at its own game.</div>
+<p>1950s. A young winemaker, <b>Franco Ziliani</b>, is called to fix a count's wobbly white wine. He walks in and <b>Count Guido Berlucchi</b> is playing the piano in his palace. Ziliani pitches something way bigger: let's make sparkling wine like Champagne, right here.</p>
+<p>The first tries were a mess. Then in <b>1961</b> they nailed it: 3,000 bottles. That kicked off a whole region, Franciacorta, which is now one of Italy's most protected wines.</p>
+<button class="reveal" aria-expanded="false">Quiz: is this bottle from 1961? <span>Nope! The '61 is a tribute to the year it all started. Otherwise it would be 65 years old.</span></button>`,
+host:`Now we head to Lombardy, near Lake Iseo. And this is the story that hooked us.
+
+In the 1950s, a young winemaker named Franco Ziliani was asked to visit the estate of Count Guido Berlucchi, because the count's white wine wasn't stable. According to Ziliani himself, when he walked in, the count was sitting at the piano.
+
+Picture it. A wealthy aristocrat, playing piano in his palace. A young guy shows up to fix some wine.
+
+But Ziliani had a much bigger idea. He said: let's make sparkling wine the French way. Bottle by bottle, aged on the yeast, built to compete with Champagne.
+
+That was a gamble. It needed expensive equipment, years of patience, and there was no guarantee anyone would buy it. The count said yes anyway.
+
+The first attempts didn't go well. Fermentation problems, pressure problems. But in 1961, with their partner Giorgio Lanciani, they finally made 3,000 bottles. They opened them and realized they'd done it.
+
+Other winemakers followed. Franciacorta got its protected DOC status in 1967, and the top DOCG in 1995.
+
+And what we're drinking is from that exact winery: Berlucchi '61 Extra Brut. And no, it's not from 1961. The '61 is a tribute to the year it all began. Extra Brut means very dry.
+
+So: same method as the Champagnes, Italian hills. Does Italy hold its own?`});
+
+add(glassPage(4,`<p class="qs">Put it next to wines 1 and 2. Honestly: could you tell which country it's from?</p>
+<p><b>Why prosciutto?</b> Salt and fat balance a very dry wine. And it's from just down the road, more or less.</p>`));
+add(votePage(4));
+
+add({id:'w5-story',act:1,wine:5,...wineMap(5,['bp','gb','iseo'],95),html:`
+<div class="kick">Wine 5 of 11</div><h2>Italy stops copying</h2><p class="where">Barone Pizzini, Franciacorta, Lombardy</p>
+<div class="why"><b>Why it's in your glass</b>Franciacorta proved it could copy Champagne. Then it asked: what if we make something that's ours? This is the answer. It's also a rematch with wine 2: both are all-Chardonnay bubbly, one French, one Italian.</div>
+<ul class="pts"><li><b>Satèn</b> comes from "satin". They make it with gentler, softer bubbles, so it feels creamy instead of fizzy.</li><li>Started by Ca' del Bosco in <b>1978</b>, officially named Satèn in <b>1995</b>.</li><li>White grapes only, and at least two years resting on the yeast.</li><li><b>Barone Pizzini</b> was an early leader in organic Franciacorta.</li></ul>`,
+host:`Last bubbly. And this is where Italy stops copying France and does its own thing.
+
+After Berlucchi proved Franciacorta could make Champagne-style wine, the next generation asked a different question: can we make something that's ours?
+
+One answer is Satèn, from the word for satin. And that's the point: it's designed to feel softer and silkier.
+
+The trick is gentler bubbles. Less fizz, more cream. You'll feel it the second it hits your tongue.
+
+It's white grapes only, no Pinot Noir allowed, and it has to rest on its yeast for at least two years. Ca' del Bosco started making the style in 1978, and in 1995 the region officially claimed the name Satèn.
+
+Ours is from Barone Pizzini, an old Franciacorta family that was early to go organic. It's 100 percent Chardonnay from 2019.
+
+So here's your rematch: wine 2, the Delamotte, was also 100 percent Chardonnay. French versus Italian. Crisp versus silky. Go.`});
+
+add(glassPage(5,`<p class="qs">Rematch with wine 2: does this feel softer? Creamier? Which one wins?</p>
+<p><b>Why burrata?</b> Creamy cheese, creamy bubbles, and enough acidity to keep it from getting heavy.</p>`));
+add(votePage(5));
+
+add({id:'r1-rank',act:1,rank:'sparkling',host:`Let's see how the bubbles did. And more importantly: is France still winning?`});
+add({id:'r1-best',act:1,poll:'cat:sparkling',host:`One more vote for Act One. Forget the funny answers: which bubbly was your favorite?`});
+
+/* ACT II */
+add({id:'act2',act:2,scene:['sangim','San Gimignano'],map:{box:boxFor(['mn','aa','venice','florence'],160),cur:0,done:5,hi:['Toscana','Trentino-Alto Adige']},html:`
+<div class="kick">Act II</div><h2>Whites</h2><p class="lead">One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.</p>
+<ul class="ll">${[6,7].map(n=>`<li><span class="n">${n}</span><span><b>${W[n].short}</b><br><span class="note">${W[n].where}</span></span></li>`).join('')}</ul>`,
+host:`Act Two: the whites. Two very different stories. One is a wine Italy protected for seven hundred years. The other is a wine somebody reinvented in 1961, and now the whole world drinks it.`});
+
+add({id:'w6-story',act:2,wine:6,...wineMap(6,['mn','florence','siena'],125),html:`
+<div class="kick">Wine 6 of 11</div><h2>The wine of the towers</h2><p class="where">Montenidoli, San Gimignano, Tuscany</p>
+<div class="why"><b>Why it's in your glass</b>It's the ultimate "they protected it" story. Famous in the Middle Ages, forgotten for a century, rescued by locals, and in 1966 the very first wine in Italy to get the DOC seal. Not Barolo. Not Brunello. This.</div>
+<ul class="pts"><li>San Gimignano is the Tuscan hill town of stone towers. Rich families competed to build the tallest one. Medieval Manhattan.</li><li>Its white wine, <b>Vernaccia</b>, was traded back in the 1200s.</li><li>In the 1400s the town hired <b>official wine tasters</b> to pick the best for VIPs. Dream job.</li></ul>
+<div class="fact"><b>The best part:</b> Dante put Pope Martin IV in Purgatory for gluttony. His sin? Eels drowned in Vernaccia.</div>
+<p class="note">Our Fiore is made from free-run juice, the first juice that flows before the grapes are really squeezed, then fermented in steel to keep it fresh.</p>`,
+host:`We're leaving bubbles behind and going back several hundred years, to a medieval town in Tuscany called San Gimignano.
+
+You've probably seen pictures of it. It's the town with all the tall stone towers. In the Middle Ages, rich families built them to show off, a competition to see whose was biggest. At one point there were dozens.
+
+But San Gimignano was also famous for its white wine, Vernaccia. It was being traded back in the 1200s, and the rich and powerful loved it.
+
+How do we know? Dante put it in the Divine Comedy. In Purgatory, he describes Pope Martin IV, who apparently loved eels soaked in Vernaccia a little too much. So a medieval pope liked this wine enough to end up in a poem about gluttony. That's a review.
+
+In the 1400s, the town even appointed official tasters to pick the best Vernaccia for important guests. Imagine that job. I'd volunteer.
+
+But then the wine faded. By the 1800s and early 1900s, nobody was talking about it. After World War II, local growers fought to bring it back.
+
+And in 1966, when Italy created its DOC system to protect its wines, the very first wine in the whole country to get it was Vernaccia di San Gimignano. Not Barolo. Not Brunello. Not Chianti. This.
+
+Our bottle is Montenidoli Fiore 2024. Fiore is made from free-run juice, the juice that flows out before the grapes are pressed hard, and it's fermented in steel to keep it fresh and delicate.`});
+
+add(glassPage(6,`<p class="qs">Notice a slightly bitter almond note at the end? That's classic Vernaccia, and it's on purpose.</p>
+<p><b>Why Pecorino Toscano?</b> Same hills, same table. The wine's acidity cuts the rich sheep's milk cheese.</p>`));
+add(votePage(6));
+
+add({id:'w7-story',act:2,wine:7,...wineMap(7,['aa','venice'],170),html:`
+<div class="kick">Wine 7 of 11</div><h2>Same grape. One big idea.</h2><p class="where">Santa Margherita, northeastern Italy</p>
+<div class="why"><b>Why it's in your glass</b>This is the wine that changed what the world thinks white wine is. Count Gaetano Marzotto didn't change the grape at all. He changed one step, and created one of the best-selling Italian wines on the planet.</div>
+<ul class="pts"><li><b>Pinot Grigio isn't a green grape.</b> Its skins are pinkish grey. <i>Grigio</i> means grey.</li><li>Leave the juice on the skins and you get copper-colored <b>ramato</b> wine, the old way.</li><li>Santa Margherita pulled the juice off the skins right away. Pale, crisp, clean. First vintage 1960, in stores 1961.</li></ul>
+<div class="fact"><b>Spooky coincidence:</b> 1961. The same year Berlucchi made those first 3,000 bottles. Big year for Italians with ideas.</div>`,
+host:`Now we jump to northern Italy in the late 1950s.
+
+Italy had tons of white wine, but most of it wasn't famous outside Italy. Count Gaetano Marzotto, the entrepreneur behind Santa Margherita, wanted to make a white that was fresh, elegant, and that everyone would love.
+
+His team picked Pinot Grigio. And here's what most people don't know: Pinot Grigio grapes aren't green. They have pinkish-grey skins. Grigio literally means grey.
+
+Traditionally, the juice sat with those skins and picked up a copper or pink color. That style is called ramato, from the Italian word for copper, and people still make it.
+
+Marzotto's team did the opposite. They separated the juice from the skins immediately. Same grape. Same region. Totally different wine: pale, crisp and refreshing.
+
+Their first vintage was 1960, and it hit the market in 1961. It became enormously successful, especially in America. So every time someone orders a glass of Pinot Grigio and expects something light and crisp, they're ordering the style Santa Margherita made famous.
+
+And 1961? Same year as Berlucchi's first Franciacorta. Two parts of northern Italy, two very different ideas, same year.
+
+Compared with the Vernaccia: one wine that was protected, one that was reinvented.`});
+
+add(glassPage(7,`<p class="qs">Check the color first. Then: is it lighter or fuller than the Vernaccia? Which is more interesting? Which would you drink by the pool?</p>
+<p><b>Why shrimp?</b> Light, citrusy wine works like a squeeze of lemon on seafood.</p>`,'pinot'));
+add(votePage(7));
+
+add({id:'r2-rank',act:2,rank:'white',host:`Whites are done. Let's see the damage.`});
+add({id:'r2-best',act:2,poll:'cat:white',host:`Favorite white. Old-school Vernaccia or the world's favorite Pinot Grigio?`});
+
+/* ACT III */
+add({id:'act3',act:3,scene:['chianti','Chianti'],map:{box:boxFor(['ea','rm','al','sg','florence'],170),cur:0,done:7,hi:['Toscana','Piemonte']},html:`
+<div class="kick">Act III</div><h2>Reds</h2><p class="lead">The Medici, a family that invented a wine, a chainsaw, and a "table wine" that beat the world.</p>
+<ul class="ll">${[8,9,10,11].map(n=>`<li><span class="n">${n}</span><span><b>${W[n].short}</b><br><span class="note">${W[n].where}</span></span></li>`).join('')}</ul>`,
+host:`Act Three: the reds. This is where it gets dramatic. Rules, family fights, power tools, and one very cheeky marquis.`});
+
+add({id:'w8-story',act:3,wine:8,...wineMap(8,['rm','florence','siena'],125),html:`
+<div class="kick">Wine 8 of 11</div><h2>The Medici, the rooster and Sangiovese</h2><p class="where">Rocca di Montegrossi, Chianti Classico, Tuscany</p>
+<div class="why"><b>Why it's in your glass</b>It's where Italy's wine rules began, in 1716, and it's our first taste of Sangiovese, Tuscany's grape and the star of the summer we spent there. It also sets up a head-to-head with the next wine: same grape, very different result.</div>
+<ul class="pts"><li><b>1716:</b> people were faking Chianti, so Grand Duke Cosimo III de' Medici legally drew its borders. One of the first protected wine regions anywhere.</li><li><b>Sangiovese</b> may mean "blood of Jupiter". Dramatic, for a grape.</li><li>Ours is <b>92% Sangiovese</b> with a little Canaiolo and Colorino, the old Tuscan way. The owner, Marco Ricasoli-Firidolfi, is from the family that wrote the original Chianti recipe.</li></ul>
+<div class="fact"><b>Legend:</b> Florence and Siena settled their border with a race that started at the rooster's first crow. Florence starved its black rooster so it crowed hours early. Florence won. The black rooster is still on the bottle.</div>`,
+host:`Now the reds, starting with one of the most famous names in Italian wine: Chianti.
+
+But first, 1716. Italy isn't a country yet. Tuscany is ruled by the Medici, the bankers who produced popes and ran Florence for generations. The Grand Duke is Cosimo III, and he has a problem: Chianti has become valuable, so people are selling wine from somewhere else and calling it Chianti.
+
+So he issues a decree drawing official borders around Chianti and a few other areas. More than three hundred years ago, a government deciding which places can use a wine's name. That's the beginning of everything we've been talking about tonight.
+
+There's also a great legend. Florence and Siena agreed to settle the border with a race: each rider leaves when his city's rooster crows at dawn. Siena picked a well-fed white rooster. Florence picked a black rooster and starved it. It crowed long before dawn, the Florentine rider got a huge head start, and Florence won most of Chianti. That black rooster is still the symbol on every bottle of Chianti Classico. Find it on ours.
+
+Now meet the grape: Sangiovese, the most important red grape in Tuscany. The name might mean "blood of Jupiter", though nobody's totally sure. It's bright, cherry-flavored, a bit grippy, and it can be anything from easy-drinking to age-for-decades serious.
+
+Our bottle is Rocca di Montegrossi Chianti Classico 2023: 92 percent Sangiovese, with 4 percent each of Canaiolo and Colorino, two old Tuscan grapes. And the owner, Marco Ricasoli-Firidolfi, is a descendant of the Ricasoli family. In the 1800s, Baron Bettino Ricasoli basically wrote the recipe for Chianti.`});
+
+add(glassPage(8,`<p class="qs">Feel that dry grip on your gums? That's tannin, like strong black tea. Does it make your mouth water? That's Sangiovese's acidity.</p>
+<p><b>Why mushrooms?</b> Earthy mushrooms meet Sangiovese's savory side, and the acidity cuts through the olive oil.</p>`));
+add(votePage(8));
+
+add({id:'w9-story',act:3,wine:9,...wineMap(9,['al','siena'],125),html:`
+<div class="kick">Wine 9 of 11</div><h2>Same grape. Way more patience.</h2><p class="where">Altesino, Montalcino, Tuscany</p>
+<div class="why"><b>Why it's in your glass</b>Head-to-head time. This is also Sangiovese, 100% of it, from a town an hour south. Put it next to wine 8 and you'll taste how much place, time and the winemaker change the same grape.</div>
+<ul class="pts"><li>In the 1800s the <b>Biondi-Santi</b> family bet that Sangiovese alone could make something legendary. Their <b>1888</b> vintage is considered the first modern Brunello.</li><li>"Brunello" isn't a different grape. It's the local nickname for Sangiovese here.</li><li><b>It can't be sold until January 1, five years after harvest.</b> Our 2021 only became legal this year.</li></ul>`,
+host:`We're staying in Tuscany but heading south to a hilltop town called Montalcino. And we're still drinking Sangiovese.
+
+Our Chianti was 92 percent Sangiovese. Brunello di Montalcino has to be 100 percent. No Cabernet, no Merlot, nothing else.
+
+And that's thanks to a family called Biondi-Santi. In the 1800s, when most wines were blended and drunk young, they believed Sangiovese on its own could make something that lasted for decades. In 1888, Ferruccio Biondi-Santi made the vintage that's considered the start of modern Brunello.
+
+Fun fact: Brunello isn't a different grape. It's just what locals called the Sangiovese that grows around Montalcino.
+
+So why does it taste different? Location, different hills and soils. The grapes the winemaker picks. How it's made. And the rules: Brunello has to spend at least two years in oak, and it can't be sold until January first of the fifth year after harvest. Our 2021 couldn't be sold until January 2026.
+
+Ours is from Altesino, a well-respected Montalcino producer known for elegant wines. 2021 is considered a very balanced year.
+
+Now compare it with the Chianti. Same grape. Same region. Both top-level DOCG. Is this one deeper? Darker? Longer?`});
+
+add(glassPage(9,`<p class="qs">Sip 8, then 9. More concentrated? Different tannins? Which Sangiovese wins?</p>
+<p><b>Why aged Pecorino?</b> Salty, rich cheese softens the tannins and makes the wine taste smoother.</p>`,'aging'));
+add(votePage(9));
+
+add({id:'w10-story',act:3,wine:10,...wineMap(10,['ea','turin'],150),html:`
+<div class="kick">Wine 10 of 11</div><h2>The chainsaw</h2><p class="where">Elio Altare, La Morra, Piedmont</p>
+<div class="why"><b>Why it's in your glass</b>Because a man took a chainsaw to his father's barrels, got disinherited, and changed Barolo forever. And this bottle is made by that man.</div>
+<ul class="pts"><li>Barolo is "the King of Wines", made from <b>Nebbiolo</b>: pale to look at, ferociously tannic to drink.</li><li>Old-school Barolo took weeks on the skins and years in giant old casks. You might wait decades to enjoy it.</li><li>In the 1970s young <b>Elio Altare</b> visited Burgundy and came home with ideas. He started cutting off grape bunches to make the rest better. His dad watched him throw perfectly good grapes on the ground.</li><li><b>1983:</b> Elio took a chainsaw to his father's old casks. He was disinherited, and the estate went to his sisters.</li></ul>
+<div class="fact"><b>The plot twist:</b> both sides turned out to be partly right. Today most Barolo makers use a bit of each approach.</div>`,
+host:`Now we leave Tuscany and head north to Piedmont, home of Barolo, sometimes called the King of Wines.
+
+It isn't Sangiovese. It's a grape called Nebbiolo, and Nebbiolo is a trickster. It looks pale, almost delicate in the glass. Then you taste it and it hits you with huge tannins and acidity. It smells like roses, cherries, earth, and sometimes tar.
+
+Traditionally, Barolo took patience. Long contact with the skins pulled out tons of tannin, then years in enormous old wooden casks. The wines could need years, even decades, before they were enjoyable. For generations that was how families made it. It wasn't just a technique. It was who they were.
+
+Then in the 1970s and 80s, a younger generation started asking questions. Some of them went to Burgundy and saw things their fathers never taught them.
+
+Enter Elio Altare. He grew up in his family's vineyards in La Morra. After visiting Burgundy, he came home and started changing things. First, he cut off some grape bunches before harvest so the remaining grapes would be more concentrated.
+
+Now imagine being his father. Your son is walking through the vineyard, cutting off perfectly good grapes and throwing them on the ground. To a farmer, that's throwing money away.
+
+It got worse. Elio wanted to swap the giant old casks for small French oak barrels. His father refused.
+
+So in 1983, Elio took a chainsaw into the cellar and cut apart his father's casks.
+
+His father was furious. Elio was disinherited, and the family estate went to his sisters. Imagine being so sure you're right that you'd lose the family farm over it.
+
+Elio and his friends became known as the Barolo Boys. The traditionalists said they were wrecking Barolo. And honestly, the traditionalists weren't wrong either: some of the greatest Barolos ever were made the old way. Over time both sides borrowed from each other.
+
+And this bottle? Made by the chainsaw guy himself. Elio Altare Barolo 2022.`});
+
+add(glassPage(10,`<p class="qs">Look at the color: lighter than the Brunello, right? Now taste. Did it sneak up on you? Can you find the "tar and roses"?</p>
+<p><b>Why truffle?</b> Piedmont is truffle country. These two grew up together.</p>`,'barrel'));
+add(votePage(10));
+
+add({id:'w11-story',act:3,wine:11,...wineMap(11,['sg','florence'],120),html:`
+<div class="kick">Wine 11 of 11</div><h2>The "table wine" that beat the world</h2><p class="where">Tenuta San Guido, Bolgheri, Tuscan coast</p>
+<div class="why"><b>Why it's in your glass</b>It's the ultimate rule-breaker story, from the estate that made Sassicaia. A wine officially classed as plain "table wine" won a famous tasting against the world's best and forced Italy to rewrite its rules.</div>
+<ul class="pts"><li><b>1944:</b> Marchese Mario Incisa della Rocchetta loved Bordeaux, so he planted Cabernet Sauvignon in Tuscany. Everyone else grew Sangiovese.</li><li>For years it was family-only. First sold from the <b>1968</b> vintage as <b>Sassicaia</b>, labeled <i>Vino da Tavola</i>: table wine.</li><li><b>1978:</b> in a Decanter blind tasting, the 1972 Sassicaia beat Cabernets from around the world. The "Super Tuscans" were born.</li><li>Italy created a new category, IGT, in 1992. Sassicaia eventually got its very own DOC. The outsider joined the club.</li></ul>
+<p class="note">Ours is Guidalberto: same estate, about 60% Cabernet Sauvignon and 40% Merlot, made since 2000. Sassicaia's younger, friendlier sibling.</p>`,
+host:`Back to Tuscany for our last wine, but this time to the coast, a place called Bolgheri.
+
+Meet Mario Incisa della Rocchetta, an aristocrat who loved French Bordeaux. And he wondered: could I make that here?
+
+Remember, Chianti is mostly Sangiovese. Brunello is all Sangiovese. That's Tuscany. But Mario thought his land near the sea could grow great French grapes, especially Cabernet Sauvignon. So in 1944 he planted a little vineyard of it. Very weird for Tuscany at the time. He didn't care.
+
+For years he made it just for family and friends. The early wines weren't amazing. But as the vines got older and the winemaking improved, it got really good. So the family decided to sell it. They called it Sassicaia. The first commercial vintage was 1968, released in 1971.
+
+And here's the problem. Sassicaia didn't fit any of Italy's official categories. Wrong grapes, wrong place. So this ambitious, expensive wine had to be sold as Vino da Tavola. Table wine. The bottom of the ladder.
+
+Then came 1978. Decanter magazine held a blind tasting of Cabernet-based wines from all over the world. The winner was the 1972 Sassicaia. A "table wine" beat everybody.
+
+Other Tuscan rebels followed, and these wines got a nickname: Super Tuscans. Which created an embarrassing situation for Italy: some of its most famous, most expensive wines were officially "table wine." So in 1992, Italy created a more flexible category called IGT. And Sassicaia eventually got its own protected name, Bolgheri Sassicaia. The wine that broke the rules ended up with rules of its own.
+
+We're drinking Guidalberto 2024, from the same estate. It's about 60 percent Cabernet Sauvignon and 40 percent Merlot, made since 2000, softer and ready to drink younger than Sassicaia. It's labeled Toscana IGT, the very category the Super Tuscans forced into existence.`});
+
+add(glassPage(11,`<p class="qs">After three Italian grapes, this one is French grapes grown in Tuscany. Does it taste darker? Richer? More French, or more Italian?</p>
+<p><b>Why roast beef with rosemary?</b> Beef softens the tannins, and the rosemary matches the wild herbs that grow around Bolgheri.</p>`,'ladder'));
+add(votePage(11));
+
+add({id:'r3-rank',act:3,rank:'red',host:`The reds. Who survived the chainsaw?`});
+add({id:'r3-best',act:3,poll:'cat:red',host:`Favorite red. Choose wisely.`});
+
+/* FINALE */
+add({id:'final-rank',act:4,rank:'all',host:`Here it is. All eleven wines, ranked by this family. And the big one: France or Italy?`});
+add({id:'final-best',act:4,poll:'overall',host:`Last vote of the night. Your wine of the night. One pick. No take-backs.`});
+add({id:'toast',act:4,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:11,hi:['Champagne','Veneto','Lombardia','Toscana','Trentino-Alto Adige','Piemonte']},html:`
+<div class="kick">The final toast</div><h2>To the rule-followers, the rule-breakers, and the guy with the chainsaw</h2>
+<p class="lead">Some great wines come from protecting what works. Some come from borrowing a good idea. Some come from someone deciding they can do better.</p>
+<p>Italy's best wine stories have all three. And the great news is we don't have to pick a side. We just get to drink the results.</p>
+<p class="big" style="color:var(--gold)">Salute! Merry Christmas!</p>`,
+host:`So, what did we learn tonight?
+
+It's not just about grapes. It's about the people who grow them, the places they come from, and the choices they make. And sometimes those choices cause a lot of trouble.
+
+We started with two French Champagnes from the same year. Then Prosecco, Italy's hugely popular take on bubbles. We met the winemaker who walked in on a count playing piano and talked him into making Champagne-style wine in Lombardy, and we tasted how that idea grew into Satèn.
+
+We tasted a white that was famous in the Middle Ages, nearly disappeared, and became Italy's very first DOC. And a Pinot Grigio that changed white wine because someone handled the grapes differently.
+
+Then the reds. The Medici drawing some of Europe's first wine borders. Chianti and Brunello, two very different takes on the same grape. Elio Altare and his chainsaw. And a wine from the estate that gave us Sassicaia, the "table wine" that beat the world.
+
+So sometimes great wine comes from protecting what works. Sometimes from borrowing a good idea from someone else. And sometimes from someone looking at the rules and deciding they can do better.
+
+So here's to the rule-followers, the rule-breakers, and everyone at this table.
+
+Merry Christmas. Salute!`});
+
+S.forEach((s,i)=>s.i=i);
+
+/* ---------- local state ---------- */
+const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
+try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
+
+/* ---------- votes ---------- */
+const REVEAL=30000;
+let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
+const now=()=>Date.now()+skew;
+const isGuest=()=>document.body.classList.contains('guest');
+function optsFor(p){
+ if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t}))}
+ if(p.startsWith('cat:'))return GROUPS[p.slice(4)].w.map(n=>({k:n,t:W[n].short}));
+ if(p==='overall')return ORDER.map(n=>({k:n,t:W[n].short}));
+ return [];
+}
+function pollTitle(p){if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
+ if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';return p}
+function counts(p){
+ const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
+ if(online){for(const d of allVotes){const v=d.v&&d.v[p];if(v!==undefined&&c.has(String(v))){const e=c.get(String(v));e.n++;e.who.push(d.name||'Someone')}}}
+ else{const t=local.tally[p]||{};for(const [k,n] of Object.entries(t))if(c.has(k))c.get(k).n=n}
+ return [...c.values()];
+}
+const joined=()=>allVotes.filter(d=>d.name);
+function pstate(p){
+ if(!online)return {s:'open'};
+ const at=live.poll===p?live.at:(local.started[p]||0);
+ if(live.poll!==p&&!at)return {s:'ready'};
+ if(live.poll!==p)return {s:'open'};
+ if(!at)return {s:'ready'};
+ const j=joined(),done=j.filter(d=>d.v&&d.v[p]!==undefined),left=Math.max(0,Math.ceil((REVEAL-(now()-at))/1000));
+ if((j.length>0&&done.length>=j.length)||left<=0)return {s:'open',j,done};
+ return {s:'running',j,done,left};
+}
+function scoreOf(n){const c=counts('like:'+n),t=c.reduce((a,b)=>a+b.n,0);return t?{t,s:c.reduce((a,b)=>a+b.k*b.n,0)/t/3*100}:{t:0,s:null}}
+const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>=45?'Mixed reviews. Somebody is lying.':s>=25?'Tough crowd tonight.':'Feeding the poinsettia.';
+
+/* ---------- full-screen poll + ranking screens ---------- */
+function pollScreen(st){
+ const p=st.poll,n=p.startsWith('like:')?+p.slice(5):0,o=optsFor(p),P=pstate(p);
+ const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${n?'Taste it. Judge it. Be honest, be brutal.':'Pick one. No take-backs.'}</p>`;
+ if(P.s==='ready')return `<div class="pv">${head}<div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${esc(x.t)}</span></div>`).join('')}</div>
+  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after 30 seconds.</span></div></div>`;
+ if(P.s==='running'){const wait=P.j.filter(d=>!(d.v&&d.v[p]!==undefined)).map(d=>esc(d.name));
+  return `<div class="pv">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
+  <div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${esc(x.t)}</span></div>`).join('')}</div></div>`}
+ const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
+ const list=n?c:[...c].sort((a,b)=>b.n-a.n);
+ const sc=n?scoreOf(n):null;
+ return `<div class="pv">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:22px">${VERDICT(sc.s)}</span></div>`:''}
+ <div class="res">${list.filter(x=>n||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(esc).join(', ')}</span>`:''}</div>`).join('')}</div>
+ <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online?`<button class="chip" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p></div>`;
+}
+function rankScreen(g){
+ const list=g==='all'?ORDER:GROUPS[g].w;
+ const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ const any=r.some(x=>x.t);
+ const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
+ const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
+ const title=g==='all'?'The final ranking':`${GROUPS[g].t}: the ranking`;
+ return `<div class="pv"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">Family score from every vote: "love it" answers score 100, "hate it" answers score 0.</p>
+ ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
+ ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
+}
+function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.poll?pollScreen(s):rankScreen(s.rank)}
+
+/* ---------- firebase ---------- */
+const FBCONF=/*FIREBASE*/null;
+function initLive(){
+ try{
+  if(!FBCONF||!window.firebase)return;
+  firebase.initializeApp(FBCONF);fb=firebase.database();
+  try{me=localStorage.getItem('iww26id')}catch(e){}
+  if(!me){me='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('iww26id',me)}catch(e){}}
+  isHost=!isGuest();
+  fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
+  fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
+   const mine=allVotes.find(d=>d.id===me);if(mine&&!pendingWrite)myDoc={name:mine.name,v:{...mine.v}};refresh()});
+  fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
+  online=true;refresh();if(isHost)pushLive(true);
+ }catch(e){console.error(e)}
+}
+function pushLive(force){
+ if(!fb||!isHost||isGuest())return;
+ const s=S[cur],poll=s.poll||null,at=poll?(local.started[poll]||0):0;
+ if(!force&&live.poll===poll&&live.at===at)return;
+ live={poll,at};fb.ref('live/state').set({poll,at}).catch(()=>{});
+}
+function startPoll(p,at){local.started[p]=at;saveLocal();live={poll:p,at};if(fb)fb.ref('live/state').set({poll:p,at}).catch(()=>{});refresh()}
+let pendingWrite=false,writeQ=null,gErr='';
+async function vote(p,k){
+ if(!fb||!me)return;
+ if(p)myDoc.v[p]=k;myDoc.name=(local.name||'').slice(0,30);renderGuest();
+ writeQ={name:myDoc.name,v:{...myDoc.v},at:now()};
+ if(pendingWrite)return;pendingWrite=true;
+ while(writeQ){const w=writeQ;writeQ=null;try{await fb.ref('votes/'+me).set(w)}catch(e){gErr='Your vote did not save. Check your internet and try again.'}}
+ pendingWrite=false;renderGuest();
+}
+function refresh(){if(isGuest())renderGuest();else renderPoll()}
+let lastSig='';
+setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const sig=live.poll+P.s+(P.left||'');if(sig===lastSig)return;lastSig=sig;
+ if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
+
+/* ---------- guest phone ---------- */
+function renderGuest(){
+ const g=$('guest'),p=live.poll,P=p?pstate(p):null;
+ let body='';
+ if(!fb)body=`<div class="card"><b>Connecting…</b><p class="note">Check your phone has internet and reload. You can always just shout your vote.</p></div>`;
+ else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
+ else if(!p)body=`<div class="card"><h2 style="font-size:26px">Sip and listen</h2><p>The next vote will pop up here when it's time.</p></div>`;
+ else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
+ else{const mine=myDoc.v[p],locked=mine!==undefined;
+  body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
+  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${esc(x.t)}</button>`).join('')}
+  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span></div>`).join('')})()}<p class="note">Look at the big screen for names.</p></div>`}`}
+ const focus=document.activeElement&&document.activeElement.id==='gname';
+ g.innerHTML=`<div class="kick">Christmas Eve 2026</div><h1>The Italian Wine Wars</h1>
+ <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
+ ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
+ if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+
+/* ---------- presenter ---------- */
+const $=id=>document.getElementById(id);
+let cur=0;
+const ACTS=['Opening','Act I: Bubbles','Act II: Whites','Act III: Reds','Finale'];
+$('glasses').innerHTML=ORDER.map(n=>`<button class="gl" data-w="${n}" aria-label="Wine ${n}: ${W[n].short}" title="${n}. ${W[n].short}"></button>`).join('');
+function drawGlasses(){const s=S[cur],at=s.wine||0;let done=0;for(let i=0;i<=cur;i++){const x=S[i];if(x.poll&&x.poll.startsWith('like:'))done=Math.max(done,+x.poll.slice(5));if(x.map&&x.map.done)done=Math.max(done,x.map.done)}
+ document.querySelectorAll('.gl').forEach(b=>{const n=+b.dataset.w,c=W[n].c==='fr'?'#7fa6ff':'#46c487';b.classList.toggle('cur',n===at);b.innerHTML=glassIco(n<=done?(n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f'):'none',n===at?'#ecc96f':c)})}
+function md(t){return t.trim().split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
+function render(){
+ const s=S[cur];
+ const full=!!(s.poll||s.rank);
+ document.body.classList.toggle('pollmode',full);
+ if(full){renderPoll()}
+ else{
+  const art=$('art');
+  if(s.art){art.innerHTML=s.art();art.classList.add('on');MS.style.visibility='hidden';document.querySelector('.vis').classList.remove('withscene')}
+  else{art.classList.remove('on');art.innerHTML='';MS.style.visibility='visible';const vs=document.querySelector('.vis');vs.classList.toggle('withscene',!!s.scene);$('scene').innerHTML=s.scene?SC[s.scene[0]]()+`<span class="cap">${s.scene[1]}</span>`:'';setMap(s.map)}
+  $('txt').innerHTML=s.html;$('txt').scrollTop=0;
+  if(s.wine){const a=local.aromas[s.wine]||[];document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',a.includes(b.dataset.a.split('|')[1])))}
+ }
+ $('actlbl').textContent=ACTS[s.act];
+ $('prog').style.width=(cur/(S.length-1)*100)+'%';
+ $('stepn').textContent=`${cur+1} of ${S.length}`;
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('next').textContent=cur===S.length-1?'Salute!':S[cur+1].act!==s.act?'Next act':'Next';
+ $('sheetb').innerHTML=md(s.host||'');
+ drawGlasses();pushLive();
+ if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
+}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render();if(innerWidth<=860)scrollTo({top:0})}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>go(0);
+$('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
+const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
+$('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
+const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
+$('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
+let resetArm=0;$('resetv').onclick=e=>{if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent='Tap again to erase every vote';return}
+ if(fb){fb.ref('votes').remove();fb.ref('live/state').set({poll:null,at:0})}local.tally={};local.started={};saveLocal();resetArm=0;e.target.textContent='All votes cleared';refresh()};
+document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
+document.body.addEventListener('click',e=>{
+ if(e.target.closest('[data-go]')){go(cur+1);return}
+ if(e.target.closest('[data-join]')){openJoin(true);return}
+ const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-REVEAL-1000);return}
+ const r=e.target.closest('.reveal');if(r){r.setAttribute('aria-expanded',r.getAttribute('aria-expanded')!=='true');return}
+ const a=e.target.closest('[data-a]');if(a){const [w,n]=a.dataset.a.split('|');const l=local.aromas[w]=local.aromas[w]||[];const i=l.indexOf(n);i<0?l.push(n):l.splice(i,1);a.setAttribute('aria-pressed',i<0);saveLocal();return}
+ const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
+ const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
+function fromHash(){const h=location.hash.slice(1);if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
+ document.body.classList.remove('guest');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
+addEventListener('hashchange',fromHash);
+if(!fromHash())render();
+initLive();
+}
+</script>
+</body>
+</html>
