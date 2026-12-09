@@ -20,8 +20,8 @@ const T={
  ico:'🥔',foodWhy:'Salt makes the wine taste fruitier and softer. The bubbles scrub the grease off your tongue, so every chip tastes like the first.'},
 2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
  grape:'Chardonnay only',style:'Blanc de Blancs Champagne',tale:'Same year as wine 1, same region, same method. One change: this is made <b>only from Chardonnay</b>, a white grape. Delamotte\'s vines grow in pure chalk, which gives a crisp, lemony, almost salty bite. Next to wine 1, you\'ll taste what the red grape added.',
- facts:[['100%','Chardonnay, a white grape. Wine 1 was half red grape.'],['Chalk','The vines grow in pure chalk. That\'s the crisp, lemony bite.'],['$1,000','Its sister winery, Salon, sells for this. Only made in great years.']],
- note:['Same owner','The company that makes wine 1 owns this winery too. Same family, different style.'],
+ facts:[['100%','Chardonnay, a white grape. Wine 1 was half red grape.'],['Chalk','The vines grow in pure chalk. That\'s the crisp, lemony bite.'],['Lemon','Crisp and lemony. Wine 1 is rounder and toastier.']],
+ note:['Two wineries, one owner','Delamotte and Laurent-Perrier are separate wineries. Laurent-Perrier bought Delamotte in the late 1980s, but each still makes its own wine.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
  grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. Nino Franco has made it in these steep hills since 1919.',
@@ -53,19 +53,19 @@ const T={
  facts:[['92%','Sangiovese, Tuscany\'s main red grape. Cherry and a little earth.'],['Tannin','That drying grip on your gums. It comes from the grape skins.'],['1800s','Baron Ricasoli wrote the Chianti recipe. This owner is his descendant.']],
  note:['Did you know','"Chianti Classico" is the original heartland. Plain "Chianti" can come from a much bigger area.'],
  ico:'🍄',foodWhy:'Earthy mushrooms bring out the earthy side of Sangiovese, and the wine\'s acidity cuts through the buttery toast.'},
-9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],mini:'aging',
+9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],
  grape:'Sangiovese (100%)',style:'Brunello di Montalcino DOCG',tale:'Same grape as wine 8, from a hilltop town further south, with a lot more patience. Brunello must be 100% Sangiovese and <b>can\'t be sold until five years after harvest</b>. That time makes it darker and deeper. Altesino is known for elegant Brunello, and 2021 was a beautifully balanced year.',
  facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','Before it can be sold. Ours waited until 2026.']],
  note:['Side by side','Same grape as wine 8. This one is darker, deeper and lasts longer on your tongue.'],
  ico:'🧀',foodWhy:'The salt and fat in aged cheese soften the wine\'s grip, so the fruit tastes bigger. A big wine needs a big cheese.'},
-10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],mini:'barrel',
- grape:'Nebbiolo',style:'Barolo DOCG',tale:'Barolo is called <b>the King of Wines</b>. Nebbiolo looks pale but tastes big: roses, cherries and serious grip. Barolo traditionally aged in giant old casks. Elio Altare wanted small French barrels, so in 1983 he took a chainsaw to his father\'s casks and was disinherited. He made this bottle.',
+10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],
+ grape:'Nebbiolo (new grape)',style:'Barolo DOCG, Piedmont',tale:'Now we <b>leave Tuscany</b> and head northwest to <b>Piedmont</b>, near the Alps. New region, <b>new grape</b>: no more Sangiovese. This is <b>Nebbiolo</b>, the grape of Barolo, the King of Wines. Elio Altare wanted to age it in small French barrels instead of his father\'s giant old ones. So in 1983 he took a chainsaw to them, and was disinherited. He made this bottle.',
  facts:[['Nebbiolo','The grape. Pale color, huge grip.'],['Roses','Plus cherries and tar. Yes, tar. It\'s a compliment.'],['3 yrs','Minimum aging before any Barolo can be sold.']],
  note:['This bottle','Made by Elio Altare himself, the guy with the chainsaw.'],
  ico:'🍄',foodWhy:'Truffles and Nebbiolo both smell earthy, like a forest floor. Together the wine tastes rounder and the grip feels softer.'},
 11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
- grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'In 1944 a marquis on the Tuscan coast planted French grapes where only Sangiovese belonged. His wine, Sassicaia, broke the rules, so it was sold as <b>cheap table wine</b>, then beat the world\'s best in a blind tasting. Guidalberto comes from the same estate: softer, and ready to drink now.',
- facts:[['60/40','Cabernet Sauvignon and Merlot. Two French grapes.'],['IGT','The rule-free label Italy created because of rebels like this.'],['$300','What its famous big sibling, Sassicaia, costs. Same estate.']],
+ grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'Back to Tuscany, this time the coast. Sassicaia was the <b>very first Super Tuscan</b>, and this wine comes from the same estate. Guidalberto is Cabernet Sauvignon and Merlot, two French grapes, aged in French barrels. Softer than Sassicaia, ready to drink now, and a fraction of the price.',
+ facts:[['60/40','Cabernet Sauvignon and Merlot. Two French grapes.'],['IGT','The rule-free label Italy created because of rebels like this.'],['$350','What its famous big sibling, Sassicaia, costs. Same estate.']],
  note:['Our bottle','Guidalberto is made by the Sassicaia estate. Softer, and ready to drink younger.'],
  ico:'🥩',foodWhy:'Rosemary brings out the herbal side of Cabernet, and the beef softens the wine\'s grip so it tastes smoother.'}
 };
@@ -144,7 +144,7 @@ add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,do
 add({id:'labels',act:1,host:HOST.labels,html:()=>`
 <div class="grid labels"><div><div class="kick">Italian wine labels, decoded</div><h1 class="h1">What DOCG means</h1></div>
  <div class="pyr"><div class="lv lv0" style="width:72%"><b>DOCG</b><span>The strictest. Rules on place, grapes and aging, plus an official tasting panel. Look for the numbered seal on the neck.</span><em><i>3</i><i>4</i><i>5</i><i>6</i><i>8</i><i>9</i><i>10</i></em></div><div class="lv lv1" style="width:82%"><b>DOC</b><span>Rules on where, which grapes and how long to age.</span><em><i>7</i></em></div><div class="lv lv2" style="width:91%"><b>IGT</b><span>Named region, flexible rules. Where the rebels live.</span><em><i>11</i></em></div><div class="lv lv3" style="width:100%"><b>Vino</b><span>Basic table wine. Almost no rules. A legend started here (wine 11).</span><em></em></div></div>
- <p class="snote">The numbers are tonight's wines. Most of what we're drinking is top of the pyramid.</p></div>`});
+ <p class="snote">The labels measure rules, not quality. Some of Italy's best wines sit near the bottom.</p></div>`});
 [3,4,5].forEach(wine);
 add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
@@ -155,7 +155,18 @@ add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
 
 actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
-[8,9,10,11].forEach(wine);
+[8,9,10].forEach(wine);
+add({id:'supertuscan',act:3,map:{box:boxFor(['sg','florence','rm','al'],140),cur:0,done:10,hi:['Toscana']},host:HOST.supertuscan,html:()=>`
+<div class="grid cover"><div style="display:flex;flex-direction:column;gap:30px;min-height:0">
+ <div><div class="kick">Before the last wine</div><h1 class="h1">What's a Super Tuscan?</h1></div>
+ <ul class="pts fit"><li>Tuscany's rules said a top red had to be mostly <b>Sangiovese</b>, the local grape.</li><li>A few rebels made reds from <b>French grapes</b> anyway: Cabernet Sauvignon and Merlot.</li><li>Breaking the rules meant the bottom label, <b>"table wine"</b>. They still sold for more than almost anything in Italy.</li><li>People called them <b>Super Tuscans</b>. The first: <b>Sassicaia</b>, 1968. In 1992 Italy created IGT to give them a home.</li></ul>
+ <div class="why" style="font-size:38px;padding:24px 34px"><b>Low label, not low quality</b>Italy's labels measure whether you followed the rules, not how good the wine tastes.</div></div>
+ <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('bolgheri','Bolgheri, on the Tuscan coast','--r:2deg;margin:0 10px')}${MAPSLOT('Bolgheri')}</div></div>`});
+add({id:'stprices',act:3,host:HOST.stprices,html:()=>`
+<div class="grid prices"><div><div class="kick">Super Tuscans</div><h1 class="h1">The famous ones, and what they cost</h1></div>
+ <div class="prl"><div class="pr"><div class="pn"><b>Masseto</b><span>100% Merlot · since 1986</span></div><div class="pb"><i style="width:100%"></i><em>$1,000+</em></div></div><div class="pr"><div class="pn"><b>Solaia</b><span>Antinori · since 1978</span></div><div class="pb"><i style="width:45%"></i><em>about $450</em></div></div><div class="pr"><div class="pn"><b>Sassicaia</b><span>The first · since 1968</span></div><div class="pb"><i style="width:35%"></i><em>about $350</em></div></div><div class="pr"><div class="pn"><b>Ornellaia</b><span>Bolgheri · since 1985</span></div><div class="pb"><i style="width:30%"></i><em>about $300</em></div></div><div class="pr"><div class="pn"><b>Tignanello</b><span>Antinori · since 1971</span></div><div class="pb"><i style="width:18%"></i><em>about $175</em></div></div><div class="pr us"><div class="pn"><b>Guidalberto</b><span>Wine 11, tonight · since 2000</span></div><div class="pb"><i style="width:7%"></i><em>about $70</em></div></div></div>
+ <p class="snote">Rough price for one bottle of a recent vintage in the US. Tonight's is the friendly one.</p></div>`});
+wine(11);
 add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
 
