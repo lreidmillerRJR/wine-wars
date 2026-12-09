@@ -36,7 +36,7 @@ const T={
 5:{head:'Italy stops copying',where:'Barone Pizzini · Franciacorta, Lombardy',photo:['franciacorta','Franciacorta vineyards'],box:[['bp','gb','iseo'],95],
  grape:'Chardonnay only',style:'Franciacorta Satèn DOCG',tale:'Once Italy proved it could match Champagne, it invented something of its own: <b>Satèn, from the word for satin</b>. Gentler bubbles make it feel creamy instead of fizzy. Barone Pizzini, one of Franciacorta\'s first organic wineries, makes it from 100% Chardonnay, the same grape as wine 2.',
  facts:[['Satin','What Satèn means. Gentler bubbles, so it feels creamy.'],['2 yrs','Minimum aging. That adds a soft, bready richness.'],['Organic','One of the first organic wineries in Franciacorta.']],
- note:['Rematch','Wine 2 was also all Chardonnay. Same grape: France vs. Italy.'],
+ note:['Same grape','Wine 2 was also all Chardonnay. Same grape, two countries, two very different wines.'],
  ico:'🍞',foodWhy:'Creamy cheese meets creamy bubbles. The wine\'s acidity keeps the richness from feeling heavy.'},
 6:{head:'The wine of the towers',where:'Montenidoli · San Gimignano, Tuscany',photo:['sangimignano','San Gimignano'],box:[['mn','florence','siena'],125],
  grape:'Vernaccia',style:'Dry white, DOCG',tale:'One of Italy\'s oldest famous whites, from the medieval town of towers. Around 1310, <b>Dante</b>, Italy\'s greatest poet, wrote about it in his masterpiece, the Divine Comedy. A pope loved eels soaked in Vernaccia so much that Dante put him in Purgatory for gluttony. Readers 700 years ago needed no explanation: <b>everyone knew this wine</b>. In 1966 it became the first wine in Italy to get official protection.',
@@ -110,8 +110,8 @@ add({id:'welcome',act:0,poll:'test',welcome:true,host:HOST.welcome});
 
 add({id:'cover',act:0,host:HOST.cover,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;justify-content:center;gap:40px">
- <div><div class="kick">Christmas Eve 2026</div><h1 class="big">The Italian<br>Wine Wars</h1></div>
- <p class="lead">France vs. Italy. Eleven wines. One family. Zero chill.</p>
+ <div><div class="kick">Christmas Eve 2026</div><h1 class="big">The Rule<br>Breakers</h1><div class="kick" style="margin-top:18px">A Night of Italian Wine</div></div>
+ <p class="lead">Eleven wines and the people who broke the rules to make them. We start with Champagne, because we love it.</p>
  <div class="acts"><div><b>5</b>Bubbles</div><div><b>2</b>Whites</div><div><b>4</b>Reds</div></div></div>
  <div class="stack">${pol('champagne','Champagne','left:0;top:2%;--r:-5deg')}${pol('sangimignano','San Gimignano','right:0;top:24%;--r:4deg')}${pol('langhe','Barolo','left:8%;top:46%;--r:-2deg')}</div></div>`});
 
@@ -134,7 +134,7 @@ add({id:'scores',act:0,host:HOST.scores,html:()=>`
   <div class="band b2"><b>85 - 89</b><span>Very good.</span></div>
   <div class="band b1"><b>80 - 84</b><span>Good. Average.</span></div></div></div>
  <p class="snote">Critics almost never publish a score under 80. So 90 isn't a B+. It's an A.</p></div>`});
-actSlide('act1',1,'Act I','Bubbles','Two French Champagnes set the bar. Then Italy answers back, three times. You decide who wins.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
+actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
 [1,2].forEach(wine);
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
