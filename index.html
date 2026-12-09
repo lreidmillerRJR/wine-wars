@@ -258,7 +258,7 @@ body.guest #guest{display:block}
 .sc h3{font-size:44px;margin:0 0 6px;font-family:inherit}.sc h3 small{display:block;font-size:26px;font-weight:400;opacity:.7}
 .band{display:flex;align-items:center;gap:26px;border-radius:18px;padding:14px 22px;font-size:32px;line-height:1.2}
 .band b{flex:none;width:210px;font-size:42px;font-family:var(--serif,inherit)}
-.band{background:#ffffff10;border:2px solid var(--line);color:var(--ink)}
+.band{background:#5a2e3e;border:2px solid #8a5a68;color:var(--ink)}
 .snote{font-size:36px;color:var(--gold);margin:0}
 .labels{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:30px}
 .pyr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0}
@@ -267,8 +267,8 @@ body.guest #guest{display:block}
 .lv span{flex:1}
 .lv em{display:flex;gap:8px;font-style:normal;flex:none}
 .lv i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#2a1205;color:var(--gold);font-weight:700;font-size:24px}
-.pyr .lv0{background:#e8c66a!important;color:#2a1205!important;border-color:#e8c66a!important}.pyr .lv1{background:#7a5a2c!important}.pyr .lv2{background:#4a3020!important}.pyr .lv3{background:#2a1618!important}
-.pyr .lv{text-align:left!important;margin:0 auto}.pyr .lv0 b,.pyr .lv0 span{color:#2a1205!important}
+
+.pyr .lv{text-align:left!important;margin:0 auto;font-size:34px;padding:26px 36px;background:#5a2e3e!important;border-color:#8a5a68!important;color:var(--ink)!important}.pyr .lv b,.pyr .lv span{color:var(--ink)!important}.pyr .lv b{font-size:58px;width:180px}.pyr{gap:20px}.pyr .lv i{width:50px;height:50px;font-size:26px;background:var(--gold);color:#2a1205}
 .lv1 i,.lv2 i,.lv3 i{background:var(--gold);color:#2a1205}
 .bx{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .bx div{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 24px}
@@ -316,9 +316,12 @@ body.guest #guest{display:block}
 .mbx{flex:1;min-height:0;border-radius:28px;overflow:hidden;border:2px solid var(--line);background:#1d1830}
 .mbx svg{width:100%;height:100%;display:block}
 .scbig .sbx{flex:1;min-height:0;border-radius:28px;border:2px solid var(--line);background:radial-gradient(120% 90% at 20% 0%,#3a1424,var(--bg) 60%);padding:36px 56px 40px;cursor:zoom-out}
+.pyr.pick .lv{background:#5a2e3e!important;border-color:#8a5a68!important;opacity:.55}.pyr.pick .lv b,.pyr.pick .lv span{color:var(--ink)!important}
+.pyr.pick .lv.hit{background:var(--gold)!important;border-color:var(--gold)!important;opacity:1;box-shadow:0 0 34px #ecc96f99}.pyr.pick .lv.hit b,.pyr.pick .lv.hit span{color:#2a1205!important}
+.badge.lbl{text-align:left;display:flex;align-items:center;gap:18px}.badge.lbl b{font-size:52px}.badge.lbl span{margin:0;font-size:24px;color:var(--ink)}
 .band.hit{background:var(--gold);border-color:var(--gold);color:#2a1205;box-shadow:0 0 34px #ecc96f99;transform:scale(1.03)}
-.sbx .band:not(.hit){opacity:.45}
-.band .pin{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:34px;background:#2a1205;color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 20px;white-space:nowrap}
+.sbx .band:not(.hit){opacity:.55}
+.band .pin,.lv .pin{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:34px;background:#2a1205;color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 20px;white-space:nowrap}
 .scbtn{margin-left:14px;vertical-align:middle;font:inherit;font-size:20px;letter-spacing:.04em;color:var(--gold);background:transparent;border:2px solid var(--gold);border-radius:999px;padding:4px 16px;cursor:pointer;text-transform:none}
 .scbtn:hover{background:var(--gold);color:#2a1205}
 .mbh{margin:0;text-align:center;font-size:24px;color:var(--mute)}
@@ -650,6 +653,7 @@ const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,h
 <div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
  <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
  ${ratingsRow(n)}
+ ${labelRow(n)}
  <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
 </div></div>`}});
 window.__gl=glassIcoBig;
@@ -702,10 +706,18 @@ add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,do
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
  <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('prosecco','Prosecco hills, Veneto','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
-add({id:'labels',act:1,host:HOST.labels,html:()=>`
-<div class="grid labels"><div><div class="kick">Italian wine labels, decoded</div><h1 class="h1">What DOCG means</h1></div>
- <div class="pyr"><div class="lv lv0" style="width:72%"><b>DOCG</b><span>The strictest. Rules on place, grapes and aging, plus an official tasting panel. Look for the numbered seal on the neck.</span><em><i>3</i><i>4</i><i>5</i><i>6</i><i>8</i><i>9</i><i>10</i></em></div><div class="lv lv1" style="width:82%"><b>DOC</b><span>Rules on where, which grapes and how long to age.</span><em><i>7</i></em></div><div class="lv lv2" style="width:91%"><b>IGT</b><span>Named region, flexible rules. Where the rebels live.</span><em><i>11</i></em></div><div class="lv lv3" style="width:100%"><b>Vino</b><span>Basic table wine. Almost no rules. A legend started here (wine 11).</span><em></em></div></div>
- <p class="snote">The labels measure rules, not quality. Some of Italy's best wines sit near the bottom.</p></div>`});
+/* which label each bottle carries: tier 0 DOCG, 1 DOC, 2 IGT, 3 Vino; null = French AOC */
+const LBL={1:[null,'Champagne AOC'],2:[null,'Champagne AOC'],3:[0,'Prosecco Superiore DOCG'],4:[0,'Franciacorta DOCG'],5:[0,'Franciacorta DOCG'],6:[0,'Vernaccia di San Gimignano DOCG'],7:[1,'Valdadige DOC'],8:[0,'Chianti Classico DOCG'],9:[0,'Brunello di Montalcino DOCG'],10:[0,'Barolo DOCG'],11:[2,'Toscana IGT']};
+const TIERS=[['DOCG','The strictest. Rules on place, grapes and aging, plus an official tasting panel.',[3,4,5,6,8,9,10]],['DOC','Rules on where, which grapes and how long to age.',[7]],['IGT','Named region, flexible rules. Where the rebels live.',[11]],['Vino','Basic table wine. Almost no rules. A legend started here (wine 11).',[]]];
+function labelsHTML(n){const L=n?LBL[n]:null,fr=L&&L[0]===null;
+ const tiers=TIERS.map(([b,t,ws],k)=>{const hit=L&&(fr?k<2:L[0]===k);return `<div class="lv lv${k}${hit?' hit':''}" style="width:${[82,88,94,100][k]}%"><b>${b}</b><span>${t}</span>${n?(hit?`<em class="pin">${fr?'≈ AOC':esc(L[1].replace(/ (DOCG|DOC|IGT)$/,''))}</em>`:''):`<em>${ws.map(w=>`<i>${w}</i>`).join('')}</em>`}</div>`}).join('');
+ const note=!n?'The labels measure rules, not quality. Some of Italy\'s best wines sit near the bottom.':fr?'Champagne is French, so it uses France\'s system: AOC. It works like Italy\'s DOC and DOCG: a protected place with strict rules.':L[0]===2?'Low on the ladder because it broke the grape rules, not because it\'s worse. Its big sibling Sassicaia started at the very bottom.':L[0]===1?'Protected place and rules, one step below the strictest tier.':'The top tier: strict rules, tested and approved by an official panel.';
+ return `<div class="grid labels"><div><div class="kick">${n?`Wine ${n} · ${esc(W[n].short)}`:'Italian wine labels, decoded'}</div><h1 class="h1">${n?'Where this label sits':'What DOCG means'}</h1></div>
+ <div class="pyr${n?' pick':''}">${tiers}</div>
+ <p class="snote">${note}</p></div>`}
+window.__labels=labelsHTML;
+function labelRow(n){const L=LBL[n];if(!L)return '';return `<div><div class="sub3">On the label <button class="scbtn" data-lb="${n}" type="button">Where it sits</button></div><div class="rate"><div class="badge lbl"><b>${L[0]===null?'AOC':TIERS[L[0]][0]}</b><span>${esc(L[1])}</span></div></div></div>`}
+add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 [3,4,5].forEach(wine);
 add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
@@ -747,7 +759,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1796848906244';
+const BUILD='1796849670984';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -1008,6 +1020,7 @@ function openMap(){const s=S[cur];if(!s||!s.map||!s.map.box)return;bigOpen=true;
 function closeMap(){if(!bigOpen)return;bigOpen=false;$('mapbig').classList.remove('on');placeMap(S[cur])}
 let scOpen=false;
 function openScores(n){scOpen=true;$('sbx').innerHTML=window.__scores(n);$('scbig').classList.add('on')}
+function openLabels(n){scOpen=true;$('sbx').innerHTML=window.__labels(n);$('scbig').classList.add('on')}
 function closeScores(){scOpen=false;$('scbig').classList.remove('on')}
 function go(i){if(bigOpen){bigOpen=false;$('mapbig').classList.remove('on')}if(scOpen)closeScores();const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
@@ -1030,6 +1043,7 @@ document.body.addEventListener('click',e=>{
  if(bigOpen&&e.target.closest('#mapbig')){closeMap();return}
  if(scOpen&&e.target.closest('#scbig')){closeScores();return}
  {const b=e.target.closest('#slide [data-pr]');if(b&&!isGuest()){b.closest('.bot').classList.toggle('showp');return}}
+ {const b=e.target.closest('#slide [data-lb]');if(b&&!isGuest()){openLabels(+b.dataset.lb);return}}
  {const b=e.target.closest('#slide [data-sc]');if(b&&!isGuest()){openScores(+b.dataset.sc);return}}
  if(!isGuest()&&e.target.closest('#slide .mapcard')){openMap();return}
  if(e.target.closest('[data-go]')){go(cur+1);return}

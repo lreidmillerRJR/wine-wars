@@ -97,6 +97,7 @@ const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,h
 <div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
  <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
  ${ratingsRow(n)}
+ ${labelRow(n)}
  <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
 </div></div>`}});
 window.__gl=glassIcoBig;
@@ -149,10 +150,18 @@ add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,do
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
  <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('prosecco','Prosecco hills, Veneto','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
-add({id:'labels',act:1,host:HOST.labels,html:()=>`
-<div class="grid labels"><div><div class="kick">Italian wine labels, decoded</div><h1 class="h1">What DOCG means</h1></div>
- <div class="pyr"><div class="lv lv0" style="width:72%"><b>DOCG</b><span>The strictest. Rules on place, grapes and aging, plus an official tasting panel. Look for the numbered seal on the neck.</span><em><i>3</i><i>4</i><i>5</i><i>6</i><i>8</i><i>9</i><i>10</i></em></div><div class="lv lv1" style="width:82%"><b>DOC</b><span>Rules on where, which grapes and how long to age.</span><em><i>7</i></em></div><div class="lv lv2" style="width:91%"><b>IGT</b><span>Named region, flexible rules. Where the rebels live.</span><em><i>11</i></em></div><div class="lv lv3" style="width:100%"><b>Vino</b><span>Basic table wine. Almost no rules. A legend started here (wine 11).</span><em></em></div></div>
- <p class="snote">The labels measure rules, not quality. Some of Italy's best wines sit near the bottom.</p></div>`});
+/* which label each bottle carries: tier 0 DOCG, 1 DOC, 2 IGT, 3 Vino; null = French AOC */
+const LBL={1:[null,'Champagne AOC'],2:[null,'Champagne AOC'],3:[0,'Prosecco Superiore DOCG'],4:[0,'Franciacorta DOCG'],5:[0,'Franciacorta DOCG'],6:[0,'Vernaccia di San Gimignano DOCG'],7:[1,'Valdadige DOC'],8:[0,'Chianti Classico DOCG'],9:[0,'Brunello di Montalcino DOCG'],10:[0,'Barolo DOCG'],11:[2,'Toscana IGT']};
+const TIERS=[['DOCG','The strictest. Rules on place, grapes and aging, plus an official tasting panel.',[3,4,5,6,8,9,10]],['DOC','Rules on where, which grapes and how long to age.',[7]],['IGT','Named region, flexible rules. Where the rebels live.',[11]],['Vino','Basic table wine. Almost no rules. A legend started here (wine 11).',[]]];
+function labelsHTML(n){const L=n?LBL[n]:null,fr=L&&L[0]===null;
+ const tiers=TIERS.map(([b,t,ws],k)=>{const hit=L&&(fr?k<2:L[0]===k);return `<div class="lv lv${k}${hit?' hit':''}" style="width:${[82,88,94,100][k]}%"><b>${b}</b><span>${t}</span>${n?(hit?`<em class="pin">${fr?'≈ AOC':esc(L[1].replace(/ (DOCG|DOC|IGT)$/,''))}</em>`:''):`<em>${ws.map(w=>`<i>${w}</i>`).join('')}</em>`}</div>`}).join('');
+ const note=!n?'The labels measure rules, not quality. Some of Italy\'s best wines sit near the bottom.':fr?'Champagne is French, so it uses France\'s system: AOC. It works like Italy\'s DOC and DOCG: a protected place with strict rules.':L[0]===2?'Low on the ladder because it broke the grape rules, not because it\'s worse. Its big sibling Sassicaia started at the very bottom.':L[0]===1?'Protected place and rules, one step below the strictest tier.':'The top tier: strict rules, tested and approved by an official panel.';
+ return `<div class="grid labels"><div><div class="kick">${n?`Wine ${n} · ${esc(W[n].short)}`:'Italian wine labels, decoded'}</div><h1 class="h1">${n?'Where this label sits':'What DOCG means'}</h1></div>
+ <div class="pyr${n?' pick':''}">${tiers}</div>
+ <p class="snote">${note}</p></div>`}
+window.__labels=labelsHTML;
+function labelRow(n){const L=LBL[n];if(!L)return '';return `<div><div class="sub3">On the label <button class="scbtn" data-lb="${n}" type="button">Where it sits</button></div><div class="rate"><div class="badge lbl"><b>${L[0]===null?'AOC':TIERS[L[0]][0]}</b><span>${esc(L[1])}</span></div></div></div>`}
+add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 [3,4,5].forEach(wine);
 add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});

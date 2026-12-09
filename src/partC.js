@@ -52,6 +52,7 @@ function openMap(){const s=S[cur];if(!s||!s.map||!s.map.box)return;bigOpen=true;
 function closeMap(){if(!bigOpen)return;bigOpen=false;$('mapbig').classList.remove('on');placeMap(S[cur])}
 let scOpen=false;
 function openScores(n){scOpen=true;$('sbx').innerHTML=window.__scores(n);$('scbig').classList.add('on')}
+function openLabels(n){scOpen=true;$('sbx').innerHTML=window.__labels(n);$('scbig').classList.add('on')}
 function closeScores(){scOpen=false;$('scbig').classList.remove('on')}
 function go(i){if(bigOpen){bigOpen=false;$('mapbig').classList.remove('on')}if(scOpen)closeScores();const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
@@ -74,6 +75,7 @@ document.body.addEventListener('click',e=>{
  if(bigOpen&&e.target.closest('#mapbig')){closeMap();return}
  if(scOpen&&e.target.closest('#scbig')){closeScores();return}
  {const b=e.target.closest('#slide [data-pr]');if(b&&!isGuest()){b.closest('.bot').classList.toggle('showp');return}}
+ {const b=e.target.closest('#slide [data-lb]');if(b&&!isGuest()){openLabels(+b.dataset.lb);return}}
  {const b=e.target.closest('#slide [data-sc]');if(b&&!isGuest()){openScores(+b.dataset.sc);return}}
  if(!isGuest()&&e.target.closest('#slide .mapcard')){openMap();return}
  if(e.target.closest('[data-go]')){go(cur+1);return}
