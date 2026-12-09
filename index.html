@@ -306,6 +306,11 @@ body.guest #guest{display:block}
 .mapbig.on{display:flex}
 .mbx{flex:1;min-height:0;border-radius:28px;overflow:hidden;border:2px solid var(--line);background:#1d1830}
 .mbx svg{width:100%;height:100%;display:block}
+.scbig .sbx{flex:1;min-height:0;border-radius:28px;border:2px solid var(--line);background:radial-gradient(120% 90% at 20% 0%,#3a1424,var(--bg) 60%);padding:36px 56px 40px;cursor:zoom-out}
+.band.hit{outline:5px solid var(--ink);outline-offset:-1px;box-shadow:0 0 30px #ecc96f88}
+.band .pin{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:34px;background:#2a1205;color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 20px;white-space:nowrap}
+.scbtn{margin-left:14px;vertical-align:middle;font:inherit;font-size:20px;letter-spacing:.04em;color:var(--gold);background:transparent;border:2px solid var(--gold);border-radius:999px;padding:4px 16px;cursor:pointer;text-transform:none}
+.scbtn:hover{background:var(--gold);color:#2a1205}
 .mbh{margin:0;text-align:center;font-size:24px;color:var(--mute)}
 .mapcard{cursor:zoom-in}
 .mapcard::after{content:"\2922";position:absolute;right:16px;top:12px;font-size:30px;color:#f3e6d6;opacity:.75;background:#1d0810aa;border-radius:10px;padding:0 10px;pointer-events:none}
@@ -322,6 +327,7 @@ body.guest #guest{display:block}
  <section id="slide" aria-live="polite"></section>
  <section id="pollv" aria-live="polite"></section>
  <div class="mapbig" id="mapbig" role="dialog" aria-label="Bigger map"><div class="mbx" id="mbx"></div><p class="mbh">Click anywhere to close</p></div>
+  <div class="mapbig scbig" id="scbig" role="dialog" aria-label="How to read the scores"><div class="sbx" id="sbx"></div><p class="mbh">Click anywhere to close</p></div>
 </div>
 <div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
 <nav class="ctrl" id="ctrl" aria-label="Host controls">
@@ -613,7 +619,7 @@ function ratingsRow(n){const r=W[n].rt;
  if(!r||(!r.critics?.length&&!r.viv))return `<p class="rnote">No published scores yet. You're the critics tonight.</p>`;
  const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
  const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?' · '+esc(r.viv[1]):''}</span></div>`:'';
- return `<div><div class="sub3">What the pros (and the internet) say</div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
+ return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
 
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
@@ -658,19 +664,25 @@ add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200
  <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('tuscany','Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
-add({id:'scores',act:0,host:HOST.scores,html:()=>`
-<div class="grid scores"><div><div class="kick">Before we start</div><h1 class="h1">How to read the scores</h1></div>
+const vBand=v=>v>=4.2?4:v>=3.8?3:v>=3.5?2:1, cBand=p=>p>=95?4:p>=90?3:p>=85?2:1;
+function scoresHTML(n){const r=n?(W[n].rt||{}):{},cs=r.critics||[],vb=r.viv?vBand(r.viv[0]):0;
+ const band=(k,lab,txt,mark)=>`<div class="band b${k}${mark?' hit':''}"><b>${lab}</b><span>${txt}</span>${mark?`<em class="pin">${mark}</em>`:''}</div>`;
+ const cm=k=>{const p=cs.filter(([,x])=>cBand(x)===k).map(([,x])=>x);return p.length?p.join(' · '):''};
+ const vm=k=>vb===k?r.viv[0].toFixed(1)+' ★':'';
+ return `<div class="grid scores"><div><div class="kick">${n?`Wine ${n} · ${esc(W[n].short)}`:'Before we start'}</div><h1 class="h1">${n?'Where this bottle lands':'How to read the scores'}</h1></div>
  <div class="scl"><div class="sc"><h3>Vivino <small>regular people, 1 to 5 stars</small></h3>
-  <div class="band b4"><b>4.2+</b><span>Excellent. Top few percent of all wines.</span></div>
-  <div class="band b3"><b>3.8 - 4.1</b><span>Very good. Better than most.</span></div>
-  <div class="band b2"><b>3.5 - 3.7</b><span>Average. Perfectly fine, nothing special.</span></div>
-  <div class="band b1"><b>Under 3.5</b><span>Below average.</span></div></div>
+  ${band(4,'4.2+','Excellent. Top few percent of all wines.',vm(4))}
+  ${band(3,'3.8 - 4.1','Very good. Better than most.',vm(3))}
+  ${band(2,'3.5 - 3.7','Average. Perfectly fine, nothing special.',vm(2))}
+  ${band(1,'Under 3.5','Below average.',vm(1))}</div>
  <div class="sc"><h3>Critics <small>the pros, out of 100</small></h3>
-  <div class="band b4"><b>95 - 100</b><span>A classic. Once in a lifetime.</span></div>
-  <div class="band b3"><b>90 - 94</b><span>Outstanding.</span></div>
-  <div class="band b2"><b>85 - 89</b><span>Very good.</span></div>
-  <div class="band b1"><b>80 - 84</b><span>Good. Average.</span></div></div></div>
- <p class="snote">Critics almost never publish a score under 80. So 90 isn't a B+. It's an A.</p></div>`});
+  ${band(4,'95 - 100','A classic. Once in a lifetime.',cm(4))}
+  ${band(3,'90 - 94','Outstanding.',cm(3))}
+  ${band(2,'85 - 89','Very good.',cm(2))}
+  ${band(1,'80 - 84','Good. Average.',cm(1))}</div></div>
+ <p class="snote">${n&&!cs.length?'No critic scores for this one. Critics barely bother with it.':'Critics almost never publish a score under 80. So 90 isn\'t a B+. It\'s an A.'}</p></div>`}
+window.__scores=scoresHTML;
+add({id:'scores',act:0,host:HOST.scores,html:()=>scoresHTML(0)});
 actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
 [1,2].forEach(wine);
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
@@ -723,7 +735,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1796835664909';
+const BUILD='1796846903490';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -982,7 +994,10 @@ function openMap(){const s=S[cur];if(!s||!s.map||!s.map.box)return;bigOpen=true;
  const [x,y,w,h]=s.map.box,cx=x+w/2,cy=y+h/2,r=$('mbx').clientWidth/Math.max(1,$('mbx').clientHeight);let W2=w*2.2,H2=h*2.2;if(W2/H2<r)W2=H2*r;else H2=W2/r;
  setMap({...s.map,box:[cx-W2/2,cy-H2/2,W2,H2]})}
 function closeMap(){if(!bigOpen)return;bigOpen=false;$('mapbig').classList.remove('on');placeMap(S[cur])}
-function go(i){if(bigOpen){bigOpen=false;$('mapbig').classList.remove('on')}const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
+let scOpen=false;
+function openScores(n){scOpen=true;$('sbx').innerHTML=window.__scores(n);$('scbig').classList.add('on')}
+function closeScores(){scOpen=false;$('scbig').classList.remove('on')}
+function go(i){if(bigOpen){bigOpen=false;$('mapbig').classList.remove('on')}if(scOpen)closeScores();const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
 $('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
 const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
@@ -997,9 +1012,12 @@ addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
 
 document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
  if(e.key==='Escape'&&bigOpen){closeMap();return}
+ if(e.key==='Escape'&&scOpen){closeScores();return}
  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='q')openJoin(!modal.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
 document.body.addEventListener('click',e=>{
  if(bigOpen&&e.target.closest('#mapbig')){closeMap();return}
+ if(scOpen&&e.target.closest('#scbig')){closeScores();return}
+ {const b=e.target.closest('#slide [data-sc]');if(b&&!isGuest()){openScores(+b.dataset.sc);return}}
  if(!isGuest()&&e.target.closest('#slide .mapcard')){openMap();return}
  if(e.target.closest('[data-go]')){go(cur+1);return}
  if(e.target.closest('[data-join]')){openJoin(true);return}

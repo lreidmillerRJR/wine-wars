@@ -76,7 +76,7 @@ function ratingsRow(n){const r=W[n].rt;
  if(!r||(!r.critics?.length&&!r.viv))return `<p class="rnote">No published scores yet. You're the critics tonight.</p>`;
  const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
  const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?' · '+esc(r.viv[1]):''}</span></div>`:'';
- return `<div><div class="sub3">What the pros (and the internet) say</div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
+ return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
 
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
@@ -121,19 +121,25 @@ add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200
  <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('tuscany','Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
-add({id:'scores',act:0,host:HOST.scores,html:()=>`
-<div class="grid scores"><div><div class="kick">Before we start</div><h1 class="h1">How to read the scores</h1></div>
+const vBand=v=>v>=4.2?4:v>=3.8?3:v>=3.5?2:1, cBand=p=>p>=95?4:p>=90?3:p>=85?2:1;
+function scoresHTML(n){const r=n?(W[n].rt||{}):{},cs=r.critics||[],vb=r.viv?vBand(r.viv[0]):0;
+ const band=(k,lab,txt,mark)=>`<div class="band b${k}${mark?' hit':''}"><b>${lab}</b><span>${txt}</span>${mark?`<em class="pin">${mark}</em>`:''}</div>`;
+ const cm=k=>{const p=cs.filter(([,x])=>cBand(x)===k).map(([,x])=>x);return p.length?p.join(' · '):''};
+ const vm=k=>vb===k?r.viv[0].toFixed(1)+' ★':'';
+ return `<div class="grid scores"><div><div class="kick">${n?`Wine ${n} · ${esc(W[n].short)}`:'Before we start'}</div><h1 class="h1">${n?'Where this bottle lands':'How to read the scores'}</h1></div>
  <div class="scl"><div class="sc"><h3>Vivino <small>regular people, 1 to 5 stars</small></h3>
-  <div class="band b4"><b>4.2+</b><span>Excellent. Top few percent of all wines.</span></div>
-  <div class="band b3"><b>3.8 - 4.1</b><span>Very good. Better than most.</span></div>
-  <div class="band b2"><b>3.5 - 3.7</b><span>Average. Perfectly fine, nothing special.</span></div>
-  <div class="band b1"><b>Under 3.5</b><span>Below average.</span></div></div>
+  ${band(4,'4.2+','Excellent. Top few percent of all wines.',vm(4))}
+  ${band(3,'3.8 - 4.1','Very good. Better than most.',vm(3))}
+  ${band(2,'3.5 - 3.7','Average. Perfectly fine, nothing special.',vm(2))}
+  ${band(1,'Under 3.5','Below average.',vm(1))}</div>
  <div class="sc"><h3>Critics <small>the pros, out of 100</small></h3>
-  <div class="band b4"><b>95 - 100</b><span>A classic. Once in a lifetime.</span></div>
-  <div class="band b3"><b>90 - 94</b><span>Outstanding.</span></div>
-  <div class="band b2"><b>85 - 89</b><span>Very good.</span></div>
-  <div class="band b1"><b>80 - 84</b><span>Good. Average.</span></div></div></div>
- <p class="snote">Critics almost never publish a score under 80. So 90 isn't a B+. It's an A.</p></div>`});
+  ${band(4,'95 - 100','A classic. Once in a lifetime.',cm(4))}
+  ${band(3,'90 - 94','Outstanding.',cm(3))}
+  ${band(2,'85 - 89','Very good.',cm(2))}
+  ${band(1,'80 - 84','Good. Average.',cm(1))}</div></div>
+ <p class="snote">${n&&!cs.length?'No critic scores for this one. Critics barely bother with it.':'Critics almost never publish a score under 80. So 90 isn\'t a B+. It\'s an A.'}</p></div>`}
+window.__scores=scoresHTML;
+add({id:'scores',act:0,host:HOST.scores,html:()=>scoresHTML(0)});
 actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
 [1,2].forEach(wine);
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`

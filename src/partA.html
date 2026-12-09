@@ -295,6 +295,11 @@ body.guest #guest{display:block}
 .mapbig.on{display:flex}
 .mbx{flex:1;min-height:0;border-radius:28px;overflow:hidden;border:2px solid var(--line);background:#1d1830}
 .mbx svg{width:100%;height:100%;display:block}
+.scbig .sbx{flex:1;min-height:0;border-radius:28px;border:2px solid var(--line);background:radial-gradient(120% 90% at 20% 0%,#3a1424,var(--bg) 60%);padding:36px 56px 40px;cursor:zoom-out}
+.band.hit{outline:5px solid var(--ink);outline-offset:-1px;box-shadow:0 0 30px #ecc96f88}
+.band .pin{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:34px;background:#2a1205;color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 20px;white-space:nowrap}
+.scbtn{margin-left:14px;vertical-align:middle;font:inherit;font-size:20px;letter-spacing:.04em;color:var(--gold);background:transparent;border:2px solid var(--gold);border-radius:999px;padding:4px 16px;cursor:pointer;text-transform:none}
+.scbtn:hover{background:var(--gold);color:#2a1205}
 .mbh{margin:0;text-align:center;font-size:24px;color:var(--mute)}
 .mapcard{cursor:zoom-in}
 .mapcard::after{content:"\2922";position:absolute;right:16px;top:12px;font-size:30px;color:#f3e6d6;opacity:.75;background:#1d0810aa;border-radius:10px;padding:0 10px;pointer-events:none}
@@ -311,6 +316,7 @@ body.guest #guest{display:block}
  <section id="slide" aria-live="polite"></section>
  <section id="pollv" aria-live="polite"></section>
  <div class="mapbig" id="mapbig" role="dialog" aria-label="Bigger map"><div class="mbx" id="mbx"></div><p class="mbh">Click anywhere to close</p></div>
+  <div class="mapbig scbig" id="scbig" role="dialog" aria-label="How to read the scores"><div class="sbx" id="sbx"></div><p class="mbh">Click anywhere to close</p></div>
 </div>
 <div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
 <nav class="ctrl" id="ctrl" aria-label="Host controls">
