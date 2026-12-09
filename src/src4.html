@@ -261,6 +261,12 @@ body.guest #guest{display:block}
 .pyr .lv0{background:#e8c66a!important;color:#2a1205!important;border-color:#e8c66a!important}.pyr .lv1{background:#7a5a2c!important}.pyr .lv2{background:#4a3020!important}.pyr .lv3{background:#2a1618!important}
 .pyr .lv{text-align:left!important;margin:0 auto}.pyr .lv0 b,.pyr .lv0 span{color:#2a1205!important}
 .lv1 i,.lv2 i,.lv3 i{background:var(--gold);color:#2a1205}
+.bx{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bx div{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 24px}
+.bx small{display:block;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.bx b{font-size:34px;line-height:1.15}
+.tale{font-size:38px;line-height:1.36;margin:0;color:#f3e6d6;flex:1;min-height:0}
+.tale b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -387,57 +393,57 @@ const LOCBOX=[150,90,720,860];
 /* the eleven wines, written for a TV across the room: short, punchy, one idea per card */
 const T={
 1:{head:"It's Christmas. We start in France.",where:'Laurent-Perrier · Champagne',photo:['champagne','Hautvillers, Champagne'],box:[['lp','reims','paris'],160],
-  pts:['Every year we open with French Champagne. It\'s Christmas.','Real <b>Champagne</b> only comes from one region in France. Everything else is just sparkling wine.','This is the benchmark. Everything Italian tonight is chasing it.'],
+ grape:'Chardonnay + Pinot Noir',style:'Vintage Champagne',tale:'Every year we open with Champagne, and this is a serious one. <b>Millésimé means vintage</b>: Laurent-Perrier only makes it when one year is good enough to stand alone, and 2018 was. It spent seven years in the cellar getting rich and toasty. Tonight it\'s the benchmark Italy has to beat.',
  facts:[['2018','Every grape picked in one great year. Most Champagne mixes years.'],['7 yrs','In the cellar before release. That\'s the toasty, bread-like taste.'],['50/50','Half Chardonnay, a white grape. Half Pinot Noir, a red grape.']],
  note:['Fun fact','Early Champagne bottles exploded in the cellar. Monks called it the devil\'s wine.'],
  ico:'🥔',foodWhy:'Salt makes the wine taste fruitier and softer. The bubbles scrub the grease off your tongue, so every chip tastes like the first.'},
 2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
- pts:['<b>Blanc de Blancs</b> means "white from whites": made only from white grapes.','Same year and method as wine 1, but <b>all Chardonnay</b>. No Pinot Noir.','Remember it. Italy answers with its own all-Chardonnay bubbly in wine 5.'],
+ grape:'Chardonnay only',style:'Blanc de Blancs Champagne',tale:'Same year as wine 1, same region, same method. One change: this is made <b>only from Chardonnay</b>, a white grape. Delamotte\'s vines grow in pure chalk, which gives a crisp, lemony, almost salty bite. Next to wine 1, you\'ll taste what the red grape added.',
  facts:[['100%','Chardonnay, a white grape. Wine 1 was half red grape.'],['Chalk','The vines grow in pure chalk. That\'s the crisp, lemony bite.'],['$1,000','Its sister winery, Salon, sells for this. Only made in great years.']],
  note:['Same owner','The company that makes wine 1 owns this winery too. Same family, different style.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
- pts:['This is the <b>original Italian bubbly</b>. Italy\'s own style, not a copy of France.','Champagne makes its bubbles inside every bottle, over years. Prosecco makes them in a <b>big steel tank</b>, in weeks.','The result: fresh and fruity instead of toasty. On purpose.'],
+ grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. Nino Franco has made it in these steep hills since 1919.',
  facts:[['Glera','The grape. Green apple, pear and white flowers.'],['Tank','Bubbles made in a big steel tank in weeks, not years in a bottle.'],['DOCG','Italy\'s top quality label. Here, it means the original steep hills.']],
  note:['Fun fact','The grape used to be called Prosecco. In 2009 Italy renamed it so only Italy could use the name.'],
  ico:'🫒',foodWhy:'Salty olives make the wine taste rounder and fruitier, and the bubbles rinse the oil away. It\'s happy hour in Venice.'},
 4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['iseo','Lake Iseo, next door'],box:[['gb','milan','iseo'],150],
- pts:['1950s: a young winemaker is called in to fix a count\'s wobbly white wine.','He finds <b>Count Berlucchi at the piano</b> and pitches: make it the French way, here.','The count says yes. <b>1961</b>: 3,000 bottles that worked. Franciacorta is born.'],
+ grape:'Chardonnay + Pinot Noir',style:'Franciacorta DOCG, very dry',tale:'This winery started <b>Italy\'s answer to Champagne</b>. In the 1950s a young winemaker convinced Count Guido Berlucchi to make bubbly the French way, bottle by bottle, here in Lombardy. In 1961 it finally worked. The \'61 on this bottle honors that year, and Extra Brut means very dry.',
  facts:[['Same way','Bubbles made inside each bottle, just like Champagne.'],['3,000','Bottles in the very first batch, 1961. Now it\'s a whole region.'],['Extra Brut','Very dry. Almost no sugar added.']],
- note:['The label','The \'61 on the bottle honors 1961, the year it all started. It\'s not the vintage.'],
+ note:['Why "\'61"?','It\'s named for 1961, the year Berlucchi made its first successful bottles. This wine was made much more recently.'],
  ico:'🥓',foodWhy:'Salty, fatty ham makes a very dry wine taste softer and fruitier. The bubbles cut right through the fat.'},
 5:{head:'Italy stops copying',where:'Barone Pizzini · Franciacorta, Lombardy',photo:['franciacorta','Franciacorta vineyards'],box:[['bp','gb','iseo'],95],
- pts:['Berlucchi proved Italy could copy Champagne. The next generation wanted <b>its own thing</b>.','<b>Satèn</b>, from "satin": gentler bubbles, softer and creamier.','The rematch: wine 2 was all Chardonnay too. French crisp vs. Italian silk.'],
+ grape:'Chardonnay only',style:'Franciacorta Satèn DOCG',tale:'Once Italy proved it could match Champagne, it invented something of its own: <b>Satèn, from the word for satin</b>. Gentler bubbles make it feel creamy instead of fizzy. Barone Pizzini, one of Franciacorta\'s first organic wineries, makes it from 100% Chardonnay, the same grape as wine 2.',
  facts:[['Satin','What Satèn means. Gentler bubbles, so it feels creamy.'],['2 yrs','Minimum aging. That adds a soft, bready richness.'],['Organic','One of the first organic wineries in Franciacorta.']],
  note:['Rematch','Wine 2 was also all Chardonnay. Same grape: France vs. Italy.'],
  ico:'🍞',foodWhy:'Creamy cheese meets creamy bubbles. The wine\'s acidity keeps the richness from feeling heavy.'},
 6:{head:'The wine of the towers',where:'Montenidoli · San Gimignano, Tuscany',photo:['sangimignano','San Gimignano'],box:[['mn','florence','siena'],125],
- pts:['The medieval <b>town of towers</b>. Its white wine was traded in the 1200s.','<b>Dante</b> put a pope in Purgatory for eels drowned in Vernaccia.','It faded for centuries, then became <b>Italy\'s very first DOC</b> in 1966.'],
+ grape:'Vernaccia',style:'Dry white, DOCG',tale:'One of Italy\'s oldest famous whites, from the medieval town of towers. It was traded in the 1200s, Dante wrote about a pope who loved it, and in 1966 it became <b>the first wine in Italy to get official protection</b>. This one uses only the first, gentlest juice, so it\'s fresh and delicate.',
  facts:[['1200s','Already sold across Italy. Popes loved it.'],['1966','The first wine in Italy to get official protection.'],['Almond','A slightly bitter almond finish. That\'s the grape, on purpose.']],
  note:['Fun fact','In the 1400s the town hired official tasters to pick the best Vernaccia for important guests.'],
  ico:'🧀',foodWhy:'Sheep\'s milk cheese from the same hills. Its salt brings out the wine\'s fruit, and the wine\'s crispness cleans up the richness.'},
 7:{head:'Same grape. One big idea.',where:'Santa Margherita · northeastern Italy',photo:['adige','Alto Adige'],box:[['aa','venice'],170],mini:'pinot',
- pts:['Grigio means grey. The grape\'s skins are <b>pinkish grey</b>.','Left on the skins, the juice turns copper. Santa Margherita <b>pulled it off fast</b>.','Pale and crisp. Released in 1961, and America fell in love.'],
+ grape:'Pinot Grigio',style:'Crisp dry white, DOC',tale:'The wine that made Italian white famous in America. Pinot Grigio grapes have <b>pinkish-grey skins</b>. In 1961 Santa Margherita pulled the juice off the skins right away, making a wine that was pale, crisp and light. The world loved it, and nearly every Pinot Grigio since copies the idea.',
  facts:[['Lemon','And green apple. Built to be light and refreshing.'],['No oak','Made in steel tanks. Clean and crisp, nothing heavy.'],['1961','Released the same year Berlucchi made wine 4.']],
  note:['The copper version','Leave the juice on the skins and Pinot Grigio turns copper. Italians call it ramato.'],
  ico:'🍤',foodWhy:'Like a squeeze of lemon. The wine\'s acidity makes sweet shrimp taste brighter, and nothing in it overpowers delicate seafood.'},
 8:{head:'The Medici, the rooster and Sangiovese',where:'Rocca di Montegrossi · Chianti Classico',photo:['chianti','The Chianti hills'],box:[['rm','florence','siena'],125],
- pts:['<b>1716</b>: the Medici draw Chianti\'s borders. One of the world\'s first wine laws.','Legend: Florence <b>starved its black rooster</b> so it crowed early and won the land.','That rooster is on every bottle of Chianti Classico. Including ours.'],
+ grape:'Sangiovese (92%)',style:'Chianti Classico DOCG',tale:'Chianti is Tuscany\'s most famous red, made from <b>Sangiovese</b>: bright cherry with a little grip. In 1716 the Medici drew Chianti\'s borders, one of the first wine laws in the world. The black rooster on the bottle marks the original area, and this owner descends from the baron who wrote the Chianti recipe.',
  facts:[['92%','Sangiovese, Tuscany\'s main red grape. Cherry and a little earth.'],['Tannin','That drying grip on your gums. It comes from the grape skins.'],['1800s','Baron Ricasoli wrote the Chianti recipe. This owner is his descendant.']],
  note:['Did you know','"Chianti Classico" is the original heartland. Plain "Chianti" can come from a much bigger area.'],
  ico:'🍄',foodWhy:'Earthy mushrooms bring out the earthy side of Sangiovese, and the wine\'s acidity cuts through the buttery toast.'},
 9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],mini:'aging',
-  pts:['South to the hilltop town of <b>Montalcino</b>. Same grape as wine 8.','<b>1888</b>: the Biondi-Santi family bet this grape alone could age for decades. It did.','Brunello isn\'t a different grape. It\'s the <b>local nickname</b> for Sangiovese here.'],
+ grape:'Sangiovese (100%)',style:'Brunello di Montalcino DOCG',tale:'Same grape as wine 8, from a hilltop town further south, with a lot more patience. Brunello must be 100% Sangiovese and <b>can\'t be sold until five years after harvest</b>. That time makes it darker and deeper. Altesino is known for elegant Brunello, and 2021 was a beautifully balanced year.',
  facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','Before it can be sold. Ours waited until 2026.']],
  note:['Side by side','Same grape as wine 8. This one is darker, deeper and lasts longer on your tongue.'],
  ico:'🧀',foodWhy:'The salt and fat in aged cheese soften the wine\'s grip, so the fruit tastes bigger. A big wine needs a big cheese.'},
 10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],mini:'barrel',
- pts:['Barolo, the King of Wines: giant old casks and <b>decades of patience</b>.','Elio Altare came home from Burgundy with new ideas. Dad hated all of them.','<b>1983</b>: he took a chainsaw to his father\'s casks. He was <b>disinherited</b>.'],
+ grape:'Nebbiolo',style:'Barolo DOCG',tale:'Barolo is called <b>the King of Wines</b>. Nebbiolo looks pale but tastes big: roses, cherries and serious grip. Barolo traditionally aged in giant old casks. Elio Altare wanted small French barrels, so in 1983 he took a chainsaw to his father\'s casks and was disinherited. He made this bottle.',
  facts:[['Nebbiolo','The grape. Pale color, huge grip.'],['Roses','Plus cherries and tar. Yes, tar. It\'s a compliment.'],['3 yrs','Minimum aging before any Barolo can be sold.']],
  note:['This bottle','Made by Elio Altare himself, the guy with the chainsaw.'],
  ico:'🍄',foodWhy:'Truffles and Nebbiolo both smell earthy, like a forest floor. Together the wine tastes rounder and the grip feels softer.'},
 11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
- pts:['1944: a marquis who loved Bordeaux planted <b>French grapes in Tuscany</b>.','Wrong grapes, wrong place. Sassicaia had to be sold as <b>"table wine"</b>.','<b>1978</b>: it beat the world\'s best in a blind tasting. Italy rewrote its rules.'],
+ grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'In 1944 a marquis on the Tuscan coast planted French grapes where only Sangiovese belonged. His wine, Sassicaia, broke the rules, so it was sold as <b>cheap table wine</b>, then beat the world\'s best in a blind tasting. Guidalberto comes from the same estate: softer, and ready to drink now.',
  facts:[['60/40','Cabernet Sauvignon and Merlot. Two French grapes.'],['IGT','The rule-free label Italy created because of rebels like this.'],['$300','What its famous big sibling, Sassicaia, costs. Same estate.']],
  note:['Our bottle','Guidalberto is made by the Sassicaia estate. Softer, and ready to drink younger.'],
  ico:'🥩',foodWhy:'Rosemary brings out the herbal side of Cabernet, and the beef softens the wine\'s grip so it tastes smoother.'}
@@ -455,7 +461,8 @@ function ratingsRow(n){const r=W[n].rt;
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
 <div class="grid meet"><div class="l">
  <div><div class="kick">Wine ${n} of 11</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
- <ul class="pts fit">${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+ <div class="bx"><div><small>The grape</small><b>${t.grape}</b></div><div><small>The style</small><b>${t.style}</b></div></div>
+ <p class="tale fit">${t.tale}</p>
 </div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
 const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:`(Keep telling the story from the last slide.)`,html:()=>{const t=T[n];return `
 <div class="grid story"><div><div class="kick">Wine ${n} · The story</div><h2 class="h2">${W[n].short}</h2></div>
