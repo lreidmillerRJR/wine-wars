@@ -232,6 +232,24 @@ body.guest #guest{display:block}
 #guest .tg{font-size:.62em;padding:3px 9px;margin-right:10px}
 .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
 .opt[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
+.scores{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:34px}
+.scl{display:grid;grid-template-columns:1fr 1fr;gap:40px;min-height:0}
+.sc{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:30px 36px;display:flex;flex-direction:column;gap:16px}
+.sc h3{font-size:44px;margin:0 0 6px;font-family:inherit}.sc h3 small{display:block;font-size:26px;font-weight:400;opacity:.7}
+.band{display:flex;align-items:center;gap:26px;border-radius:18px;padding:14px 22px;font-size:32px;line-height:1.2}
+.band b{flex:none;width:210px;font-size:42px;font-family:var(--serif,inherit)}
+.b4{background:#e8c66a;color:#2a1205}.b3{background:#e8c66a55}.b2{background:#ffffff14}.b1{background:#ffffff08;opacity:.8}
+.snote{font-size:36px;color:var(--gold);margin:0}
+.labels{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:30px}
+.pyr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0}
+.lv{display:flex;align-items:center;gap:30px;border-radius:22px;padding:26px 34px;font-size:34px;color:#f3e6d6;line-height:1.22;border:2px solid var(--line)}
+.lv b{flex:none;width:170px;font-size:56px;font-family:var(--serif,inherit)}
+.lv span{flex:1}
+.lv em{display:flex;gap:8px;font-style:normal;flex:none}
+.lv i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#2a1205;color:var(--gold);font-weight:700;font-size:24px}
+.pyr .lv0{background:#e8c66a!important;color:#2a1205!important;border-color:#e8c66a!important}.pyr .lv1{background:#7a5a2c!important}.pyr .lv2{background:#4a3020!important}.pyr .lv3{background:#2a1618!important}
+.pyr .lv{text-align:left!important;margin:0 auto}.pyr .lv0 b,.pyr .lv0 span{color:#2a1205!important}
+.lv1 i,.lv2 i,.lv3 i{background:var(--gold);color:#2a1205}
 </style>
 </head>
 <body>
