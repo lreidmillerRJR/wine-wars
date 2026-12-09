@@ -1,0 +1,83 @@
+/* ---------- presenter ---------- */
+const $=id=>document.getElementById(id);
+let cur=0;
+const ACTS=['Opening','Act I: Bubbles','Act II: Whites','Act III: Reds','Finale'];
+
+/* the stage is always 1920x1080, scaled to the window, so nothing can ever scroll */
+let SCALE=1;
+function fitStage(){SCALE=Math.min(innerWidth/1920,innerHeight/1080);document.documentElement.style.setProperty('--s',SCALE);fitAll()}
+addEventListener('resize',fitStage);
+
+/* safety net: if any block would overflow its box, shrink that block until it fits */
+function fit(el){el.style.transform='';el.style.width='';el.style.height='';el.style.flex='';
+ const ch=el.clientHeight,cw=el.clientWidth;if(!ch||el.scrollHeight<=ch+1)return;
+ let sc=ch/el.scrollHeight;
+ for(let i=0;i<8;i++){el.style.width=(cw/sc)+'px';el.style.height=(ch/sc)+'px';el.style.flex='none';
+  if(el.scrollHeight<=ch/sc+1||sc<.5)break;sc*=.94}
+ el.style.transformOrigin='top left';el.style.transform=`scale(${sc})`;el.style.marginBottom=(ch-ch/sc)+'px';el.style.marginRight=(cw-cw/sc)+'px'}
+function fitAll(){document.querySelectorAll('#stage .fit').forEach(el=>{el.style.marginBottom='';el.style.marginRight='';fit(el)})}
+if(document.fonts)document.fonts.ready.then(fitAll);
+
+$('glasses').innerHTML=ORDER.map(n=>`<button class="gl" data-w="${n}" aria-label="Wine ${n}: ${W[n].short}" title="${n}. ${W[n].short}"></button>`).join('');
+function drawGlasses(){const s=S[cur],at=s.wine||0;let done=0;for(let i=0;i<=cur;i++){const x=S[i];if(x.poll&&x.poll.startsWith('like:'))done=Math.max(done,+x.poll.slice(5));if(x.map&&x.map.done)done=Math.max(done,x.map.done)}
+ document.querySelectorAll('.gl').forEach(b=>{const n=+b.dataset.w,c=W[n].c==='fr'?'#7fa6ff':'#46c487';b.classList.toggle('cur',n===at);b.innerHTML=glassIco(n<=done?(n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f'):'none',n===at?'#ecc96f':c)})}
+function md(t){return String(t||'').trim().split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
+
+/* the map lives in a small card; move it into whichever slide needs it */
+function placeMap(s){const slot=document.querySelector('#slide [data-map]');
+ if(slot&&s.map){slot.prepend(MS);setMap(s.map);drawLoc(slot.querySelector('.loc'),s.map.box)}else $('maphold').appendChild(MS)}
+function drawLoc(svg,box){if(!svg)return;
+ svg.innerHTML=['France','Italy','Switzerland','Austria','Germany','Spain','Slovenia','Croatia'].filter(n=>MAP.c[n]).map(n=>`<path class="cty ${n==='France'?'fr':n==='Italy'?'it':''}" d="${MAP.c[n]}"/>`).join('')+`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" rx="6"/>`}
+
+function render(){
+ const s=S[cur];const full=!!(s.poll||s.rank);
+ document.body.classList.toggle('pollmode',full);
+ if(full){$('maphold').appendChild(MS);renderPoll()}
+ else{$('slide').innerHTML=s.html();placeMap(s)}
+ $('actlbl').textContent=ACTS[s.act];
+ $('prog').style.width=(cur/(S.length-1)*100)+'%';
+ $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('next').textContent=cur===S.length-1?'Salute!':S[cur+1].act!==s.act?'Next act':'Next';
+ $('sheetb').innerHTML=md(s.host||'');
+ drawGlasses();pushLive();
+ requestAnimationFrame(fitAll);
+ if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
+}
+const _renderPoll=renderPoll;renderPoll=function(){_renderPoll();requestAnimationFrame(fitAll)};
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render()}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>go(0);
+$('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
+const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
+$('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
+const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
+$('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
+$('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? Everyone stays signed in.'))return;clearAll();e.target.textContent='All votes cleared';setTimeout(()=>e.target.textContent='Clear all votes',3000)};
+
+/* host controls fade away when the mouse is still, so the TV stays clean */
+let idleT=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)};
+addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
+
+document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='q')openJoin(!modal.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
+document.body.addEventListener('click',e=>{
+ if(e.target.closest('[data-go]')){go(cur+1);return}
+ if(e.target.closest('[data-join]')){openJoin(true);return}
+ const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
+ if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
+ if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-REVEAL-1000);return}
+ const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
+ const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
+function fromHash(){const h=location.hash.slice(1);if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
+ document.body.classList.remove('guest');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
+addEventListener('hashchange',fromHash);
+fitStage();
+if(!fromHash())render();
+initLive();
+}
+</script>
+</body>
+</html>

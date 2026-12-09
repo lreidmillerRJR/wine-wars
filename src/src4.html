@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Italian Wine Wars</title>
+<meta name="claude:search" content="An interactive, irreverent Christmas Eve wine tasting guide: eleven wines from Champagne and Italy in three acts, each with a map that glides to where it's made, the story, why it's in your glass, critic and Vivino ratings, and a food pairing. Guests scan a QR code and vote from their phones on full-screen polls with funny answers, followed by round rankings and a France vs. Italy scoreboard.">
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE party: irreverent, warm, a little cheeky, still teaching something
+   IDEA a family game show you watch on the TV across the room
+   LAYOUT one fixed 1920x1080 stage that scales to any screen, so nothing ever scrolls.
+          Bento grid: words, small photo polaroids and a small map card woven together.
+   TYPE DM Serif Display + Figtree, sized for 10 feet away (body 38px+ on the stage) */
+:root{color-scheme:dark;--bg:#1d0810;--panel:#2a0f19;--panel2:#361522;--line:#4e2433;--ink:#f7ede0;--mute:#cbb5a6;--gold:#ecc96f;--fr:#7fa6ff;--it:#46c487;--red:#e8646a;--sea:#14060b;--land:#331620;--frl:#2e2741;--itl:#20352a;--s:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#12050a;color:var(--ink);font:38px/1.35 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+
+/* ---------- the stage ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s));background:radial-gradient(120% 90% at 20% 0%,#3a1424,var(--bg) 60%);overflow:hidden;display:grid;grid-template-rows:6px 96px minmax(0,1fr)}
+.prog{background:#ffffff14}.prog i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.top{display:flex;align-items:center;gap:28px;padding:0 64px;border-bottom:2px solid var(--line)}
+.brand{font-family:"DM Serif Display",serif;font-size:38px;background:none;border:0;padding:0;white-space:nowrap}
+.actlbl{color:var(--gold);font-size:28px;font-weight:700;white-space:nowrap}
+.glasses{display:flex;gap:6px;margin-left:auto}
+.gl{width:44px;height:62px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:10px}
+.gl svg{width:32px;height:50px}.gl.cur{background:var(--panel2)}
+#slide{position:relative;padding:44px 64px 52px;overflow:hidden}
+body.pollmode #slide{display:none}
+#pollv{display:none;padding:40px 96px 48px;overflow:hidden}
+body.pollmode #pollv{display:block}
+
+/* ---------- building blocks ---------- */
+.kick{color:var(--gold);font-weight:800;font-size:30px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.h1{font-size:96px}.h2{font-size:76px}
+.where{color:var(--mute);font-size:34px;margin-top:12px}
+.lead{font-size:44px;line-height:1.3}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:30px 36px}
+.why{background:var(--gold);color:#2a1205;border-radius:28px;padding:34px 40px;font-size:46px;line-height:1.28}
+.why b{display:block;font-size:26px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:10px}
+.fit{overflow:hidden}
+.grid{display:grid;gap:40px;height:100%}
+
+/* polaroid photos */
+.pol{margin:0;background:#fbf6ee;padding:16px 16px 0;border-radius:6px;box-shadow:0 18px 40px #0009;color:#2a1205;display:flex;flex-direction:column;transform:rotate(var(--r,-2deg))}
+.pol .pimg{position:relative;flex:1;overflow:hidden;background:#d9cbb8;min-height:0}
+.pol .pimg svg{position:absolute;inset:0;width:100%;height:100%}
+.pol .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.pol .ph.on{opacity:1}
+.pol figcaption{font-family:"DM Serif Display",serif;font-size:32px;padding:12px 6px 14px;text-align:center;line-height:1.1}
+.pol .cred{position:absolute;right:8px;bottom:6px;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+
+/* map card */
+.mapcard{position:relative;border-radius:28px;overflow:hidden;border:2px solid var(--line);background:var(--sea)}
+.mapcard #mapsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapcard .loc{position:absolute;right:16px;bottom:16px;width:150px;height:170px;background:#14060bdd;border:2px solid var(--line);border-radius:16px;padding:6px}
+.mapcard .tag{position:absolute;left:18px;bottom:16px;background:#1d0810dd;border:2px solid var(--line);border-radius:99px;padding:6px 20px;font-size:26px;color:var(--mute)}
+#maphold{display:none}
+
+/* meet slide */
+.meet{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);grid-template-rows:minmax(0,1fr)}
+.meet .l{display:flex;flex-direction:column;justify-content:center;gap:56px;min-height:0}
+.meet .l .why{font-size:58px;line-height:1.2;transform:rotate(-1deg);box-shadow:0 18px 40px #0008}
+.meet .r{display:grid;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr);gap:34px;min-height:0}
+.meet .r .pol{--r:2deg;margin:0 10px}
+
+/* story slide */
+.story{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);gap:34px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:30px;padding:30px 34px;transform:rotate(var(--r));box-shadow:0 14px 30px #0006}
+.stat b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:var(--fs,112px);white-space:nowrap;line-height:1;color:var(--gold);margin-bottom:12px}
+.stat span{font-size:38px;line-height:1.25}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;min-height:0;align-items:stretch}
+.lower .pol{max-width:620px;justify-self:center;width:100%}
+.mini .mz{zoom:1.45}
+.note{background:#fff3c4;color:#2a1205;border-radius:6px;padding:34px 40px;box-shadow:0 18px 40px #0009;transform:rotate(-1.4deg);font-size:46px;line-height:1.25;align-self:center}
+.note b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:58px;line-height:1;margin-bottom:12px;color:#8a1c2a}
+
+/* taste slide */
+.taste{grid-template-columns:420px minmax(0,1fr)}
+.bot{display:grid;place-items:center;min-height:0;position:relative}
+.bot img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 20px 30px #000a)}
+.bot .gbig{width:260px}
+.tr{display:flex;flex-direction:column;gap:26px;min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px 26px;font-size:34px}
+.qs{font-style:italic;color:#efe0cf;font-size:38px}
+.food{display:flex;gap:26px;align-items:center;background:var(--panel);border:2px solid var(--gold);border-radius:26px;padding:22px 30px}
+.food .ico{font-size:72px;line-height:1}
+.food b{display:block;color:var(--gold);font-size:40px}
+.food span{font-size:33px;color:#efe0cf}
+.rate{display:flex;gap:16px;flex-wrap:wrap}
+.badge{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:14px 22px;text-align:center;min-width:170px}
+.badge b{display:block;font-family:"DM Serif Display",serif;font-size:66px;line-height:1;color:var(--gold)}
+.badge span{display:block;font-size:22px;color:var(--mute);margin-top:4px}
+.badge.viv b{color:#f2a3b0}.stars{color:#f2a3b0;letter-spacing:3px;font-size:24px}
+.rnote{font-size:24px;color:var(--mute)}
+.sub3{font-size:26px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:8px}
+
+/* mini diagrams, scaled for the stage */
+.mini{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:26px;font-size:28px;display:flex;flex-direction:column;justify-content:center}
+.mini .note2{color:var(--mute);font-size:24px;display:block}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center}
+.rows{display:grid;gap:16px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:14px;align-items:center}
+.bar{height:34px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--gold);transition:width .6s}
+.row .v{text-align:right;white-space:nowrap}
+.pyr{display:grid;gap:10px;justify-items:center}
+.pyr div{padding:10px;border-radius:10px;background:var(--panel2);border:2px solid var(--line);text-align:center;font-size:24px}
+.pyr div b{display:block;font-size:30px}
+.pyr div.hi{background:var(--gold);color:#2a1205;border-color:var(--gold)}
+
+/* cover, opening, acts, toast */
+.cover{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:minmax(0,1fr)}
+.res.two{grid-template-columns:1fr 1fr;column-gap:56px}.opts.three{grid-template-columns:1fr 1fr 1fr}.opts.three .ob{font-size:34px;padding:18px 22px}
+.big{font-family:"DM Serif Display",serif;font-size:150px;line-height:.95}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.acts div{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:24px 28px;font-size:36px}
+.acts b{display:block;font-family:"DM Serif Display",serif;font-size:84px;color:var(--gold);line-height:1}
+.stack{position:relative;min-height:0}
+.stack .pol{position:absolute;width:62%;height:56%}
+.teasers{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.teasers div{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px 26px;display:flex;gap:20px;align-items:center;font-size:34px;line-height:1.25}
+.teasers i{font-style:normal;font-size:56px;flex:none;width:72px;text-align:center}
+.wl{display:grid;gap:14px;flex:1;min-height:0;align-content:start}
+.wl div{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:22px;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:14px 24px}
+.wl .n{font-family:"DM Serif Display",serif;font-size:64px;color:var(--gold);line-height:1;text-align:center}
+.wl b{font-size:38px;display:block;line-height:1.1}.wl span{font-size:28px;color:var(--mute)}
+.cta{background:var(--gold);color:#2a1205;border:0;border-radius:20px;padding:22px 40px;font-weight:800;font-size:36px}
+.cta.ghost{background:none;color:var(--gold);border:3px solid var(--gold)}
+
+/* ---------- polls, rankings, welcome (on the stage) ---------- */
+.pv{height:100%;display:flex;flex-direction:column}
+.pv h1{font-size:84px;margin:4px 0 8px}
+.pv .sub{color:var(--mute);font-size:34px;margin:0 0 26px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ob{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:26px 30px;font-size:42px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;line-height:1.2}
+.ob .k{font-family:"DM Serif Display",serif;color:var(--gold);font-size:56px;line-height:1}
+.state{display:flex;align-items:center;gap:36px;flex-wrap:wrap;margin:10px 0 26px}
+.count{font-family:"DM Serif Display",serif;font-size:170px;line-height:.85;color:var(--gold)}
+.res{display:grid;gap:18px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:end;font-size:40px;line-height:1.15}
+.rr .bar{grid-column:1/-1;height:36px}
+.rr .n{font-family:"DM Serif Display",serif;font-size:56px;line-height:1;color:var(--gold)}
+.rr .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.rr.top .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}
+.nm{background:#ffffff14;border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 18px;font-size:28px}
+.tg{font-style:normal;font-size:.56em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px;border-radius:99px;margin-right:14px;vertical-align:.18em;white-space:nowrap}
+.tg3{background:var(--gold);color:#2a1205}.tg2{background:#46c487;color:#06210f}.tg1{background:#9a8f96;color:#1d0810}.tg0{background:#d9534f;color:#fff}
+.score{display:flex;gap:30px;align-items:baseline;margin:0 0 22px}
+.score .big{margin:0;color:var(--gold);font-size:120px}
+.vs2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0 10px}
+.vs2 div{border-radius:26px;padding:20px;text-align:center;font-size:36px}
+.vs2 .f{background:#7fa6ff22;border:2px solid var(--fr)}.vs2 .i{background:#46c48722;border:2px solid var(--it)}
+.vs2 b{display:block;font-family:"DM Serif Display",serif;font-size:110px;line-height:1}
+.pv .note,.joinedbox .note,.pnote{color:var(--mute);font-size:28px;background:none;box-shadow:none;transform:none;padding:0;border-radius:0}
+.chipb{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px 26px;font-size:28px;margin-left:14px}
+.tally{display:inline-flex;gap:12px;align-items:center}
+.tally button{border:2px solid var(--line);background:var(--panel2);border-radius:12px;min-width:64px;min-height:64px;font-size:40px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:80px;align-items:center;height:100%}
+.wgrid h1{font-size:110px;line-height:1}
+.wgrid .qr{background:#fff;border-radius:28px;padding:30px;width:600px;margin:0 auto}
+.wgrid .qr svg{display:block;width:100%;height:auto}
+.wgrid .url{font-size:34px;text-align:center;margin-top:20px;overflow-wrap:anywhere}
+.joinedbox{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:24px 30px;margin:30px 0}
+.joinedbox b{font-size:40px;color:var(--gold)}.joinedbox .names{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.rkrows{display:grid;gap:14px}
+.rkrows.two{grid-template-columns:1fr 1fr;column-gap:50px}
+.rk{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:18px;align-items:center;font-size:36px}
+.rk .p{font-family:"DM Serif Display",serif;font-size:50px;color:var(--gold)}
+.rk .bar{height:30px}
+.rk .v{text-align:right;font-family:"DM Serif Display",serif;font-size:46px}
+
+/* ---------- host controls (laptop only, hide when idle) ---------- */
+.ctrl{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;align-items:center;background:#1d0810ee;border:1px solid var(--line);border-radius:14px;padding:8px;font-size:15px;z-index:15;transition:opacity .4s}
+body.idle .ctrl{opacity:0}
+.ctrl button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-weight:700}
+.ctrl .next{background:var(--gold);color:#2a1205;border-color:var(--gold)}
+.ctrl button:disabled{opacity:.35}
+.stepn{color:var(--mute);white-space:nowrap;padding:0 6px}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:70vh;background:#24101a;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;z-index:20;display:flex;flex-direction:column;font-size:19px}
+.sheet.on{transform:none}
+.sheet header{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.sheet header b{font-family:"DM Serif Display",serif;font-size:24px;font-weight:400}
+.sheet header button{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.sheet .body{overflow-y:auto;padding:8px clamp(18px,4vw,60px) 30px;line-height:1.6;max-width:860px}
+.sheet .body p{margin:.6em 0}
+.modal{position:fixed;inset:0;background:#0b0306e6;z-index:30;display:none;place-items:center;padding:20px;font-size:17px}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:24px;max-width:460px;width:100%;text-align:center}
+.modal .box p{margin:.5em 0}
+.modal .qr{background:#fff;border-radius:14px;padding:14px;width:min(300px,70vw);margin:12px auto}
+.modal .qr svg{display:block;width:100%;height:auto}
+.modal .url{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.modal .cta{font-size:18px;padding:14px 24px;border-radius:12px}
+.modal .chipb{font-size:15px;padding:8px 14px;margin:0}
+
+/* ---------- map ---------- */
+.cty{fill:var(--land);stroke:#5a2b3a;stroke-width:.6}
+.cty.fr{fill:var(--frl)}.cty.it{fill:var(--itl)}
+.rg{fill:transparent;stroke:#3f6a52;stroke-width:.4}
+.rg.hi{fill:#ecc96f33;stroke:var(--gold);stroke-width:1}
+.lake{fill:var(--sea)}
+#mapsvg text{paint-order:stroke;stroke:var(--sea);stroke-linejoin:round;font-family:Figtree,sans-serif}
+.lb-city{fill:var(--mute)}.lb-place{fill:var(--gold);font-weight:700}.lb-big{fill:#ffffff38;stroke:none!important;font-family:"DM Serif Display",serif!important}
+.lb-sea{fill:#7a4a5a;font-style:italic}
+.route{fill:none;stroke:var(--gold);opacity:.35}.route.done{opacity:.9}
+.pin{fill:var(--panel2);stroke:var(--gold)}.pin.done{fill:var(--gold)}
+.curpin{fill:var(--gold);stroke:#2a1205}.curnum{fill:#2a1205;font-weight:700;stroke:none!important}
+.pulse{fill:none;stroke:var(--gold);animation:pul 2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+.loc .cty{stroke-width:2}.loc rect{fill:#ecc96f33;stroke:var(--gold);stroke-width:6}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.sheet,.prog i{transition:none}}
+
+/* ---------- guest phone view (normal page, not the stage) ---------- */
+body.guest{overflow:auto;height:auto;min-height:100%;font-size:17px;background:var(--bg)}
+body.guest #stage,body.guest .ctrl{display:none!important}
+#guest{display:none;max-width:560px;margin:0 auto;padding:18px 16px 60px}
+body.guest #guest{display:block}
+#guest h1{font-size:32px;margin:6px 0 4px}#guest h2{font-family:"DM Serif Display",serif}
+#guest .kick{font-size:14px;margin-bottom:4px}
+#guest .card{border-radius:14px;padding:16px;margin:12px 0;border-width:1px}
+#guest input{font:inherit;font-size:17px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+#guest p{margin:.5em 0}
+#guest .rr{font-size:17px;gap:4px 14px}#guest .rr .bar{height:22px}#guest .nm{font-size:14px;padding:2px 10px;border-width:1px}#guest .who{gap:6px}
+#guest .tg{font-size:.62em;padding:3px 9px;margin-right:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
+.opt[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="prog"><i id="prog"></i></div>
+ <header class="top">
+  <button class="brand" id="home">The Italian Wine Wars</button>
+  <span class="actlbl" id="actlbl"></span>
+  <nav class="glasses" id="glasses" aria-label="Jump to a wine"></nav>
+ </header>
+ <section id="slide" aria-live="polite"></section>
+ <section id="pollv" aria-live="polite"></section>
+</div>
+<div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
+<nav class="ctrl" id="ctrl" aria-label="Host controls">
+ <button id="prev">Back</button>
+ <button id="hostb" aria-expanded="false">Host script</button>
+ <button id="joinb">QR code</button>
+ <span class="stepn" id="stepn"></span>
+ <button class="next" id="next">Next</button>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-label="Read-aloud host script"><header><b>Host script</b><button id="sheetx">Close</button></header><div class="body" id="sheetb"></div></div>
+<div class="modal" id="modal" role="dialog" aria-label="Join the vote"><div class="box">
+ <h2 style="font-size:34px">Grab your phone</h2>
+ <p>Scan, type your name, vote. No account, no app, no excuses.</p>
+ <div class="qr"><!--QR--></div>
+ <p class="url">JOINURL</p>
+ <p><button class="chipb" id="resetv">Clear all votes</button></p>
+ <button class="cta" id="modalx">Back to the tasting</button>
+</div></div>
+<div id="guest"></div>
+
+<script>
+{
+const MAP=/*MAP*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- the wines ---------- */
+const CRITIC={JS:'James Suckling',WS:'Wine Spectator',WA:'Wine Advocate',RP:'Robert Parker',WE:'Wine Enthusiast',D:'Decanter',V:'Vinous',JD:'Jeb Dunnuck','W&S':'Wine & Spirits',TP:'Tasting Panel',G:'Gambero Rosso',BH:'Burghound',WW:'Wine & Spirits'};
+const W={
+1:{short:'Laurent-Perrier 2018',name:'Laurent-Perrier Brut Millésimé 2018',where:'Champagne, France',c:'fr',pin:'lp',food:'Kettle-cooked potato chips',
+ opts:["Merry Christmas to ME. Fill the bathtub.", "Pour me another. I feel rich.", "It's fine. I'm mostly here for the chips.", "Tastes like a very fancy headache."],
+ taste:['Citrus','Pear','Stone fruit','Biscuit','Brioche'],rt:null},
+2:{short:'Delamotte 2018',name:'Delamotte Blanc de Blancs 2018',where:'Côte des Blancs, Champagne, France',c:'fr',pin:'dm',food:'Parmigiano-Reggiano',
+ opts:["I would trade a sibling for this.", "Crisp and fancy. Pinky up, glass out.", "Not bad, but I miss wine #1.", "Tastes like licking a chalkboard."],
+ taste:['Lemon','Grapefruit','Green apple','Chalk','Hazelnut'],rt:null},
+3:{short:'Nino Franco Rustico',name:'Nino Franco Rustico Valdobbiadene Prosecco Superiore',where:'Valdobbiadene, Veneto, Italy',c:'it',pin:'nf',food:'Marinated Italian olives',
+ opts:["Brunch me forever.", "Happy and bubbly. Like me. Refill, please.", "Drinkable. Basically grown-up grape soda.", "Save it for the mimosas. Lots of OJ."],
+ taste:['Pear','Green apple','Peach','Flowers'],rt:null},
+4:{short:"Berlucchi '61",name:"Berlucchi '61 Extra Brut Franciacorta",where:'Franciacorta, Lombardy, Italy',c:'it',pin:'gb',food:'Prosciutto',
+ opts:["TAKE THAT, FRANCE!", "Really good. The count can play piano at my house.", "Okay, but France does it better.", "He should have just fixed the white wine."],
+ taste:['Lemon','Apple','Almond','Toast'],rt:null},
+5:{short:'Barone Pizzini Satèn',name:'Barone Pizzini Franciacorta Satèn 2019',where:'Franciacorta, Lombardy, Italy',c:'it',pin:'bp',food:'Burrata on crostini',
+ opts:["Silky. I want pajamas made of this.", "Soft bubbles, soft heart. More, please.", "Where did the bubbles go?", "Flat. Like my New Year's resolutions."],
+ taste:['White flowers','Citrus','Ripe apple','Pastry','Silky'],rt:null},
+6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Pecorino Toscano',
+ opts:["Dante was right. I'd do Purgatory for this.", "Good stuff. Build this wine a tower.", "Fine. The pope can keep it.", "Tastes like a medieval tax bill."],
+ taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
+7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Chilled shrimp',
+ opts:["Basic and proud. Hand me the bottle.", "Pool party in a glass. Yes, please.", "It's... wet. That's all I got.", "Tastes like a dentist office holiday party."],
+ taste:['Green apple','Pear','Lemon','Crisp'],rt:null},
+8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Mushroom crostini',
+ opts:["Checkered tablecloth. Leave me alone with this.", "Good. The rooster earned his breakfast.", "Fine. Very... red.", "A cheap straw bottle in disguise."],
+ taste:['Sour cherry','Red berries','Herbs','Leather'],rt:null},
+9:{short:'Altesino Brunello',name:'Altesino Brunello di Montalcino 2021',where:'Montalcino, Tuscany, Italy',c:'it',pin:'al',food:'Aged Pecorino Toscano',
+ opts:["Worth the five-year wait. I'd wait ten.", "Really good. I'm sitting up straighter.", "Expensive Chianti. Don't tell anyone.", "Five years for THIS?"],
+ taste:['Dark cherry','Dried flowers','Leather','Tobacco'],rt:null},
+10:{short:'Elio Altare Barolo',name:'Elio Altare Barolo 2022',where:'La Morra, Piedmont, Italy',c:'it',pin:'ea',food:'Truffle or mushroom crostini',
+ opts:["Hand me a chainsaw. I'm converted.", "Tar and roses? Weird, but I like it.", "My gums have filed a complaint.", "Disinherit this one."],
+ taste:['Rose petals','Cherry','Licorice','Tar'],rt:null},
+11:{short:'Guidalberto 2024',name:'Tenuta San Guido Guidalberto 2024',where:'Bolgheri, Tuscany, Italy',c:'it',pin:'sg',food:'Thinly sliced roast beef with rosemary',
+ opts:["\"Table wine\" my foot. This is royalty.", "Smooth operator. Another splash.", "A French wine that got lost.", "Sorry, Marquis. Pour it on the poinsettia."],
+ taste:['Blackcurrant','Plum','Cedar','Herbs'],rt:null}
+};
+const RT={
+1:{critics:[['V',91]],viv:[4.3,''],note:'Few critics have scored the 2018 yet. Vivino score is for the 2018.'},
+2:{critics:[['WS',95],['JD',94],['V',91]],viv:[4.2,'161']},
+3:{critics:[['TP',95],['WE',93],['V',91],['JS',90]],viv:[3.9,'10,900+']},
+4:{critics:[['JS',92],['V',92],['D',91]],viv:[4.0,'2,450']},
+5:{critics:[['WE',92]],viv:[3.9,'681']},
+6:{critics:[['WS',91]],viv:[4.0,'about 60']},
+7:{critics:[],viv:[3.9,'800+'],note:'Critics barely bother scoring it. Millions of people buy it anyway. Make of that what you will.'},
+8:{critics:[['V',93],['JS',91],['D',91]],viv:[3.8,'33']},
+9:{critics:[['JS',95],['WS',94],['JD',94],['D',93]],viv:[4.2,'163']},
+10:{critics:[['JD',94],['WA',93],['D',91]],viv:[4.3,'7,100+'],note:'Vivino score covers all vintages of this wine; the 2022 is too new.'},
+11:{critics:[['JS',95],['D',93],['WA',92],['WS',91]],viv:[4.2,'about 100']}
+};for(const k in RT)W[k].rt=RT[k];
+const GROUPS={sparkling:{t:'Bubbles',w:[1,2,3,4,5]},white:{t:'Whites',w:[6,7]},red:{t:'Reds',w:[8,9,10,11]}};
+const ORDER=[1,2,3,4,5,6,7,8,9,10,11];
+
+/* ---------- small pictures ---------- */
+const glassIco=(fill,c)=>`<svg viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${fill}" stroke="${c}" stroke-width="1.5"/><path d="M11 17v12M5 31h12" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const tl=items=>`<ul class="tl">${items.map(([y,b,s])=>`<li><span class="yr">${y}</span><span class="tx"><b>${b}</b><br><span>${s||''}</span></span></li>`).join('')}</ul>`;
+const rows=(data,max)=>`<div class="rows">${data.map(([l,v,c,lab])=>`<div class="row"><span>${l}</span><span class="bar"><i style="width:${Math.max(0,v/max*100).toFixed(1)}%;background:${c||'var(--gold)'}"></i></span><span class="v">${lab}</span></div>`).join('')}</div>`;
+function ratings(n){const r=W[n].rt;
+ if(!r||(!r.critics?.length&&!r.viv))return `<div class="card"><b>Ratings</b><p class="note2">No published scores found for this bottle. You're the critics tonight.</p></div>`;
+ const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
+ const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?', '+esc(r.viv[1])+' ratings':''}</span></div>`:'';
+ return `<div><h3 style="margin-top:0">What the pros (and the internet) say</h3><div class="rate">${b}${v}</div>${r.note?`<p class="rnote">${esc(r.note)}</p>`:''}</div>`}
+const MINI={
+ tank:`<div class="duo"><div><svg viewBox="0 0 120 150" style="height:110px" aria-hidden="true"><path d="M20 30Q20 8 60 8Q100 8 100 30V140H20Z" fill="#b9c2c6"/><rect x="30" y="44" width="60" height="88" rx="4" fill="#e7e0a8"/>${Array.from({length:12},(_,i)=>`<circle cx="${36+(i*23)%48}" cy="${52+(i*37)%72}" r="${2+i%3}" fill="#fff9"/>`).join('')}</svg><b style="display:block">Prosecco</b><span class="note2">One giant tank. Weeks. Fresh fruit.</span></div><div><svg viewBox="0 0 120 150" style="height:110px" aria-hidden="true">${Array.from({length:8},(_,i)=>`<g transform="translate(${10+(i%4)*26} ${i<4?10:78})"><path d="M8 0h6v18q6 6 6 14v30H2V32q0-8 6-14z" fill="#1f3a28"/><circle cx="11" cy="44" r="2" fill="#fff9"/></g>`).join('')}</svg><b style="display:block">Champagne</b><span class="note2">Every single bottle. Years. Toast and brioche.</span></div></div>`,
+ pinot:`<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;text-align:center">${[['#c8794e','Days on the skins','Ramato (copper)'],['#e7b28e','A few hours','Salmon'],['#efe6b4','Pressed at once','Santa Margherita, 1961']].map(([c,a,b])=>`<div style="width:130px"><svg viewBox="0 0 40 60" style="width:44px" aria-hidden="true"><path d="M6 4h28c0 18-5 26-14 27C11 30 6 22 6 4z" fill="${c}" stroke="#f7ede0" stroke-width="1.5"/><path d="M20 31v20M11 55h18" stroke="#f7ede0" stroke-width="1.5"/></svg><b style="display:block;font-size:15px">${a}</b><span class="note2">${b}</span></div>`).join('')}</div>`,
+ aging:rows([['Chianti Classico',12,'#46c487','~1 yr'],['Barolo',38,'#46c487','38 mo'],['Brunello',52,'#ecc96f','~4.3 yrs']],60)+`<p class="note2">Minimum wait before it can be sold. Our 2021 Brunello became legal in January 2026.</p>`,
+ barrel:(()=>{const br=(w,lab,sub)=>`<div><svg viewBox="-60 -60 120 120" style="width:${w}px" aria-hidden="true"><ellipse rx="46" ry="54" fill="#8a5a34"/>${[-30,-10,10,30].map(x=>`<path d="M${x} -52Q${x*1.15} 0 ${x} 52" stroke="#5a3a20" stroke-width="2" fill="none"/>`).join('')}<path d="M-46 -24Q0 -30 46 -24M-46 24Q0 30 46 24" stroke="#2b2b2b" stroke-width="5" fill="none"/></svg><b style="display:block">${lab}</b><span class="note2">${sub}</span></div>`;return `<div class="duo" style="align-items:end">${br(140,"Dad's botte",'~2,500 L')}${br(63,"Elio's barrique",'225 L')}</div><p class="note2" style="text-align:center">Drawn to true relative size</p>`})(),
+ ladder:`<div class="pyr">${[['DOCG','The VIP list'],['DOC','Protected, with rules'],['IGT','Created 1992. Guidalberto lives here'],['Vino da Tavola','"Table wine". Sassicaia started here']].map(([n,s],i)=>`<div class="${i>1?'hi':''}" style="width:${46+i*18}%"><b>${n}</b>${s}</div>`).join('')}</div>`
+};
+
+/*SCENES*/
+/* ---------- map ---------- */
+/*MAPCODE*/
+
+/* ---------- steps ---------- */
+const HOST=/*HOST*/{};
+const S=[];const add=o=>S.push(o);
+const RG={lp:['Champagne'],dm:['Champagne'],nf:['Veneto'],gb:['Lombardia'],bp:['Lombardia'],mn:['Toscana'],aa:['Trentino-Alto Adige'],rm:['Toscana'],al:['Toscana'],ea:['Piemonte'],sg:['Toscana']};
+
+/* real photos: your own img/<key>.jpg wins; otherwise Wikimedia Commons; if both fail, an illustration shows */
+const PH={tuscany:["Le_verdi_colline_della_Val_d'Orcia.jpg",'PROPOLI87','tuscany'],champagne:['Champagne_Vineyards.jpg','Rob & Lisa Meehan','champagne'],cotedesblancs:['Vigne_Champagne-001.jpg','','champagne'],prosecco:['Prosecco_vineyards.jpg','John W. Schulze','prosecco'],iseo:['Monte_Isola_at_Lake_Iseo.jpg','','iseo'],franciacorta:['Vigneti_di_Adro.jpg','','iseo'],sangimignano:['Panorama_San_Gimignano.jpg','WikiRomaWiki','sangim'],adige:['Tramin_vom_Weinberg.jpg','','adige'],chianti:['Vineyard_in_Chianti_Tuscany.jpg','Jason Parrish','chianti'],montalcino:['MontalcinoPanorama.JPG','LigaDue','montalcino'],langhe:['Barolo_-_view_from_La_Morra_in_Piemonte,_Italy.jpg','','langhe'],bolgheri:['Cipressibolgheri.jpg','','bolgheri']};
+const commons=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=1400';
+function pol(k,cap,style){const p=PH[k];const c=commons(p[0]);
+ return `<figure class="pol" style="${style||''}"><div class="pimg">${SC[p[2]]()}<img class="ph" alt="" src="img/${k}.jpg" data-c="${c}" onload="this.classList.add('on');if(this.src.indexOf('img/')<0)this.parentNode.querySelector('.cred').textContent='${esc(p[1]?p[1]+' / ':'')}Wikimedia Commons'" onerror="if(this.dataset.c){this.src=this.dataset.c;this.dataset.c=''}else this.remove()"><span class="cred"></span></div><figcaption>${cap}</figcaption></figure>`}
+const MAPSLOT=tag=>`<div class="mapcard" data-map>${tag?`<span class="tag">${tag}</span>`:''}<svg class="loc" viewBox="${LOCBOX.join(' ')}" aria-hidden="true"></svg></div>`;
+const LOCBOX=[150,90,720,860];
+
+/* the eleven wines, written for a TV across the room: short, punchy, one idea per card */
+const T={
+1:{head:"It's Christmas. We start in France.",where:'Laurent-Perrier · Champagne',photo:['champagne','Hautvillers, Champagne'],box:[['lp','reims','paris'],160],
+ why:"Christmas = Champagne. Tradition. It's also the bar Italy has to clear tonight.",
+ facts:[['2018','One great year. Every grape.'],['7 yrs','Napping in the cellar before release'],['50%','Pinot Noir. Yes, a red grape.']],
+ note:['Fun fact','Early Champagne bottles exploded. Monks called it the devil\'s wine.'],
+ q:'Tiny bubbles or big? Creamy or sharp?',ico:'🥔',foodWhy:'Salt + bubbles. Extremely on brand.'},
+2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
+ why:"Same year, same method as wine 1. Only the grape changed. Taste the difference.",
+ facts:[['100%','Chardonnay. "White from whites."'],['1760','Older than the United States'],['Chalk','Crisp, lemony, mineral']],
+ note:['Family gossip','Wines 1 and 2 are cousins. Same owners. Who\'s the favorite?'],
+ q:'Crisper than wine 1? Or richer?',ico:'🧀',foodWhy:'Nutty cheese loves toasty bubbles.'},
+3:{head:'Finally, Italy. Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
+ why:"Prosecco isn't trying to be Champagne. Fresh and fruity, on purpose.",
+ facts:[['Tank','Bubbles made in a big tank, not each bottle'],['1895','An Italian invented it. A Frenchman got the credit.'],['DOCG','From the steep original hills']],
+ note:['Fun fact','In 2009 Italy renamed the grape Glera so nobody else could say "Prosecco".'],
+ q:'Fruitier? Less toasty? Bigger bubbles?',ico:'🫒',foodWhy:'A little aperitivo in Venice.'},
+4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['iseo','Lake Iseo, next door'],box:[['gb','milan','iseo'],150],
+ why:"The story that hooked us this summer. Italy vs. Champagne, round one.",
+ facts:[['1950s','A count, a piano, and a wobbly white wine'],['The pitch','"Let\'s make it the French way. Here."'],['1961','3,000 bottles. A region is born.']],
+ note:['Quiz','Is this bottle from 1961? Nope. Otherwise it\'d be 65 years old.'],
+ q:'Blind, could you tell it\'s not French?',ico:'🥓',foodWhy:'Salty ham, very dry wine.'},
+5:{head:'Italy stops copying',where:'Barone Pizzini · Franciacorta, Lombardy',photo:['franciacorta','Franciacorta vineyards'],box:[['bp','gb','iseo'],95],
+ why:"Something all Italy's own. And a rematch with wine 2.",
+ facts:[['Satèn','Means satin. Softer, creamier bubbles.'],['1978','The year the style was born'],['Organic','An early pioneer in Franciacorta']],
+ note:['Rematch','Wine 2 was also 100% Chardonnay. France or Italy?'],
+ q:'Softer than wine 2? Which wins?',ico:'🍞',foodWhy:'Creamy cheese, creamy bubbles.'},
+6:{head:'The wine of the towers',where:'Montenidoli · San Gimignano, Tuscany',photo:['sangimignano','San Gimignano'],box:[['mn','florence','siena'],125],
+ why:"Famous in the Middle Ages. Nearly forgotten. Then Italy's very first DOC.",
+ facts:[['1200s','Already being traded'],['1400s','The town hired official wine tasters'],['1966','Italy\'s first DOC. Not Barolo. This.']],
+ note:['Dante','put a pope in Purgatory for eels drowned in Vernaccia.'],
+ q:'Bitter almond at the end? On purpose.',ico:'🧀',foodWhy:'Same hills, same table.'},
+7:{head:'Same grape. One big idea.',where:'Santa Margherita · northeastern Italy',photo:['adige','Alto Adige'],box:[['aa','venice'],170],mini:'pinot',
+ why:"Same grape everyone grew. One change, and the whole world ordered it.",
+ facts:[['Grigio','Means grey. The skins are pinkish grey.'],['Ramato','Juice left on the skins turns copper'],['1961','Pressed fast: pale, crisp, everywhere']],
+ note:['Spooky','1961 again. Same year as Berlucchi\'s first bottles.'],
+ q:'Check the color. Pool wine?',ico:'🍤',foodWhy:'Like a squeeze of lemon on seafood.'},
+8:{head:'The Medici, the rooster and Sangiovese',where:'Rocca di Montegrossi · Chianti Classico',photo:['chianti','The Chianti hills'],box:[['rm','florence','siena'],125],
+ why:"Where Italy's wine rules began. And the grape of our Tuscan summer.",
+ facts:[['1716','The Medici draw Chianti\'s borders'],['92%','Sangiovese, "blood of Jupiter"'],['🐓','Find the black rooster on the bottle']],
+ note:['Legend','Florence starved its rooster so it crowed early and won the border race.'],
+ q:'Feel the grip on your gums? Tannin.',ico:'🍄',foodWhy:'Earthy meets earthy.'},
+9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],mini:'aging',
+ why:"Also Sangiovese. Head-to-head with wine 8.",
+ facts:[['100%','Sangiovese. Nothing else allowed.'],['1888','The first modern Brunello'],['5 yrs','Before it can be sold']],
+ note:['Did you know','Brunello isn\'t a different grape. It\'s the local nickname.'],
+ q:'8 vs. 9. Which Sangiovese wins?',ico:'🧀',foodWhy:'Salty cheese softens the tannins.'},
+10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],mini:'barrel',
+ why:"A son, a chainsaw, his father's barrels. Disinherited. Barolo changed forever.",
+ facts:[['Nebbiolo','Pale to look at. Ferocious to drink.'],['✂️','Cut off grapes. Dad was horrified.'],['1983','The chainsaw. The estate went to his sisters.']],
+ note:['This bottle','Made by the chainsaw guy himself.'],
+ q:'Did it sneak up on you? Tar and roses?',ico:'🍄',foodWhy:'Truffle country. They grew up together.'},
+11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
+ why:"The ultimate rule-breakers. Same estate as the legendary Sassicaia.",
+ facts:[['1944','French grapes planted in Tuscany'],['1968','Sold as plain "table wine"'],['1978','Beat the world in a blind tasting']],
+ note:['Our bottle','Guidalberto: Sassicaia\'s friendlier little sibling.'],
+ q:'More French or more Italian?',ico:'🥩',foodWhy:'Beef + rosemary, like Bolgheri.'}
+};
+[1,2,3,4,5].forEach(n=>W[n].act=1);[6,7].forEach(n=>W[n].act=2);[8,9,10,11].forEach(n=>W[n].act=3);
+const mapFor=(n)=>({box:boxFor(...T[n].box),cur:n,done:n-1,hi:RG[W[n].pin]});
+
+function ratingsRow(n){const r=W[n].rt;
+ if(!r||(!r.critics?.length&&!r.viv))return `<p class="rnote">No published scores yet. You're the critics tonight.</p>`;
+ const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
+ const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?' · '+esc(r.viv[1]):''}</span></div>`:'';
+ return `<div><div class="sub3">What the pros (and the internet) say</div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
+
+/* slide templates */
+const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
+<div class="grid meet"><div class="l">
+ <div><div class="kick">Wine ${n} of 11</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
+ <div class="why"><b>Why it's in your glass</b>${t.why}</div>
+</div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
+const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:`(Keep telling the story from the last slide.)`,html:()=>{const t=T[n];return `
+<div class="grid story"><div><div class="kick">Wine ${n} · The story</div><h2 class="h2">${W[n].short}</h2></div>
+ <div class="stats">${t.facts.map(([b,s],i)=>`<div class="stat" style="--r:${[-1.5,1,-.5][i]}deg;--fs:${b.length>7?72:b.length>5?92:112}px"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+ <div class="lower"><div class="note fit"><b>${t.note[0]}</b>${t.note[1]}</div>${t.mini?`<div class="mini fit"><div class="mz">${MINI[t.mini]}</div></div>`:pol(t.photo[0],t.photo[1],'--r:2deg;height:100%')}</div></div>`}});
+const glassIcoBig=n=>{const c=n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f';return `<svg class="gbig" viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${c}" stroke="#f7ede0" stroke-width=".8"/><path d="M11 17v12M5 31h12" stroke="#f7ede0" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`};
+const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste. ${T[n].q}`,html:()=>{const t=T[n];return `
+<div class="grid taste"><div class="bot"><img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.jpg" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
+<div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
+ <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
+ <p class="qs">${t.q}</p>
+ ${ratingsRow(n)}
+ <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
+</div></div>`}});
+window.__gl=glassIcoBig;
+const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Thirty seconds, or until everyone's locked in.`});
+const wine=n=>{add(meet(n));add(story(n));add(taste(n));add(votePage(n))};
+const actSlide=(id,act,k,title,lead,ws,photo,box,done,hi)=>add({id,act,map:{box,cur:0,done,hi},host:HOST[id],html:()=>`
+<div class="grid cover"><div style="display:flex;flex-direction:column;gap:30px;min-height:0"><div><div class="kick">${k}</div><h1 class="big">${title}</h1></div><p class="lead">${lead}</p>
+ <div class="wl fit">${ws.map(n=>`<div><span class="n">${n}</span><span><b>${W[n].short}</b><span>${W[n].where}</span></span></div>`).join('')}</div></div>
+ <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol(photo[0],photo[1],'--r:2deg;margin:0 10px')}${MAPSLOT('')}</div></div>`});
+
+/* ---------- the running order ---------- */
+add({id:'welcome',act:0,poll:'test',welcome:true,host:HOST.welcome});
+
+add({id:'cover',act:0,host:HOST.cover,html:()=>`
+<div class="grid cover"><div style="display:flex;flex-direction:column;justify-content:center;gap:40px">
+ <div><div class="kick">Christmas Eve 2026</div><h1 class="big">The Italian<br>Wine Wars</h1></div>
+ <p class="lead">France vs. Italy. Eleven wines. One family. Zero chill.</p>
+ <div class="acts"><div><b>5</b>Bubbles</div><div><b>2</b>Whites</div><div><b>4</b>Reds</div></div></div>
+ <div class="stack">${pol('champagne','Champagne','left:0;top:2%;--r:-5deg')}${pol('sangimignano','San Gimignano','right:0;top:24%;--r:4deg')}${pol('langhe','Barolo','left:8%;top:46%;--r:-2deg')}</div></div>`});
+
+add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200),cur:0,done:0,hi:['Toscana','Lombardia']},host:HOST.opening,html:()=>`
+<div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
+ <div><div class="kick">How we got here</div><h1 class="h1">Our summer in Italy</h1></div>
+ <p class="lead">Matt and I. Tuscany and Lombardy. A few extra pounds and a slightly unhinged obsession.</p>
+ <div><div class="sub3">Coming up tonight</div><div class="teasers"><div><i>🎹</i>A count at the piano who said yes</div><div><i>📜</i>A pope Dante put in Purgatory</div><div><i>🪚</i>A son, a chainsaw, his dad's barrels</div><div><i>🏆</i>A "table wine" that beat the world</div></div></div></div>
+ <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('tuscany','Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
+
+actSlide('act1',1,'Act I','Bubbles','France shows off. Italy tries to keep up. You decide who wins.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
+[1,2,3,4,5].forEach(wine);
+add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
+add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
+
+actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['sangimignano','San Gimignano'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
+[6,7].forEach(wine);
+add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
+add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
+
+actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
+[8,9,10,11].forEach(wine);
+add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
+add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
+
+add({id:'final-rank',act:4,rank:'all',host:HOST['final-rank']});
+add({id:'final-best',act:4,poll:'overall',host:HOST['final-best']});
+add({id:'toast',act:4,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:11,hi:['Champagne','Veneto','Lombardia','Toscana','Trentino-Alto Adige','Piemonte']},host:HOST.toast,html:()=>`
+<div class="grid cover"><div style="display:flex;flex-direction:column;justify-content:center;gap:40px">
+ <div><div class="kick">The final toast</div><h1 class="h1">To the rule-followers, the rule-breakers, and the guy with the chainsaw</h1></div>
+ <p class="lead">Some great wines protect what works. Some borrow a good idea. Some come from someone who decided they could do better.</p>
+ <p class="big" style="color:var(--gold);font-size:120px">Salute! Merry Christmas!</p></div>
+ <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('bolgheri','Bolgheri','--r:-2deg;margin:0 10px')}${MAPSLOT('Our route tonight')}</div></div>`});
+
+S.forEach((s,i)=>s.i=i);
+
+/* ---------- local state ---------- */
+const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
+try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const BUILD='/*BUILD*/';
+const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
+
+/* ---------- votes ---------- */
+const REVEAL=30000;
+let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
+const now=()=>Date.now()+skew;
+const isGuest=()=>document.body.classList.contains('guest');
+const TAGS=['Love it','Like it','Meh','Hate it'];
+const TEST=['Born ready. Pour it already.','Ready-ish. Somebody explain the phone thing again.',"Wine? I've got a beer hidden in my coat. Don't tell anyone."];
+const tagH=x=>x.tag?`<em class="tg tg${x.k}">${x.tag}</em>`:'';
+function optsFor(p){
+ if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t,tag:TAGS[i]}))}
+ if(p==='test')return TEST.map((t,i)=>({k:3-i,t}));
+ if(p.startsWith('cat:'))return GROUPS[p.slice(4)].w.map(n=>({k:n,t:W[n].short}));
+ if(p==='overall')return ORDER.map(n=>({k:n,t:W[n].short}));
+ return [];
+}
+function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2026?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
+ if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';return p}
+function counts(p){
+ const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
+ if(online){for(const d of allVotes){const v=d.v&&d.v[p];if(v!==undefined&&c.has(String(v))){const e=c.get(String(v));e.n++;e.who.push(d.name||'Someone')}}}
+ else{const t=local.tally[p]||{};for(const [k,n] of Object.entries(t))if(c.has(k))c.get(k).n=n}
+ return [...c.values()];
+}
+const joined=()=>allVotes.filter(d=>d.name);
+function pstate(p){
+ if(!online)return {s:'open'};
+ const at=live.poll===p?live.at:(local.started[p]||0);
+ if(live.poll!==p&&!at)return {s:'ready'};
+ if(live.poll!==p)return {s:'open'};
+ if(!at)return {s:'ready'};
+ const j=joined(),done=j.filter(d=>d.v&&d.v[p]!==undefined),left=Math.max(0,Math.ceil((REVEAL-(now()-at))/1000));
+ if((j.length>0&&done.length>=j.length)||left<=0)return {s:'open',j,done};
+ return {s:'running',j,done,left};
+}
+function scoreOf(n){const c=counts('like:'+n),t=c.reduce((a,b)=>a+b.n,0);return t?{t,s:c.reduce((a,b)=>a+b.k*b.n,0)/t/3*100}:{t:0,s:null}}
+const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>=45?'Mixed reviews. Somebody is lying.':s>=25?'Tough crowd tonight.':'Feeding the poinsettia.';
+
+/* ---------- full-screen poll + ranking screens ---------- */
+function pollScreen(st){
+ const p=st.poll,n=p.startsWith('like:')?+p.slice(5):0,o=optsFor(p),P=pstate(p);
+ const T=p==='test';
+ const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
+ if(P.s==='ready')return `<div class="pv fit">${head}<div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
+  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after 30 seconds.</span></div></div>`;
+ if(P.s==='running'){const wait=P.j.filter(d=>!(d.v&&d.v[p]!==undefined)).map(d=>esc(d.name));
+  return `<div class="pv fit">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
+  <div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
+ const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
+ const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
+ const sc=n?scoreOf(n):null;
+ return `<div class="pv fit">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:22px">${VERDICT(sc.s)}</span></div>`:''}
+ <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
+ <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online&&!T?`<button class="chipb" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p>${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
+}
+function rankScreen(g){
+ const list=g==='all'?ORDER:GROUPS[g].w;
+ const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ const any=r.some(x=>x.t);
+ const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
+ const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
+ const title=g==='all'?'The final ranking':`${GROUPS[g].t}: the ranking`;
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">Family score from every vote: "love it" answers score 100, "hate it" answers score 0.</p>
+ ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
+ ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
+}
+function welcomeScreen(){
+ const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
+ return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
+ <p class="sub" style="font-size:20px">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
+ <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
+ <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
+ <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
+function clearPoll(p,again){
+ allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined){delete d.v[p];if(fb)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(e=>console.error(e))}});
+ delete local.tally[p];startPoll(p,again?now():0)}
+function clearAll(){
+ local.tally={};local.started={};saveLocal();
+ if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
+ allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
+function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
+
+/* ---------- firebase ---------- */
+const FBCONF=/*FIREBASE*/null;
+function initLive(){
+ try{
+  if(!FBCONF||!window.firebase)return;
+  firebase.initializeApp(FBCONF);fb=firebase.database();
+  try{me=localStorage.getItem('iww26id')}catch(e){}
+  if(!me){me='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('iww26id',me)}catch(e){}}
+  isHost=!isGuest();
+  fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
+  fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
+   const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
+  fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
+  online=true;refresh();if(isHost)pushLive(true);
+  if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
+ }catch(e){console.error(e)}
+}
+function pushLive(force){
+ if(!fb||!isHost||isGuest())return;
+ const s=S[cur],poll=s.poll||null,at=poll?(local.started[poll]||0):0;
+ if(!force&&live.poll===poll&&live.at===at)return;
+ live={poll,at};fb.ref('live/state').set({poll,at}).catch(()=>{});
+}
+function startPoll(p,at){local.started[p]=at;saveLocal();live={poll:p,at};if(fb)fb.ref('live/state').set({poll:p,at}).catch(()=>{});refresh()}
+let pendingWrite=false,writeQ=null,gErr='';
+async function vote(p,k){
+ if(!fb||!me)return;
+ if(p)myDoc.v[p]=k;myDoc.name=(local.name||'').slice(0,30);renderGuest();
+ writeQ={name:myDoc.name,v:{...myDoc.v},at:now()};
+ if(pendingWrite)return;pendingWrite=true;
+ while(writeQ){const w=writeQ;writeQ=null;try{await fb.ref('votes/'+me).set(w)}catch(e){gErr='Your vote did not save. Check your internet and try again.'}}
+ pendingWrite=false;renderGuest();
+}
+function refresh(){if(isGuest())renderGuest();else renderPoll()}
+let lastSig='';
+setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const sig=live.poll+P.s+(P.left||'');if(sig===lastSig)return;lastSig=sig;
+ if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
+
+/* ---------- guest phone ---------- */
+function renderGuest(){
+ const g=$('guest'),p=live.poll,P=p?pstate(p):null;
+ let body='';
+ if(!fb)body=`<div class="card"><b>Connecting…</b><p class="note">Check your phone has internet and reload. You can always just shout your vote.</p></div>`;
+ else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
+ else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
+ else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
+ else{const mine=myDoc.v[p],locked=mine!==undefined;
+  body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
+  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
+  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
+ const focus=document.activeElement&&document.activeElement.id==='gname';
+ g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
+ <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
+ ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
+ if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+
+/* ---------- presenter ---------- */
+const $=id=>document.getElementById(id);
+let cur=0;
+const ACTS=['Opening','Act I: Bubbles','Act II: Whites','Act III: Reds','Finale'];
+
+/* the stage is always 1920x1080, scaled to the window, so nothing can ever scroll */
+let SCALE=1;
+function fitStage(){SCALE=Math.min(innerWidth/1920,innerHeight/1080);document.documentElement.style.setProperty('--s',SCALE);fitAll()}
+addEventListener('resize',fitStage);
+
+/* safety net: if any block would overflow its box, shrink that block until it fits */
+function fit(el){el.style.transform='';el.style.width='';el.style.height='';el.style.flex='';
+ const ch=el.clientHeight,cw=el.clientWidth;if(!ch||el.scrollHeight<=ch+1)return;
+ let sc=ch/el.scrollHeight;
+ for(let i=0;i<8;i++){el.style.width=(cw/sc)+'px';el.style.height=(ch/sc)+'px';el.style.flex='none';
+  if(el.scrollHeight<=ch/sc+1||sc<.5)break;sc*=.94}
+ el.style.transformOrigin='top left';el.style.transform=`scale(${sc})`;el.style.marginBottom=(ch-ch/sc)+'px';el.style.marginRight=(cw-cw/sc)+'px'}
+function fitAll(){document.querySelectorAll('#stage .fit').forEach(el=>{el.style.marginBottom='';el.style.marginRight='';fit(el)})}
+if(document.fonts)document.fonts.ready.then(fitAll);
+
+$('glasses').innerHTML=ORDER.map(n=>`<button class="gl" data-w="${n}" aria-label="Wine ${n}: ${W[n].short}" title="${n}. ${W[n].short}"></button>`).join('');
+function drawGlasses(){const s=S[cur],at=s.wine||0;let done=0;for(let i=0;i<=cur;i++){const x=S[i];if(x.poll&&x.poll.startsWith('like:'))done=Math.max(done,+x.poll.slice(5));if(x.map&&x.map.done)done=Math.max(done,x.map.done)}
+ document.querySelectorAll('.gl').forEach(b=>{const n=+b.dataset.w,c=W[n].c==='fr'?'#7fa6ff':'#46c487';b.classList.toggle('cur',n===at);b.innerHTML=glassIco(n<=done?(n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f'):'none',n===at?'#ecc96f':c)})}
+function md(t){return String(t||'').trim().split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')}
+
+/* the map lives in a small card; move it into whichever slide needs it */
+function placeMap(s){const slot=document.querySelector('#slide [data-map]');
+ if(slot&&s.map){slot.prepend(MS);setMap(s.map);drawLoc(slot.querySelector('.loc'),s.map.box)}else $('maphold').appendChild(MS)}
+function drawLoc(svg,box){if(!svg)return;
+ svg.innerHTML=['France','Italy','Switzerland','Austria','Germany','Spain','Slovenia','Croatia'].filter(n=>MAP.c[n]).map(n=>`<path class="cty ${n==='France'?'fr':n==='Italy'?'it':''}" d="${MAP.c[n]}"/>`).join('')+`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" rx="6"/>`}
+
+function render(){
+ const s=S[cur];const full=!!(s.poll||s.rank);
+ document.body.classList.toggle('pollmode',full);
+ if(full){$('maphold').appendChild(MS);renderPoll()}
+ else{$('slide').innerHTML=s.html();placeMap(s)}
+ $('actlbl').textContent=ACTS[s.act];
+ $('prog').style.width=(cur/(S.length-1)*100)+'%';
+ $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('next').textContent=cur===S.length-1?'Salute!':S[cur+1].act!==s.act?'Next act':'Next';
+ $('sheetb').innerHTML=md(s.host||'');
+ drawGlasses();pushLive();
+ requestAnimationFrame(fitAll);
+ if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
+}
+const _renderPoll=renderPoll;renderPoll=function(){_renderPoll();requestAnimationFrame(fitAll)};
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render()}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>go(0);
+$('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
+const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
+$('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
+const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
+$('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
+$('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? Everyone stays signed in.'))return;clearAll();e.target.textContent='All votes cleared';setTimeout(()=>e.target.textContent='Clear all votes',3000)};
+
+/* host controls fade away when the mouse is still, so the TV stays clean */
+let idleT=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)};
+addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
+
+document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='q')openJoin(!modal.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
+document.body.addEventListener('click',e=>{
+ if(e.target.closest('[data-go]')){go(cur+1);return}
+ if(e.target.closest('[data-join]')){openJoin(true);return}
+ const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
+ if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
+ if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-REVEAL-1000);return}
+ const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
+ const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
+function fromHash(){const h=location.hash.slice(1);if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
+ document.body.classList.remove('guest');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
+addEventListener('hashchange',fromHash);
+fitStage();
+if(!fromHash())render();
+initLive();
+}
+</script>
+</body>
+</html>

@@ -20,14 +20,15 @@ function buildMap(){
 let mapState={box:[0,0,1000,1000],cur:0,hi:[],act:0};
 function boxFor(keys,min){let xs=keys.map(k=>MAP.pins[k][0]),ys=keys.map(k=>MAP.pins[k][1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0+min*.5,min),h=Math.max(y1-y0+min*.5,min);return [cx-w/2,cy-h/2,w,h]}
-function kNow(){const r=MS.getBoundingClientRect();if(!r.width)return 1;return Math.max(vb[2]/r.width,vb[3]/r.height)}
+const LZ=1.9;/* labels bigger for the TV */
+function kNow(){const r=MS.getBoundingClientRect();if(!r.width)return 1;const sc=(typeof SCALE==='number'&&SCALE)||1;return Math.max(vb[2]/r.width,vb[3]/r.height)*sc*LZ}
 function drawOverlay(){
  if(!mapEls||!vb)return;const k=kNow(),{cur,done}=mapState;
  const pts=ORDER.map(n=>pt(W[n].pin));
  let rd='',rt='';pts.forEach((p,i)=>{if(i){(i<done?(rd+=`M${pts[i-1]}L${p}`):(rt+=`M${pts[i-1]}L${p}`))}});
  mapEls.routes.innerHTML=`<path class="route" d="${rt}" stroke-width="${1.6*k}" style="stroke-dasharray:${3*k} ${3*k}"/><path class="route done" d="${rd}" stroke-width="${2*k}"/>`;
  mapEls.pins.innerHTML=ORDER.filter(n=>n!==cur).map((n,i)=>{const p=pt(W[n].pin);return `<circle class="pin ${n<=done?'done':''}" cx="${p[0]}" cy="${p[1]}" r="${4.5*k}" stroke-width="${1.5*k}"/>`}).join('');
- mapEls.labels.innerHTML=LABELS.filter(l=>k<=l[4]&&!(cur&&W[cur].pin===l[1]&&l[2]==='place')).map(([t,p,c,s])=>{const q=MAP.pins[p];const fs=(c==='big'?30:c==='sea'?12:13)*k,o=9*k;
+ mapEls.labels.innerHTML=LABELS.filter(l=>k/LZ<=l[4]*1.6&&!(cur&&W[cur].pin===l[1]&&l[2]==='place')).map(([t,p,c,s])=>{const q=MAP.pins[p];const fs=(c==='big'?30:c==='sea'?12:13)*k,o=9*k;
   const [x,y,a]=s==='r'?[q[0]+o,q[1]+fs*.35,'start']:s==='l'?[q[0]-o,q[1]+fs*.35,'end']:s==='u'?[q[0],q[1]-o,'middle']:[q[0],q[1],'middle'];
   return `<text class="lb-${c}" x="${x}" y="${y}" font-size="${fs}" text-anchor="${a}" stroke-width="${3*k}">${t}</text>`}).join('');
  if(cur){const p=pt(W[cur].pin),r=13*k;const lab=LABELS.find(l=>l[1]===W[cur].pin&&l[2]==='place');
