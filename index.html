@@ -565,7 +565,7 @@ const S=[];const add=o=>S.push(o);
 const RG={lp:['Champagne'],dm:['Champagne'],nf:['Veneto'],gb:['Lombardia'],bp:['Lombardia'],mn:['Toscana'],aa:['Trentino-Alto Adige'],rm:['Toscana'],al:['Toscana'],ea:['Piemonte'],sg:['Toscana']};
 
 /* real photos: your own img/<key>.jpg wins; otherwise Wikimedia Commons; if both fail, an illustration shows */
-const PH={tuscany:["Le_verdi_colline_della_Val_d'Orcia.jpg",'PROPOLI87','tuscany'],champagne:['Champagne_Vineyards.jpg','Rob & Lisa Meehan','champagne'],cotedesblancs:['Vigne_Champagne-001.jpg','','champagne'],prosecco:['Prosecco_vineyards.jpg','John W. Schulze','prosecco'],iseo:['Monte_Isola_at_Lake_Iseo.jpg','','iseo'],franciacorta:['Vigneti_di_Adro.jpg','','iseo'],sangimignano:['Panorama_San_Gimignano.jpg','WikiRomaWiki','sangim'],adige:['Tramin_vom_Weinberg.jpg','','adige'],chianti:['Vineyard_in_Chianti_Tuscany.jpg','Jason Parrish','chianti'],montalcino:['MontalcinoPanorama.JPG','LigaDue','montalcino'],langhe:['Barolo_-_view_from_La_Morra_in_Piemonte,_Italy.jpg','','langhe'],bolgheri:['Cipressibolgheri.jpg','','bolgheri']};
+const PH={mesnil:['Clos_du_Mesnil_20111029.jpg','Tomas e','champagne'],siena:['Piazza_del_Campo_2014_01.jpg','Perituss','sangim'],orcia:["Val_d'Orcia_1.jpg",'Isaac Cesar','tuscany'],cellar:['Champagne_Ruinart_caves_6.jpg','G.Garitan','champagne'],caldaro:['Kalterer_See,_Lago_di_Caldaro_-_panoramio.jpg','qwesy qwesy','adige'],langheaut:['Near_Mount_Lupo._Langhe._Italy.jpg','Ida Astrid','langhe'],florence:['Florence_panorama_as_seen_from_The_Piazza_Michelangelo.jpg','Ray in Manila','tuscany'],sunset:["Val_d'Orcia_Sunset_(52607473379).jpg",'kuhnmi','tuscany'],tuscany:["Le_verdi_colline_della_Val_d'Orcia.jpg",'PROPOLI87','tuscany'],champagne:['Champagne_Vineyards.jpg','Rob & Lisa Meehan','champagne'],cotedesblancs:['Vigne_Champagne-001.jpg','','champagne'],prosecco:['Prosecco_vineyards.jpg','John W. Schulze','prosecco'],iseo:['Monte_Isola_at_Lake_Iseo.jpg','','iseo'],franciacorta:['Vigneti_di_Adro.jpg','','iseo'],sangimignano:['Panorama_San_Gimignano.jpg','WikiRomaWiki','sangim'],adige:['Tramin_vom_Weinberg.jpg','','adige'],chianti:['Vineyard_in_Chianti_Tuscany.jpg','Jason Parrish','chianti'],montalcino:['MontalcinoPanorama.JPG','LigaDue','montalcino'],langhe:['Barolo_-_view_from_La_Morra_in_Piemonte,_Italy.jpg','','langhe'],bolgheri:['Cipressibolgheri.jpg','','bolgheri']};
 const commons=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=1400';
 function pol(k,cap,style){const p=PH[k];const c=commons(p[0]);
  return `<figure class="pol" style="${style||''}"><div class="pimg">${SC[p[2]]()}<img class="ph" alt="" src="img/${k}.jpg" data-c="${c}" onload="this.classList.add('on');this.parentNode.querySelector('.cred').textContent='${esc(p[1]?p[1]+' / ':'')}Wikimedia Commons'" onerror="if(this.dataset.c){this.src=this.dataset.c;this.dataset.c=''}else this.remove()"><span class="cred"></span></div><figcaption>${cap}</figcaption></figure>`}
@@ -677,7 +677,7 @@ add({id:'cover',act:0,host:HOST.cover,html:()=>`
  <div><div class="kick">Christmas Eve 2026</div><h1 class="big">The Rule<br>Breakers</h1><div class="kick" style="margin-top:18px">A Night of Italian Wine</div></div>
  <p class="lead">Eleven wines and the people who broke the rules to make them. We start with Champagne, because we love it.</p>
  <div class="acts"><div><b>5</b>Bubbles</div><div><b>2</b>Whites</div><div><b>4</b>Reds</div></div></div>
- <div class="stack">${pol('champagne','Champagne','left:0;top:2%;--r:-5deg')}${pol('sangimignano','San Gimignano','right:0;top:24%;--r:4deg')}${pol('langhe','Barolo','left:8%;top:46%;--r:-2deg')}</div></div>`});
+ <div class="stack">${pol('mesnil','Le Mesnil, Champagne','left:0;top:2%;--r:-5deg')}${pol('siena','Siena','right:0;top:24%;--r:4deg')}${pol('orcia','Val d\'Orcia, Tuscany','left:8%;top:46%;--r:-2deg')}</div></div>`});
 
 add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200),cur:0,done:0,hi:['Toscana','Lombardia']},host:HOST.opening,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
@@ -704,13 +704,13 @@ function scoresHTML(n){const r=n?(W[n].rt||{}):{},cs=r.critics||[],vb=r.viv?vBan
  <p class="snote">${n&&!cs.length?'No critic scores for this one. Critics barely bother with it.':'Critics almost never publish a score under 80. So 90 isn\'t a B+. It\'s an A.'}</p></div>`}
 window.__scores=scoresHTML;
 add({id:'scores',act:0,host:HOST.scores,html:()=>scoresHTML(0)});
-actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
+actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['cellar','Champagne cellars, Reims'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
 [1,2].forEach(wine);
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
  <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
- <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('prosecco','Prosecco hills, Veneto','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
+ <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('florence','Florence, home of the Medici','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
 /* which label each bottle carries: tier 0 DOCG, 1 DOC, 2 IGT, 3 Vino; null = French AOC */
 const LBL={3:[0,'Prosecco Superiore DOCG'],4:[0,'Franciacorta DOCG'],5:[0,'Franciacorta DOCG'],6:[0,'Vernaccia di San Gimignano DOCG'],7:[1,'Valdadige DOC'],8:[0,'Chianti Classico DOCG'],9:[0,'Brunello di Montalcino DOCG'],10:[0,'Barolo DOCG'],11:[2,'Toscana IGT']};
 const TIERS=[['DOCG','The strictest. Rules on place, grapes and aging, plus an official tasting panel.',[3,4,5,6,8,9,10]],['DOC','Rules on where, which grapes and how long to age.',[7]],['IGT','Named region, flexible rules. Where the rebels live.',[11]],['Vino','Basic table wine. Almost no rules. A legend started here (wine 11).',[]]];
@@ -727,12 +727,12 @@ add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
 add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 
-actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['sangimignano','San Gimignano'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
+actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['caldaro','Lake Caldaro, Alto Adige'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
 [6,7].forEach(wine);
 add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
 add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 
-actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
+actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['langheaut','The Langhe in autumn'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
 [8,9,10].forEach(wine);
 add(meet(11));
 add({id:'supertuscan',act:3,wine:11,map:{box:boxFor(['sg','florence','rm','al'],140),cur:0,done:10,hi:['Toscana']},host:HOST.supertuscan,html:()=>`
@@ -757,14 +757,14 @@ add({id:'toast',act:4,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,d
  <div><div class="kick">The final toast</div><h1 class="h1">To the rule-followers, the rule-breakers, and the guy with the chainsaw</h1></div>
  <p class="lead">Some great wines protect what works. Some borrow a good idea. Some come from someone who decided they could do better.</p>
  <p class="big" style="color:var(--gold);font-size:120px">Salute! Merry Christmas!</p></div>
- <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('bolgheri','Bolgheri','--r:-2deg;margin:0 10px')}${MAPSLOT('Our route tonight')}</div></div>`});
+ <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('sunset','Sunset over Tuscany','--r:-2deg;margin:0 10px')}${MAPSLOT('Our route tonight')}</div></div>`});
 
 S.forEach((s,i)=>s.i=i);
 
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1796851199120';
+const BUILD='1796851265859';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
