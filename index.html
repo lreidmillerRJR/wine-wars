@@ -352,7 +352,7 @@ const W={
  opts:["Brunch me forever.", "Happy and bubbly. Like me. Refill, please.", "Drinkable. Basically grown-up grape soda.", "Save it for the mimosas. Lots of OJ."],
  taste:['Pear','Green apple','Peach','Flowers'],rt:null},
 4:{short:"Berlucchi '61",name:"Berlucchi '61 Extra Brut Franciacorta",where:'Franciacorta, Lombardy, Italy',c:'it',pin:'gb',food:'Prosciutto',
- opts:["TAKE THAT, FRANCE!", "Really good. The count can play piano at my house.", "Okay, but France does it better.", "He should have just fixed the white wine."],
+ opts:["TAKE THAT, FRANCE!", "Really good. The count can play piano at my house.", "Okay, but France does it better.", "Sorry, Count. Back to the piano."],
  taste:['Lemon','Apple','Almond','Toast'],rt:null},
 5:{short:'Barone Pizzini Satèn',name:'Barone Pizzini Franciacorta Satèn 2019',where:'Franciacorta, Lombardy, Italy',c:'it',pin:'bp',food:'Burrata on crostini',
  opts:["Silky. I want pajamas made of this.", "Soft bubbles, soft heart. More, please.", "Where did the bubbles go?", "Flat. Like my New Year's resolutions."],
@@ -713,7 +713,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1796798220883';
+const BUILD='1796798313451';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
