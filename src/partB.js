@@ -90,8 +90,10 @@ const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:HOST['w'+n+'-facts']
  <div class="stats">${t.facts.map(([b,s],i)=>`<div class="stat" style="--r:${[-1.5,1,-.5][i]}deg;--fs:${b.length>7?72:b.length>5?92:112}px"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
  <div class="lower${t.wide?' wide':''}"><div class="note fit"><b>${t.note[0]}</b>${t.note[1]}</div>${t.wide?'':t.mini?`<div class="mini fit"><div class="mz">${MINI[t.mini]}</div></div>`:pol((t.photo2||t.photo)[0],(t.photo2||t.photo)[1],'--r:2deg;height:100%')}</div></div>`}});
 const glassIcoBig=n=>{const c=n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f';return `<svg class="gbig" viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${c}" stroke="#f7ede0" stroke-width=".8"/><path d="M11 17v12M5 31h12" stroke="#f7ede0" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`};
+/* price per bottle, from the invoices (line total for 2 bottles, halved) */
+const PRICE={1:107.59,2:130.17,3:23.97,4:31.99,5:52.75,6:30.99,7:29.99,8:28.99,9:54.93,10:79.94,11:76.03};
 const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,html:()=>{const t=T[n];return `
-<div class="grid taste"><div class="bot"><img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.png" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
+<div class="grid taste"><div class="bot">${PRICE[n]?`<div class="ptag" aria-hidden="true"><b>$${Math.round(PRICE[n])}</b><span>a bottle</span></div><button class="prbtn" data-pr type="button">$ Price</button>`:''}<img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.png" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
 <div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
  <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
  ${ratingsRow(n)}

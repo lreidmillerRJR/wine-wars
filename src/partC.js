@@ -73,6 +73,7 @@ document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT'
 document.body.addEventListener('click',e=>{
  if(bigOpen&&e.target.closest('#mapbig')){closeMap();return}
  if(scOpen&&e.target.closest('#scbig')){closeScores();return}
+ {const b=e.target.closest('#slide [data-pr]');if(b&&!isGuest()){b.closest('.bot').classList.toggle('showp');return}}
  {const b=e.target.closest('#slide [data-sc]');if(b&&!isGuest()){openScores(+b.dataset.sc);return}}
  if(!isGuest()&&e.target.closest('#slide .mapcard')){openMap();return}
  if(e.target.closest('[data-go]')){go(cur+1);return}

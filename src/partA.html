@@ -83,6 +83,13 @@ body.pollmode #pollv{display:block}
 .taste{grid-template-columns:420px minmax(0,1fr)}
 .bot{display:grid;place-items:center;min-height:0;position:relative}
 .bot img{max-height:860px;max-width:100%;object-fit:contain;filter:drop-shadow(0 20px 30px #000a)}
+.ptag{position:absolute;top:8%;right:-10px;z-index:3;background:var(--gold);color:#2a1205;border-radius:18px;padding:16px 26px 14px;text-align:center;box-shadow:0 14px 30px #000a;transform:rotate(6deg) scale(.3);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .25s}
+.ptag::before{content:"";position:absolute;left:50%;top:-12px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.ptag b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:92px;line-height:1}.ptag span{font-size:24px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.bot.showp .ptag{opacity:1;transform:rotate(6deg) scale(1)}
+.prbtn{position:absolute;left:0;bottom:0;z-index:3;font:inherit;font-size:20px;font-weight:700;color:var(--mute);background:transparent;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;opacity:.7}
+.prbtn:hover{opacity:1;color:var(--gold);border-color:var(--gold)}
+.bot.showp .prbtn{opacity:.35}
 .bot .gbig{width:260px}
 .tr{display:flex;flex-direction:column;gap:26px;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:14px}
