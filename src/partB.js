@@ -24,7 +24,7 @@ const T={
  note:['Two wineries, one owner','Delamotte and Laurent-Perrier are separate wineries. Laurent-Perrier bought Delamotte in the late 1980s, but each still makes its own wine.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
- grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. Nino Franco has made it in these steep hills since 1919.',
+ grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. But it was <b>never a real rival to Champagne</b>: quick, cheap tank bubbles make a lighter, simpler wine, and most Prosecco costs about $15. To truly take on France, Italy needed another plan.',
  facts:[['Glera','The grape. Green apple, pear and white flowers.'],['Tank','Bubbles made in a big steel tank in weeks, not years in a bottle.'],['DOCG','Italy\'s top quality label. Here, it means the original steep hills.']],
  note:['Fun fact','The grape used to be called Prosecco. In 2009 Italy renamed it so only Italy could use the name.'],
  ico:'🫒',foodWhy:'Salty olives make the wine taste rounder and fruitier, and the bubbles rinse the oil away. It\'s happy hour in Venice.'},
@@ -49,7 +49,7 @@ const T={
  note:['The copper version','Leave the juice on the skins and Pinot Grigio turns copper. Italians call it ramato.'],
  ico:'🍤',foodWhy:'Like a squeeze of lemon. The wine\'s acidity makes sweet shrimp taste brighter, and nothing in it overpowers delicate seafood.'},
 8:{head:'The Medici, the rooster and Sangiovese',where:'Rocca di Montegrossi · Chianti Classico',photo:['chianti','The Chianti hills'],box:[['rm','florence','siena'],125],
- grape:'Sangiovese (92%)',style:'Chianti Classico DOCG',tale:'Chianti is Tuscany\'s most famous red, made from <b>Sangiovese</b>: bright cherry with a little grip. In 1716 the Medici drew Chianti\'s borders, one of the first wine laws in the world. The black rooster on the bottle marks the original area, and this owner descends from the baron who wrote the Chianti recipe.',
+ grape:'Sangiovese (92%)',style:'Chianti Classico DOCG',tale:'Chianti is Tuscany\'s most famous red, made from <b>Sangiovese</b>: bright cherry with a little grip. In 1716 the <b>Medici</b>, the super-rich banking family that ruled Florence and Tuscany for 300 years, drew Chianti\'s borders. One of the first wine laws in the world. The black rooster on the bottle marks the original area, and this owner descends from the baron who wrote the Chianti recipe.',
  facts:[['92%','Sangiovese, Tuscany\'s main red grape. Cherry and a little earth.'],['Tannin','That drying grip on your gums. It comes from the grape skins.'],['1800s','Baron Ricasoli wrote the Chianti recipe. This owner is his descendant.']],
  note:['Did you know','"Chianti Classico" is the original heartland. Plain "Chianti" can come from a much bigger area.'],
  ico:'🍄',foodWhy:'Earthy mushrooms bring out the earthy side of Sangiovese, and the wine\'s acidity cuts through the buttery toast.'},
@@ -139,7 +139,7 @@ actSlide('act1',1,'Act I','Bubbles','Two French Champagnes set the bar. Then Ita
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
- <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, the Medici.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
+ <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('prosecco','Prosecco hills, Veneto','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
 add({id:'labels',act:1,host:HOST.labels,html:()=>`
 <div class="grid labels"><div><div class="kick">Italian wine labels, decoded</div><h1 class="h1">What DOCG means</h1></div>
@@ -170,8 +170,9 @@ wine(11);
 add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
 
+add({id:'final-best',act:4,poll:'final',host:HOST['final-best']});
 add({id:'final-rank',act:4,rank:'all',host:HOST['final-rank']});
-add({id:'final-best',act:4,poll:'overall',host:HOST['final-best']});
+add({id:'people',act:4,people:true,host:HOST.people});
 add({id:'toast',act:4,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:11,hi:['Champagne','Veneto','Lombardia','Toscana','Trentino-Alto Adige','Piemonte']},host:HOST.toast,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;justify-content:center;gap:40px">
  <div><div class="kick">The final toast</div><h1 class="h1">To the rule-followers, the rule-breakers, and the guy with the chainsaw</h1></div>

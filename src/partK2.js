@@ -1,0 +1,211 @@
+S.forEach((s,i)=>s.i=i);
+
+/* ---------- local state ---------- */
+const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
+try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const BUILD='/*BUILD*/';
+const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
+
+/* ---------- votes ---------- */
+const REVEAL=30000;
+let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
+const now=()=>Date.now()+skew;
+const isGuest=()=>document.body.classList.contains('guest');
+const TAGS=['Love it','Like it','Meh','Hate it'];
+const TEST=['Born ready. Pour it already.','Ready-ish. Somebody explain the phone thing again.',"Wine? I've got a beer hidden in my coat. Don't tell anyone."];
+const tagH=x=>x.tag?`<em class="tg tg${x.k}">${x.tag}</em>`:'';
+function optsFor(p){
+ if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t,tag:TAGS[i]}))}
+ if(p==='test')return TEST.map((t,i)=>({k:3-i,t}));
+ if(p.startsWith('cat:'))return GROUPS[p.slice(4)].w.map(n=>({k:n,t:W[n].short}));
+ if(p==='overall'||p==='final')return ORDER.map(n=>({k:n,t:W[n].short}));
+ return [];
+}
+function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2026?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
+ if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';if(p==='final')return 'Wine of the night: rank your top 3';return p}
+function counts(p){
+ const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
+ if(online){for(const d of allVotes){const v=d.v&&d.v[p];if(v!==undefined&&c.has(String(v))){const e=c.get(String(v));e.n++;e.who.push(d.name||'Someone')}}}
+ else{const t=local.tally[p]||{};for(const [k,n] of Object.entries(t))if(c.has(k))c.get(k).n=n}
+ return [...c.values()];
+}
+const joined=()=>allVotes.filter(d=>d.name);
+const voted=(d,p)=>!!d.v&&(p==='final'?dec(d.v[p]).length>=3:d.v[p]!==undefined);
+function pstate(p){
+ if(!online)return {s:'open'};
+ const at=live.poll===p?live.at:(local.started[p]||0);
+ if(live.poll!==p&&!at)return {s:'ready'};
+ if(live.poll!==p)return {s:'open'};
+ if(!at)return {s:'ready'};
+ const j=joined(),done=j.filter(d=>voted(d,p)),left=Math.max(0,Math.ceil(((p==='final'?60000:REVEAL)-(now()-at))/1000));
+ if((j.length>0&&done.length>=j.length)||left<=0)return {s:'open',j,done};
+ return {s:'running',j,done,left};
+}
+function scoreOf(n){const c=counts('like:'+n),t=c.reduce((a,b)=>a+b.n,0);return t?{t,s:c.reduce((a,b)=>a+b.k*b.n,0)/t/3*100}:{t:0,s:null}}
+const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>=45?'Mixed reviews. Somebody is lying.':s>=25?'Tough crowd tonight.':'Feeding the poinsettia.';
+
+/* ---------- full-screen poll + ranking screens ---------- */
+function pollScreen(st){
+ const p=st.poll,n=p.startsWith('like:')?+p.slice(5):0,o=optsFor(p),P=pstate(p);
+ const T=p==='test';
+ const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${p==='final'?'On your phone, tap your favorite, then your 2nd, then your 3rd.':n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
+ if(P.s==='ready')return `<div class="pv fit">${head}<div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
+  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after ${p==='final'?'a minute':'30 seconds'}.</span></div></div>`;
+ if(P.s==='running'){const wait=P.j.filter(d=>!voted(d,p)).map(d=>esc(d.name));
+  return `<div class="pv fit">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
+  <div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
+ if(p==='final'&&online)return finalScreen(head);
+ const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
+ const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
+ const sc=n?scoreOf(n):null;
+ return `<div class="pv fit">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:22px">${VERDICT(sc.s)}</span></div>`:''}
+ <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
+ <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online&&!T?`<button class="chipb" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p>${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
+}
+/* ---------- ranked choice ---------- */
+const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
+const enc=a=>(a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);
+function ballots(){return online?allVotes.filter(d=>d.v&&d.v.final).map(d=>({name:d.name||'Someone',r:dec(d.v.final)})).filter(b=>b.r.length):[]}
+function irv(){const B=ballots(),alive=new Set(ORDER),rounds=[];if(!B.length)return {B,rounds,win:null};
+ for(let g=0;g<20;g++){const c=new Map([...alive].map(n=>[n,0]));let act=0;
+  B.forEach(b=>{const t=b.r.find(n=>alive.has(n));if(t){c.set(t,c.get(t)+1);act++}});
+  const r=[...c].sort((a,b)=>b[1]-a[1]);const shown={list:r.filter(x=>x[1]>0),act,out:[]};rounds.push(shown);
+  if(!act)return {B,rounds,win:null};
+  if(r[0][1]*2>act||alive.size<=1)return {B,rounds,win:r[0][0],act};
+  const min=Math.min(...r.map(x=>x[1])),low=r.filter(x=>x[1]===min).map(x=>x[0]);
+  if(low.length===alive.size)return {B,rounds,win:r[0][0],tie:true,act};
+  low.forEach(n=>alive.delete(n));shown.out=low.filter(n=>c.get(n)>0);if(!shown.out.length)rounds.pop()}
+ return {B,rounds,win:null}}
+function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
+function finalScreen(head){const R=irv(),P=points();
+ if(!R.B.length)return `<div class="pv fit">${head}<p class="note">No final votes yet.</p><button class="chipb" data-start="final">Re-open the vote</button></div>`;
+ const w=R.win;const max=P.length?P[0].pts:1;
+ return `<div class="pv fit"><div class="kick">The final vote · ranked choice</div>
+ <div class="fin"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>${R.rounds.length>1?`Won after ${R.rounds.length} rounds of the runoff.`:`Won outright, with a majority of first choices.`}</span></div></div>
+ <div class="rounds"><h3>How the runoff went</h3>${R.rounds.map((r,i)=>`<div class="rd"><b>Round ${i+1}</b><span>${r.list.slice(0,4).map(([n,c])=>`${esc(W[n].short)} <em>${c}</em>`).join(' · ')}</span>${r.out.length?`<span class="out">Out: ${r.out.map(n=>esc(W[n].short)).join(', ')}</span>`:''}</div>`).join('')}</div></div>
+ <div class="pts3"><h3>Points <small>3 for a 1st, 2 for a 2nd, 1 for a 3rd</small></h3><div class="plist">${P.slice(0,6).map(x=>`<div class="rr"><span>${esc(W[x.n].short)}</span><span class="n">${x.pts}</span><span class="bar"><i style="width:${x.pts/max*100}%"></i></span><span class="who">${x.who.map(t=>`<span class="nm">${esc(t)}</span>`).join('')}</span></div>`).join('')}</div></div>
+ <p class="note">${R.B.length} ${R.B.length===1?'ballot':'ballots'}. <button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
+
+/* ---------- person by person ---------- */
+let pIdx=0;
+const rated=(d,n)=>{const v=d.v&&d.v['like:'+n];return v===undefined?undefined:+v};
+const said=(d,n)=>{const k=rated(d,n);return k===undefined?null:{k,tag:TAGS[3-k],q:W[n].opts[3-k]}};
+function people(){return online?allVotes.filter(d=>d.name&&Object.keys(d.v||{}).some(x=>x.startsWith('like:')||x==='final')).sort((a,b)=>a.name.localeCompare(b.name)):[]}
+function flipScore(d){const t=dec(d.v.final);return t.reduce((s,n,i)=>{const k=rated(d,n);return s+(k===undefined?0:(3-k)*(3-i))},0)}
+function verdictFor(d,win){const t=dec(d.v.final),ks=ORDER.map(n=>rated(d,n)),loves=ORDER.filter(n=>rated(d,n)===3),hates=ORDER.filter(n=>rated(d,n)===0),r1=t.length?rated(d,t[0]):undefined;
+ if(!t.length)return 'Skipped the final vote. Mysterious.';
+ if(r1===0)return 'Said "Hate it" about their #1. Flip-flop of the year.';
+ if(r1===1)return 'Called their #1 "Meh" an hour ago. Then ranked it first. Bold.';
+ if(loves.length>=7)return `Loved ${loves.length} out of 11. Merry Christmas to them.`;
+ if(hates.length>=4)return `Hated ${hates.length} wines. Tough room.`;
+ if(loves.length&&!t.some(n=>loves.includes(n)))return `Loved ${W[loves[0]].short} at the time. Didn't even rank it.`;
+ if(t.length===3&&t.every(n=>rated(d,n)===3))return 'Loyal to the end. Knows exactly what they like.';
+ if(t[0]===win)return 'Picked the family winner. Knows how to read a room.';
+ return 'Pretty consistent. Respectable. Slightly boring.'}
+function peopleSteps(){return people().length+2}
+function peopleScreen(){const L=people(),win=irv().win;
+ if(!L.length)return `<div class="pv fit"><div class="kick">Finale</div><h1>Did you stick to your guns?</h1><p class="note">No votes yet. This fills in as people vote.</p></div>`;
+ pIdx=Math.min(pIdx,L.length+1);
+ if(pIdx===0)return `<div class="pv fit"><div class="kick">Finale · the moment of truth</div><h1>Did you stick to your guns?</h1><p class="sub" style="font-size:30px">Person by person: what you said about each wine during the night, versus how you ranked them at the end.</p><div class="names big">${L.map(d=>`<span class="nm">${esc(d.name)}</span>`).join('')}</div></div>`;
+ if(pIdx===L.length+1){const by=(f,dir)=>{let b=null,bv=null;L.forEach(d=>{const v=f(d);if(v===null)return;if(bv===null||(dir>0?v>bv:v<bv)){b=d;bv=v}});return b};
+  const avg=d=>{const k=ORDER.map(n=>rated(d,n)).filter(x=>x!==undefined);return k.length>=3?k.reduce((a,b)=>a+b,0)/k.length:null};
+  const ff=by(d=>{const f=flipScore(d);return f>0?f:null},1),gen=by(avg,1),tough=by(avg,-1),same=by(d=>{const t=dec(d.v.final);return t.length&&win?(t[0]===win?1:0):null},1);
+  const A=[['🤸','Biggest flip-flopper',ff,'Changed their mind the most between the tasting and the final vote.'],['🎅','Most generous',gen,'Highest average rating all night.'],['🧐','Toughest critic',tough,'Lowest average rating all night.'],['🏆','Called it',same,'Their #1 was the family winner.']].filter(a=>a[2]);
+  return `<div class="pv fit"><div class="kick">Finale</div><h1>The awards</h1><div class="awards">${A.map(([i,t,d,s])=>`<div class="aw"><span class="ai">${i}</span><small>${t}</small><b>${esc(d.name)}</b><span>${s}</span></div>`).join('')}</div></div>`}
+ const d=L[pIdx-1],t=dec(d.v.final);
+ return `<div class="pv fit pp"><div class="kick">Person ${pIdx} of ${L.length}</div><h1>${esc(d.name)}</h1>
+ <div class="sub3">During the tasting</div><div class="strip">${ORDER.map(n=>{const s=said(d,n);return `<div class="st ${s?'k'+s.k:'none'}"><b>${n}</b><span>${s?s.tag:'no vote'}</span></div>`}).join('')}</div>
+ <div class="sub3">Final top 3</div><div class="top3">${[0,1,2].map(i=>{const n=t[i];if(!n)return `<div class="t3 empty"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>No pick</b></div>`;const s=said(d,n);
+  return `<div class="t3"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${esc(W[n].short)}</b>${s?`<span class="was">During the tasting: ${tagH(s)}</span><q>${esc(s.q)}</q>`:`<span class="was">Didn't vote on it during the tasting.</span>`}</div>`}).join('')}</div>
+ <p class="verdict">${esc(verdictFor(d,win))}</p></div>`}
+
+function rankScreen(g){
+ const list=g==='all'?ORDER:GROUPS[g].w;
+ const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ const any=r.some(x=>x.t);
+ const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
+ const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
+ const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">${g==='all'?'From your votes on each wine during the tasting.':'Family score from every vote'}: "love it" scores 100, "hate it" scores 0.${fw&&any&&r[0].t?` <b style="color:var(--gold)">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</b>`:''}</p>
+ ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
+ ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
+}
+function welcomeScreen(){
+ const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
+ return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
+ <p class="sub" style="font-size:20px">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
+ <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
+ <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
+ <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
+function clearPoll(p,again){
+ allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined){delete d.v[p];if(fb)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(e=>console.error(e))}});
+ delete local.tally[p];startPoll(p,again?now():0)}
+function clearAll(){
+ local.tally={};local.started={};saveLocal();
+ if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
+ allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
+function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank||s.people))return;$('pollv').innerHTML=s.people?peopleScreen():s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
+
+/* ---------- firebase ---------- */
+const FBCONF=/*FIREBASE*/null;
+function initLive(){
+ try{
+  if(!FBCONF||!window.firebase)return;
+  firebase.initializeApp(FBCONF);fb=firebase.database();
+  try{me=localStorage.getItem('iww26id')}catch(e){}
+  if(!me){me='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('iww26id',me)}catch(e){}}
+  isHost=!isGuest();
+  fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
+  fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
+   const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
+  fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
+  online=true;refresh();if(isHost)pushLive(true);
+  if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
+ }catch(e){console.error(e)}
+}
+function pushLive(force){
+ if(!fb||!isHost||isGuest())return;
+ const s=S[cur],poll=s.poll||null,at=poll?(local.started[poll]||0):0;
+ if(!force&&live.poll===poll&&live.at===at)return;
+ live={poll,at};fb.ref('live/state').set({poll,at}).catch(()=>{});
+}
+function startPoll(p,at){local.started[p]=at;saveLocal();live={poll:p,at};if(fb)fb.ref('live/state').set({poll:p,at}).catch(()=>{});refresh()}
+let pendingWrite=false,writeQ=null,gErr='';
+async function vote(p,k){
+ if(!fb||!me)return;
+ if(p)myDoc.v[p]=k;myDoc.name=(local.name||'').slice(0,30);renderGuest();
+ writeQ={name:myDoc.name,v:{...myDoc.v},at:now()};
+ if(pendingWrite)return;pendingWrite=true;
+ while(writeQ){const w=writeQ;writeQ=null;try{await fb.ref('votes/'+me).set(w)}catch(e){gErr='Your vote did not save. Check your internet and try again.'}}
+ pendingWrite=false;renderGuest();
+}
+function refresh(){if(isGuest())renderGuest();else renderPoll()}
+let lastSig='';
+setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const sig=live.poll+P.s+(P.left||'');if(sig===lastSig)return;lastSig=sig;
+ if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
+
+/* ---------- guest phone ---------- */
+function renderGuest(){
+ const g=$('guest'),p=live.poll,P=p?pstate(p):null;
+ let body='';
+ if(!fb)body=`<div class="card"><b>Connecting…</b><p class="note">Check your phone has internet and reload. You can always just shout your vote.</p></div>`;
+ else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
+ else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
+ else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
+ else if(p==='final'){const mine=dec(myDoc.v.final),run=P.s==='running';
+  body=`<div class="kick">${run?`Vote now · ${P.left}s`:'Voting closed'}</div><h2 style="font-size:26px;margin-bottom:8px">Rank your top 3</h2>
+  ${run?`<p class="note">Tap your favorite first, then your 2nd, then your 3rd. Tap one again to take it back.</p>`:''}
+  ${ORDER.map(n=>{const i=mine.indexOf(n);return `<button class="opt rc" data-rc="${n}" aria-pressed="${i>=0}" ${run?'':'disabled'}>${i>=0?`<span class="rk">${['1st','2nd','3rd'][i]}</span>`:''}${n}. ${esc(W[n].short)}</button>`}).join('')}
+  ${run?(mine.length===3?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:`<p class="note">${3-mine.length} more to pick.</p>`):`<div class="card">Results are on the big screen.</div>`}`}
+ else{const mine=myDoc.v[p],locked=mine!==undefined;
+  body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
+  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
+  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
+ const focus=document.activeElement&&document.activeElement.id==='gname';
+ g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
+ <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
+ ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
+ if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}

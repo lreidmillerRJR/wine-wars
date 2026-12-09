@@ -155,7 +155,7 @@ body.pollmode #pollv{display:block}
 .vs2 div{border-radius:26px;padding:20px;text-align:center;font-size:36px}
 .vs2 .f{background:#7fa6ff22;border:2px solid var(--fr)}.vs2 .i{background:#46c48722;border:2px solid var(--it)}
 .vs2 b{display:block;font-family:"DM Serif Display",serif;font-size:110px;line-height:1}
-.pv .note,.joinedbox .note,.pnote{color:var(--mute);font-size:28px;background:none;box-shadow:none;transform:none;padding:0;border-radius:0}
+.pv .note,.joinedbox .note,.pnote,#guest .note{color:var(--mute);font-size:28px;background:none;box-shadow:none;transform:none;padding:0;border-radius:0}
 .chipb{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px 26px;font-size:28px;margin-left:14px}
 .tally{display:inline-flex;gap:12px;align-items:center}
 .tally button{border:2px solid var(--line);background:var(--panel2);border-radius:12px;min-width:64px;min-height:64px;font-size:40px}
@@ -265,6 +265,32 @@ body.guest #guest{display:block}
 .pb em{font-style:normal;font-size:38px;font-weight:700;white-space:nowrap}
 .pr.us .pb i{background:var(--gold)}.pr.us .pn b,.pr.us .pb em{color:var(--gold)}
 .bot img[src*="bottle10"]{max-height:760px}
+.fin{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;margin:18px 0}
+.winner{display:flex;gap:28px;align-items:center;background:var(--gold);color:#2a1205;border-radius:28px;padding:24px 32px}
+.winner img{height:220px;filter:drop-shadow(0 10px 14px #0006)}
+.winner small{display:block;font-size:24px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.winner b{display:block;font-size:64px;line-height:1.05;font-family:var(--serif,inherit);margin:6px 0 10px}.winner span{font-size:28px}
+.rounds{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px 28px}
+.rounds h3,.pts3 h3{font-size:30px;margin:0 0 10px}.pts3 h3 small{font-size:22px;opacity:.7;font-weight:400;margin-left:10px}
+.rd{font-size:24px;line-height:1.3;margin:8px 0}.rd b{color:var(--gold);margin-right:10px}.rd em{font-style:normal;font-weight:700}.rd .out{display:block;opacity:.65;font-size:21px}
+.names.big .nm{font-size:40px;padding:12px 26px}.names.big{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px}
+.pp h1{margin-bottom:16px}
+.strip{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;margin:8px 0 22px}
+.st{border-radius:16px;padding:12px 6px;text-align:center;background:#ffffff0d;border:2px solid var(--line)}
+.st b{display:block;font-size:40px;font-family:var(--serif,inherit)}.st span{font-size:20px;font-weight:700}
+.st.k3{background:#e8c66a;color:#2a1205;border-color:#e8c66a}.st.k2{background:#e8c66a55}.st.k1{background:#ffffff14}.st.k0{background:#8a1c2a;border-color:#b02a3c}.st.none{opacity:.45}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+.t3{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px 26px;display:flex;flex-direction:column;gap:8px}
+.t3 .md{font-size:48px;line-height:1}.t3 b{font-size:38px;font-family:var(--serif,inherit);line-height:1.1}.t3 .was{font-size:22px;opacity:.85}.t3 q{font-size:26px;font-style:italic;color:#f3e6d6}
+.t3.empty{opacity:.5}
+.verdict{font-size:46px;color:var(--gold);margin:24px 0 0;font-family:var(--serif,inherit)}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.aw{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:26px 32px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}
+.aw .ai{grid-row:span 3;font-size:90px}.aw small{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.aw b{font-size:54px;font-family:var(--serif,inherit);line-height:1.1}.aw span:last-child{font-size:24px;opacity:.8}
+.plist{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+.plist .rr{font-size:30px}
+.t3 .tg{font-size:20px;padding:3px 10px}
+.opt.rc{position:relative}.opt .rk{display:inline-block;background:#2a1205;color:var(--gold);border-radius:8px;padding:2px 8px;margin-right:8px;font-size:15px}
+#guest .note{font-size:16px;color:var(--mute)}
 </style>
 </head>
 <body>

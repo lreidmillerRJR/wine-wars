@@ -166,7 +166,7 @@ body.pollmode #pollv{display:block}
 .vs2 div{border-radius:26px;padding:20px;text-align:center;font-size:36px}
 .vs2 .f{background:#7fa6ff22;border:2px solid var(--fr)}.vs2 .i{background:#46c48722;border:2px solid var(--it)}
 .vs2 b{display:block;font-family:"DM Serif Display",serif;font-size:110px;line-height:1}
-.pv .note,.joinedbox .note,.pnote{color:var(--mute);font-size:28px;background:none;box-shadow:none;transform:none;padding:0;border-radius:0}
+.pv .note,.joinedbox .note,.pnote,#guest .note{color:var(--mute);font-size:28px;background:none;box-shadow:none;transform:none;padding:0;border-radius:0}
 .chipb{border:2px solid var(--line);background:var(--panel);border-radius:99px;padding:10px 26px;font-size:28px;margin-left:14px}
 .tally{display:inline-flex;gap:12px;align-items:center}
 .tally button{border:2px solid var(--line);background:var(--panel2);border-radius:12px;min-width:64px;min-height:64px;font-size:40px}
@@ -276,6 +276,32 @@ body.guest #guest{display:block}
 .pb em{font-style:normal;font-size:38px;font-weight:700;white-space:nowrap}
 .pr.us .pb i{background:var(--gold)}.pr.us .pn b,.pr.us .pb em{color:var(--gold)}
 .bot img[src*="bottle10"]{max-height:760px}
+.fin{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;margin:18px 0}
+.winner{display:flex;gap:28px;align-items:center;background:var(--gold);color:#2a1205;border-radius:28px;padding:24px 32px}
+.winner img{height:220px;filter:drop-shadow(0 10px 14px #0006)}
+.winner small{display:block;font-size:24px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.winner b{display:block;font-size:64px;line-height:1.05;font-family:var(--serif,inherit);margin:6px 0 10px}.winner span{font-size:28px}
+.rounds{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px 28px}
+.rounds h3,.pts3 h3{font-size:30px;margin:0 0 10px}.pts3 h3 small{font-size:22px;opacity:.7;font-weight:400;margin-left:10px}
+.rd{font-size:24px;line-height:1.3;margin:8px 0}.rd b{color:var(--gold);margin-right:10px}.rd em{font-style:normal;font-weight:700}.rd .out{display:block;opacity:.65;font-size:21px}
+.names.big .nm{font-size:40px;padding:12px 26px}.names.big{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px}
+.pp h1{margin-bottom:16px}
+.strip{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;margin:8px 0 22px}
+.st{border-radius:16px;padding:12px 6px;text-align:center;background:#ffffff0d;border:2px solid var(--line)}
+.st b{display:block;font-size:40px;font-family:var(--serif,inherit)}.st span{font-size:20px;font-weight:700}
+.st.k3{background:#e8c66a;color:#2a1205;border-color:#e8c66a}.st.k2{background:#e8c66a55}.st.k1{background:#ffffff14}.st.k0{background:#8a1c2a;border-color:#b02a3c}.st.none{opacity:.45}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+.t3{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px 26px;display:flex;flex-direction:column;gap:8px}
+.t3 .md{font-size:48px;line-height:1}.t3 b{font-size:38px;font-family:var(--serif,inherit);line-height:1.1}.t3 .was{font-size:22px;opacity:.85}.t3 q{font-size:26px;font-style:italic;color:#f3e6d6}
+.t3.empty{opacity:.5}
+.verdict{font-size:46px;color:var(--gold);margin:24px 0 0;font-family:var(--serif,inherit)}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.aw{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:26px 32px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}
+.aw .ai{grid-row:span 3;font-size:90px}.aw small{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.aw b{font-size:54px;font-family:var(--serif,inherit);line-height:1.1}.aw span:last-child{font-size:24px;opacity:.8}
+.plist{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+.plist .rr{font-size:30px}
+.t3 .tg{font-size:20px;padding:3px 10px}
+.opt.rc{position:relative}.opt .rk{display:inline-block;background:#2a1205;color:var(--gold);border-radius:8px;padding:2px 8px;margin-right:8px;font-size:15px}
+#guest .note{font-size:16px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -475,7 +501,7 @@ const HOST={
  "act1": "Act One: bubbles. Two from France, three from Italy. France sets the bar, and Italy spends sixty years trying to jump over it. You get to decide if they made it.",
  "w1-story": "We always start our wine tasting with French Champagne, and I'm not changing that tradition. It's Christmas. We all love it. Done.\n\nQuick bit of history. Champagne is cold. Way back, the cold would stop the wine fermenting in winter, and it would wake up again in spring, after it was already in the bottle. The gas had nowhere to go, and the bottles exploded in the cellar, sometimes setting off a chain reaction. It took a few centuries, and much stronger glass, to turn that disaster into the drink of every celebration on earth.\n\nNow, this bottle. It's Laurent-Perrier Brut Millésimé 2018. Millésimé is French for vintage. Most Champagne blends wines from lots of years so it tastes the same every time. A vintage Champagne only happens when the house thinks one year was special enough to bottle on its own. So every grape in here was picked in 2018.\n\nIt's Chardonnay plus Pinot Noir. And yes, Pinot Noir is a red grape. The color is all in the skins, so if you separate the juice quickly, it stays pale. Chardonnay brings freshness, Pinot Noir brings body.\n\nAnd it spent more than seven years in the cellar before release. Seven years. That's where those toasty, biscuity flavors come from.\n\nRemember this glass. It's the benchmark. Everything Italian tonight is trying to beat it.",
  "w2-story": "One more from France, and this one's a little experiment.\n\nIt's Delamotte Blanc de Blancs, also from 2018. Blanc de Blancs means \"white from whites\": it's made only from white grapes, in this case 100 percent Chardonnay.\n\nDelamotte was founded in 1760, which makes it one of the oldest houses in Champagne. It's in a village called Le Mesnil-sur-Oger on the Côte des Blancs, the slope of the whites, where the soil is basically chalk. Chalk plus a cold climate gives you wines that are crisp, lemony and mineral.\n\nHere's why it's fun. Same year as the first one. Same region. Same method. Both aged for years. The big difference is that the first one mixed in Pinot Noir, and this one is all Chardonnay.\n\nSo taste them side by side. Is this one sharper? More lemony? Does the first one feel fuller? There's no wrong answer, except not finishing your glass.\n\nAnd remember this one too. Later, Italy is going to try its own all-Chardonnay bubbly.",
- "w3-story": "Now we're finally in Italy. And we start with the Italian bubbly everyone knows: Prosecco.\n\nHere's the big difference from Champagne. In Champagne, the bubbles are made inside each individual bottle, which takes years. Most Prosecco gets its bubbles in big stainless-steel tanks. It's faster, it's cheaper, and it keeps the fresh fruit flavors instead of the toasty ones.\n\nFun twist: the tank method was invented by an Italian, Federico Martinotti, in the late 1800s. Then a Frenchman, Eugène Charmat, improved it, sold it, and put his name on it. So it's called the Charmat method. Classic.\n\nOur bottle is Nino Franco Rustico. Nino Franco has been around since 1919. When they first made Rustico in the 1970s, it was made the old-fashioned way, fermented in the bottle with the yeast left in. In 1979 they switched to tanks. So this bottle is basically the history of modern Prosecco.\n\nAnd look at the label: Valdobbiadene Prosecco Superiore DOCG. Those letters mean this comes from the steep, historic hills where it all started, where a lot of the vineyard work is still done by hand. DOCG is Italy's top protected label. Remember those letters. They're going to matter later.",
+ "w3-story": "Now we're finally in Italy. And we start with the Italian bubbly everyone knows: Prosecco.\n\nHere's the big difference from Champagne. In Champagne, the bubbles are made inside each individual bottle, which takes years. Most Prosecco gets its bubbles in big stainless-steel tanks. It's faster, it's cheaper, and it keeps the fresh fruit flavors instead of the toasty ones.\n\nFun twist: the tank method was invented by an Italian, Federico Martinotti, in the late 1800s. Then a Frenchman, Eugène Charmat, improved it, sold it, and put his name on it. So it's called the Charmat method. Classic.\n\nOur bottle is Nino Franco Rustico. Nino Franco has been around since 1919. When they first made Rustico in the 1970s, it was made the old-fashioned way, fermented in the bottle with the yeast left in. In 1979 they switched to tanks. So this bottle is basically the history of modern Prosecco.\n\nAnd look at the label: Valdobbiadene Prosecco Superiore DOCG. Those letters mean this comes from the steep, historic hills where it all started, where a lot of the vineyard work is still done by hand. DOCG is Italy's top protected label. Remember those letters. They're going to matter later.\n\nBut here's the honest truth: Prosecco was never really a rival to Champagne. Making bubbles in a tank is quick and cheap, so the wine is lighter and simpler, and most Prosecco sells for around fifteen dollars. It's delicious, it's fun, but if Italy wanted to truly take on France, it needed another plan. And that's our next wine.",
  "w4-story": "Now we head to Lombardy, near Lake Iseo. And this is the story that hooked us.\n\nIn the 1950s, a young winemaker named Franco Ziliani was asked to visit the estate of Count Guido Berlucchi, because the count's white wine wasn't stable. According to Ziliani himself, when he walked in, the count was sitting at the piano.\n\nPicture it. A wealthy aristocrat, playing piano in his palace. A young guy shows up to fix some wine.\n\nBut Ziliani had a much bigger idea. He said: let's make sparkling wine the French way. Bottle by bottle, aged on the yeast, built to compete with Champagne.\n\nThat was a gamble. It needed expensive equipment, years of patience, and there was no guarantee anyone would buy it. The count said yes anyway.\n\nThe first attempts didn't go well. Fermentation problems, pressure problems. But in 1961, with their partner Giorgio Lanciani, they finally made 3,000 bottles. They opened them and realized they'd done it.\n\nOther winemakers followed. Franciacorta got its protected DOC status in 1967, and the top DOCG in 1995.\n\nAnd what we're drinking is from that exact winery: Berlucchi '61 Extra Brut. And no, it's not from 1961. The '61 is a tribute to the year it all began. Extra Brut means very dry.\n\nSo: same method as the Champagnes, Italian hills. Does Italy hold its own?",
  "w5-story": "Last bubbly. And this is where Italy stops copying France and does its own thing.\n\nAfter Berlucchi proved Franciacorta could make Champagne-style wine, the next generation asked a different question: can we make something that's ours?\n\nOne answer is Satèn, from the word for satin. And that's the point: it's designed to feel softer and silkier.\n\nThe trick is gentler bubbles. Less fizz, more cream. You'll feel it the second it hits your tongue.\n\nIt's white grapes only, no Pinot Noir allowed, and it has to rest on its yeast for at least two years. Ca' del Bosco started making the style in 1978, and in 1995 the region officially claimed the name Satèn.\n\nOurs is from Barone Pizzini, an old Franciacorta family that was early to go organic. It's 100 percent Chardonnay from 2019.\n\nSo here's your rematch: wine 2, the Delamotte, was also 100 percent Chardonnay. French versus Italian. Crisp versus silky. Go.",
  "r1-rank": "Let's see how the bubbles did. And more importantly: is France still winning?",
@@ -492,14 +518,15 @@ const HOST={
  "w11-story": "Back to Tuscany for our last wine, but this time to the coast, a place called Bolgheri.\n\nMeet Mario Incisa della Rocchetta, an aristocrat who loved French Bordeaux. And he wondered: could I make that here?\n\nRemember, Chianti is mostly Sangiovese. Brunello is all Sangiovese. That's Tuscany. But Mario thought his land near the sea could grow great French grapes, especially Cabernet Sauvignon. So in 1944 he planted a little vineyard of it. Very weird for Tuscany at the time. He didn't care.\n\nFor years he made it just for family and friends. The early wines weren't amazing. But as the vines got older and the winemaking improved, it got really good. So the family decided to sell it. They called it Sassicaia. The first commercial vintage was 1968, released in 1971.\n\nAnd here's the problem. Sassicaia didn't fit any of Italy's official categories. Wrong grapes, wrong place. So this ambitious, expensive wine had to be sold as Vino da Tavola. Table wine. The bottom of the ladder.\n\nThen came 1978. Decanter magazine held a blind tasting of Cabernet-based wines from all over the world. The winner was the 1972 Sassicaia. A \"table wine\" beat everybody.\n\nOther Tuscan rebels followed, and these wines got a nickname: Super Tuscans. Which created an embarrassing situation for Italy: some of its most famous, most expensive wines were officially \"table wine.\" So in 1992, Italy created a more flexible category called IGT. And Sassicaia eventually got its own protected name, Bolgheri Sassicaia. The wine that broke the rules ended up with rules of its own.\n\nWe're drinking Guidalberto 2024, from the same estate. It's about 60 percent Cabernet Sauvignon and 40 percent Merlot, made since 2000, softer and ready to drink younger than Sassicaia. It's labeled Toscana IGT, the very category the Super Tuscans forced into existence.",
  "r3-rank": "The reds. Who survived the chainsaw?",
  "r3-best": "Favorite red. Choose wisely.",
- "final-rank": "Here it is. All eleven wines, ranked by this family. And the big one: France or Italy?",
- "final-best": "Last vote of the night. Your wine of the night. One pick. No take-backs.",
+ "final-rank": "So that's the final vote. But here's how you rated each wine during the night, one at a time. Did the same wine win? Let's see who's been consistent.",
+ "final-best": "Last vote of the night, and this one is ranked choice. On your phone, tap your favorite wine first, then your second favorite, then your third. Here's how it works: if no wine gets more than half the first-choice votes, the wine in last place drops out, and anyone who picked it has their vote move to their next choice. We keep going until one wine has a majority. Take your time, you've got a full minute.",
  "toast": "So, what did we learn tonight?\n\nIt's not just about grapes. It's about the people who grow them, the places they come from, and the choices they make. And sometimes those choices cause a lot of trouble.\n\nWe started with two French Champagnes from the same year. Then Prosecco, Italy's hugely popular take on bubbles. We met the winemaker who walked in on a count playing piano and talked him into making Champagne-style wine in Lombardy, and we tasted how that idea grew into Satèn.\n\nWe tasted a white that was famous in the Middle Ages, nearly disappeared, and became Italy's very first DOC. And a Pinot Grigio that changed white wine because someone handled the grapes differently.\n\nThen the reds. The Medici drawing some of Europe's first wine borders. Chianti and Brunello, two very different takes on the same grape. Elio Altare and his chainsaw. And a wine from the estate that gave us Sassicaia, the \"table wine\" that beat the world.\n\nSo sometimes great wine comes from protecting what works. Sometimes from borrowing a good idea from someone else. And sometimes from someone looking at the rules and deciding they can do better.\n\nSo here's to the rule-followers, the rule-breakers, and everyone at this table.\n\nMerry Christmas. Salute!",
  "scores": "Quick lesson before we pour. For every wine you'll see two kinds of scores. Vivino is an app where regular people rate wines from one to five stars. Anything above 4.2 is excellent, the top few percent. Around 3.8 to 4.1 is very good. 3.5 to 3.7 is average. Critics use a 100-point scale, and they almost never publish anything under 80. So 90 to 94 is outstanding, and 95 and up is a once-in-a-lifetime bottle. But tonight, the only scores that really count are yours.",
  "italy": "That's France. Now, why are we really here? Italy. Italians have been making wine for thousands of years: the Romans, the monks, the Medici. But when it came to bubbles, France got all the glory. Champagne became the drink of every celebration on earth. So Italy answered in two ways. First, by doing its own thing: Prosecco, fresh and fruity, made a completely different way. That's the original Italian bubbly, and it's wine 3. Then, a few Italians decided to beat France at its own game and make bubbly exactly the way the French do. That's Franciacorta, wines 4 and 5, and the story that hooked us this summer.",
  "labels": "One quick decoder ring, because you'll see these letters all night. Italy ranks its wines like a pyramid. At the bottom is plain table wine, almost no rules. Then IGT: the region is named, but winemakers can use whatever grapes they want. Then DOC: strict rules on where it's grown, which grapes, and how long it ages. And at the top, DOCG. The G stands for guaranteed: on top of all the DOC rules, every wine has to pass an official tasting panel, and it gets a numbered seal on the neck. Most of what we're drinking tonight is DOCG. But remember, the pyramid measures rules, not quality. Some of Italy's best wines sit near the bottom. And remember the bottom row. One of tonight's wines was officially table wine right before it beat the world.",
  "supertuscan": "Before the last wine, you need to know about the Super Tuscans, because they're the biggest rule-breakers in Italian wine. Tuscan law said a top red had to be mostly Sangiovese, the local grape. But a few winemakers believed their land could grow great French grapes, Cabernet Sauvignon and Merlot, and they wanted to age them in small French barrels. Doing that meant they couldn't use any of the fancy labels. Their wines had to be called table wine, the very bottom of the pyramid. And yet they sold for more than almost anything in Italy. That's the key thing to understand: the labels don't measure how good a wine is. They measure whether you followed the rules. These wines were officially at the bottom only because they broke them. People started calling them Super Tuscans. They got so famous that in 1992 Italy created a whole new label, IGT, just so they'd have a home. The first and most famous of them all is Sassicaia, from 1968. And our last wine comes from that very same estate.",
- "stprices": "So how super are they? These are the famous names. Tignanello, from the Antinori family, started in 1971 and runs about a hundred and seventy-five dollars. Ornellaia, also from Bolgheri, is around three hundred. Sassicaia, the one that started it all, is about three hundred and fifty. Solaia, another Antinori wine, about four hundred and fifty. And Masseto, made from all Merlot, is over a thousand dollars a bottle. Our wine tonight, Guidalberto, comes from the Sassicaia estate and runs about seventy. Same family, same coast, a lot friendlier on the wallet."
+ "stprices": "So how super are they? These are the famous names. Tignanello, from the Antinori family, started in 1971 and runs about a hundred and seventy-five dollars. Ornellaia, also from Bolgheri, is around three hundred. Sassicaia, the one that started it all, is about three hundred and fifty. Solaia, another Antinori wine, about four hundred and fifty. And Masseto, made from all Merlot, is over a thousand dollars a bottle. Our wine tonight, Guidalberto, comes from the Sassicaia estate and runs about seventy. Same family, same coast, a lot friendlier on the wallet.",
+ "people": "And now, the moment of truth. Person by person: what you said about every wine during the tasting, and how you ranked them at the end. There will be no hiding. Then we hand out some awards."
 };
 const S=[];const add=o=>S.push(o);
 const RG={lp:['Champagne'],dm:['Champagne'],nf:['Veneto'],gb:['Lombardia'],bp:['Lombardia'],mn:['Toscana'],aa:['Trentino-Alto Adige'],rm:['Toscana'],al:['Toscana'],ea:['Piemonte'],sg:['Toscana']};
@@ -525,7 +552,7 @@ const T={
  note:['Two wineries, one owner','Delamotte and Laurent-Perrier are separate wineries. Laurent-Perrier bought Delamotte in the late 1980s, but each still makes its own wine.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
- grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. Nino Franco has made it in these steep hills since 1919.',
+ grape:'Glera',style:'Prosecco Superiore DOCG',tale:'This is <b>Italy\'s original bubbly</b>, made its own way. Instead of making bubbles slowly in each bottle like Champagne, Prosecco makes them in a big steel tank in a few weeks. That keeps it fresh and fruity: pear and green apple instead of toast. But it was <b>never a real rival to Champagne</b>: quick, cheap tank bubbles make a lighter, simpler wine, and most Prosecco costs about $15. To truly take on France, Italy needed another plan.',
  facts:[['Glera','The grape. Green apple, pear and white flowers.'],['Tank','Bubbles made in a big steel tank in weeks, not years in a bottle.'],['DOCG','Italy\'s top quality label. Here, it means the original steep hills.']],
  note:['Fun fact','The grape used to be called Prosecco. In 2009 Italy renamed it so only Italy could use the name.'],
  ico:'🫒',foodWhy:'Salty olives make the wine taste rounder and fruitier, and the bubbles rinse the oil away. It\'s happy hour in Venice.'},
@@ -550,7 +577,7 @@ const T={
  note:['The copper version','Leave the juice on the skins and Pinot Grigio turns copper. Italians call it ramato.'],
  ico:'🍤',foodWhy:'Like a squeeze of lemon. The wine\'s acidity makes sweet shrimp taste brighter, and nothing in it overpowers delicate seafood.'},
 8:{head:'The Medici, the rooster and Sangiovese',where:'Rocca di Montegrossi · Chianti Classico',photo:['chianti','The Chianti hills'],box:[['rm','florence','siena'],125],
- grape:'Sangiovese (92%)',style:'Chianti Classico DOCG',tale:'Chianti is Tuscany\'s most famous red, made from <b>Sangiovese</b>: bright cherry with a little grip. In 1716 the Medici drew Chianti\'s borders, one of the first wine laws in the world. The black rooster on the bottle marks the original area, and this owner descends from the baron who wrote the Chianti recipe.',
+ grape:'Sangiovese (92%)',style:'Chianti Classico DOCG',tale:'Chianti is Tuscany\'s most famous red, made from <b>Sangiovese</b>: bright cherry with a little grip. In 1716 the <b>Medici</b>, the super-rich banking family that ruled Florence and Tuscany for 300 years, drew Chianti\'s borders. One of the first wine laws in the world. The black rooster on the bottle marks the original area, and this owner descends from the baron who wrote the Chianti recipe.',
  facts:[['92%','Sangiovese, Tuscany\'s main red grape. Cherry and a little earth.'],['Tannin','That drying grip on your gums. It comes from the grape skins.'],['1800s','Baron Ricasoli wrote the Chianti recipe. This owner is his descendant.']],
  note:['Did you know','"Chianti Classico" is the original heartland. Plain "Chianti" can come from a much bigger area.'],
  ico:'🍄',foodWhy:'Earthy mushrooms bring out the earthy side of Sangiovese, and the wine\'s acidity cuts through the buttery toast.'},
@@ -640,7 +667,7 @@ actSlide('act1',1,'Act I','Bubbles','Two French Champagnes set the bar. Then Ita
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
- <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, the Medici.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
+ <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('prosecco','Prosecco hills, Veneto','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
 add({id:'labels',act:1,host:HOST.labels,html:()=>`
 <div class="grid labels"><div><div class="kick">Italian wine labels, decoded</div><h1 class="h1">What DOCG means</h1></div>
@@ -671,8 +698,9 @@ wine(11);
 add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
 
+add({id:'final-best',act:4,poll:'final',host:HOST['final-best']});
 add({id:'final-rank',act:4,rank:'all',host:HOST['final-rank']});
-add({id:'final-best',act:4,poll:'overall',host:HOST['final-best']});
+add({id:'people',act:4,people:true,host:HOST.people});
 add({id:'toast',act:4,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:11,hi:['Champagne','Veneto','Lombardia','Toscana','Trentino-Alto Adige','Piemonte']},host:HOST.toast,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;justify-content:center;gap:40px">
  <div><div class="kick">The final toast</div><h1 class="h1">To the rule-followers, the rule-breakers, and the guy with the chainsaw</h1></div>
@@ -685,7 +713,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1796797698853';
+const BUILD='1796798220883';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -702,11 +730,11 @@ function optsFor(p){
  if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t,tag:TAGS[i]}))}
  if(p==='test')return TEST.map((t,i)=>({k:3-i,t}));
  if(p.startsWith('cat:'))return GROUPS[p.slice(4)].w.map(n=>({k:n,t:W[n].short}));
- if(p==='overall')return ORDER.map(n=>({k:n,t:W[n].short}));
+ if(p==='overall'||p==='final')return ORDER.map(n=>({k:n,t:W[n].short}));
  return [];
 }
 function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2026?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
- if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';return p}
+ if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';if(p==='final')return 'Wine of the night: rank your top 3';return p}
 function counts(p){
  const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
  if(online){for(const d of allVotes){const v=d.v&&d.v[p];if(v!==undefined&&c.has(String(v))){const e=c.get(String(v));e.n++;e.who.push(d.name||'Someone')}}}
@@ -714,13 +742,14 @@ function counts(p){
  return [...c.values()];
 }
 const joined=()=>allVotes.filter(d=>d.name);
+const voted=(d,p)=>!!d.v&&(p==='final'?dec(d.v[p]).length>=3:d.v[p]!==undefined);
 function pstate(p){
  if(!online)return {s:'open'};
  const at=live.poll===p?live.at:(local.started[p]||0);
  if(live.poll!==p&&!at)return {s:'ready'};
  if(live.poll!==p)return {s:'open'};
  if(!at)return {s:'ready'};
- const j=joined(),done=j.filter(d=>d.v&&d.v[p]!==undefined),left=Math.max(0,Math.ceil((REVEAL-(now()-at))/1000));
+ const j=joined(),done=j.filter(d=>voted(d,p)),left=Math.max(0,Math.ceil(((p==='final'?60000:REVEAL)-(now()-at))/1000));
  if((j.length>0&&done.length>=j.length)||left<=0)return {s:'open',j,done};
  return {s:'running',j,done,left};
 }
@@ -731,12 +760,13 @@ const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>
 function pollScreen(st){
  const p=st.poll,n=p.startsWith('like:')?+p.slice(5):0,o=optsFor(p),P=pstate(p);
  const T=p==='test';
- const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
+ const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${p==='final'?'On your phone, tap your favorite, then your 2nd, then your 3rd.':n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
  if(P.s==='ready')return `<div class="pv fit">${head}<div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
-  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after 30 seconds.</span></div></div>`;
- if(P.s==='running'){const wait=P.j.filter(d=>!(d.v&&d.v[p]!==undefined)).map(d=>esc(d.name));
+  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after ${p==='final'?'a minute':'30 seconds'}.</span></div></div>`;
+ if(P.s==='running'){const wait=P.j.filter(d=>!voted(d,p)).map(d=>esc(d.name));
   return `<div class="pv fit">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
   <div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
+ if(p==='final'&&online)return finalScreen(head);
  const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
  const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
  const sc=n?scoreOf(n):null;
@@ -744,14 +774,71 @@ function pollScreen(st){
  <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
  <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online&&!T?`<button class="chipb" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p>${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
 }
+/* ---------- ranked choice ---------- */
+const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
+const enc=a=>(a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);
+function ballots(){return online?allVotes.filter(d=>d.v&&d.v.final).map(d=>({name:d.name||'Someone',r:dec(d.v.final)})).filter(b=>b.r.length):[]}
+function irv(){const B=ballots(),alive=new Set(ORDER),rounds=[];if(!B.length)return {B,rounds,win:null};
+ for(let g=0;g<20;g++){const c=new Map([...alive].map(n=>[n,0]));let act=0;
+  B.forEach(b=>{const t=b.r.find(n=>alive.has(n));if(t){c.set(t,c.get(t)+1);act++}});
+  const r=[...c].sort((a,b)=>b[1]-a[1]);const shown={list:r.filter(x=>x[1]>0),act,out:[]};rounds.push(shown);
+  if(!act)return {B,rounds,win:null};
+  if(r[0][1]*2>act||alive.size<=1)return {B,rounds,win:r[0][0],act};
+  const min=Math.min(...r.map(x=>x[1])),low=r.filter(x=>x[1]===min).map(x=>x[0]);
+  if(low.length===alive.size)return {B,rounds,win:r[0][0],tie:true,act};
+  low.forEach(n=>alive.delete(n));shown.out=low.filter(n=>c.get(n)>0);if(!shown.out.length)rounds.pop()}
+ return {B,rounds,win:null}}
+function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
+function finalScreen(head){const R=irv(),P=points();
+ if(!R.B.length)return `<div class="pv fit">${head}<p class="note">No final votes yet.</p><button class="chipb" data-start="final">Re-open the vote</button></div>`;
+ const w=R.win;const max=P.length?P[0].pts:1;
+ return `<div class="pv fit"><div class="kick">The final vote · ranked choice</div>
+ <div class="fin"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>${R.rounds.length>1?`Won after ${R.rounds.length} rounds of the runoff.`:`Won outright, with a majority of first choices.`}</span></div></div>
+ <div class="rounds"><h3>How the runoff went</h3>${R.rounds.map((r,i)=>`<div class="rd"><b>Round ${i+1}</b><span>${r.list.slice(0,4).map(([n,c])=>`${esc(W[n].short)} <em>${c}</em>`).join(' · ')}</span>${r.out.length?`<span class="out">Out: ${r.out.map(n=>esc(W[n].short)).join(', ')}</span>`:''}</div>`).join('')}</div></div>
+ <div class="pts3"><h3>Points <small>3 for a 1st, 2 for a 2nd, 1 for a 3rd</small></h3><div class="plist">${P.slice(0,6).map(x=>`<div class="rr"><span>${esc(W[x.n].short)}</span><span class="n">${x.pts}</span><span class="bar"><i style="width:${x.pts/max*100}%"></i></span><span class="who">${x.who.map(t=>`<span class="nm">${esc(t)}</span>`).join('')}</span></div>`).join('')}</div></div>
+ <p class="note">${R.B.length} ${R.B.length===1?'ballot':'ballots'}. <button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
+
+/* ---------- person by person ---------- */
+let pIdx=0;
+const rated=(d,n)=>{const v=d.v&&d.v['like:'+n];return v===undefined?undefined:+v};
+const said=(d,n)=>{const k=rated(d,n);return k===undefined?null:{k,tag:TAGS[3-k],q:W[n].opts[3-k]}};
+function people(){return online?allVotes.filter(d=>d.name&&Object.keys(d.v||{}).some(x=>x.startsWith('like:')||x==='final')).sort((a,b)=>a.name.localeCompare(b.name)):[]}
+function flipScore(d){const t=dec(d.v.final);return t.reduce((s,n,i)=>{const k=rated(d,n);return s+(k===undefined?0:(3-k)*(3-i))},0)}
+function verdictFor(d,win){const t=dec(d.v.final),ks=ORDER.map(n=>rated(d,n)),loves=ORDER.filter(n=>rated(d,n)===3),hates=ORDER.filter(n=>rated(d,n)===0),r1=t.length?rated(d,t[0]):undefined;
+ if(!t.length)return 'Skipped the final vote. Mysterious.';
+ if(r1===0)return 'Said "Hate it" about their #1. Flip-flop of the year.';
+ if(r1===1)return 'Called their #1 "Meh" an hour ago. Then ranked it first. Bold.';
+ if(loves.length>=7)return `Loved ${loves.length} out of 11. Merry Christmas to them.`;
+ if(hates.length>=4)return `Hated ${hates.length} wines. Tough room.`;
+ if(loves.length&&!t.some(n=>loves.includes(n)))return `Loved ${W[loves[0]].short} at the time. Didn't even rank it.`;
+ if(t.length===3&&t.every(n=>rated(d,n)===3))return 'Loyal to the end. Knows exactly what they like.';
+ if(t[0]===win)return 'Picked the family winner. Knows how to read a room.';
+ return 'Pretty consistent. Respectable. Slightly boring.'}
+function peopleSteps(){return people().length+2}
+function peopleScreen(){const L=people(),win=irv().win;
+ if(!L.length)return `<div class="pv fit"><div class="kick">Finale</div><h1>Did you stick to your guns?</h1><p class="note">No votes yet. This fills in as people vote.</p></div>`;
+ pIdx=Math.min(pIdx,L.length+1);
+ if(pIdx===0)return `<div class="pv fit"><div class="kick">Finale · the moment of truth</div><h1>Did you stick to your guns?</h1><p class="sub" style="font-size:30px">Person by person: what you said about each wine during the night, versus how you ranked them at the end.</p><div class="names big">${L.map(d=>`<span class="nm">${esc(d.name)}</span>`).join('')}</div></div>`;
+ if(pIdx===L.length+1){const by=(f,dir)=>{let b=null,bv=null;L.forEach(d=>{const v=f(d);if(v===null)return;if(bv===null||(dir>0?v>bv:v<bv)){b=d;bv=v}});return b};
+  const avg=d=>{const k=ORDER.map(n=>rated(d,n)).filter(x=>x!==undefined);return k.length>=3?k.reduce((a,b)=>a+b,0)/k.length:null};
+  const ff=by(d=>{const f=flipScore(d);return f>0?f:null},1),gen=by(avg,1),tough=by(avg,-1),same=by(d=>{const t=dec(d.v.final);return t.length&&win?(t[0]===win?1:0):null},1);
+  const A=[['🤸','Biggest flip-flopper',ff,'Changed their mind the most between the tasting and the final vote.'],['🎅','Most generous',gen,'Highest average rating all night.'],['🧐','Toughest critic',tough,'Lowest average rating all night.'],['🏆','Called it',same,'Their #1 was the family winner.']].filter(a=>a[2]);
+  return `<div class="pv fit"><div class="kick">Finale</div><h1>The awards</h1><div class="awards">${A.map(([i,t,d,s])=>`<div class="aw"><span class="ai">${i}</span><small>${t}</small><b>${esc(d.name)}</b><span>${s}</span></div>`).join('')}</div></div>`}
+ const d=L[pIdx-1],t=dec(d.v.final);
+ return `<div class="pv fit pp"><div class="kick">Person ${pIdx} of ${L.length}</div><h1>${esc(d.name)}</h1>
+ <div class="sub3">During the tasting</div><div class="strip">${ORDER.map(n=>{const s=said(d,n);return `<div class="st ${s?'k'+s.k:'none'}"><b>${n}</b><span>${s?s.tag:'no vote'}</span></div>`}).join('')}</div>
+ <div class="sub3">Final top 3</div><div class="top3">${[0,1,2].map(i=>{const n=t[i];if(!n)return `<div class="t3 empty"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>No pick</b></div>`;const s=said(d,n);
+  return `<div class="t3"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${esc(W[n].short)}</b>${s?`<span class="was">During the tasting: ${tagH(s)}</span><q>${esc(s.q)}</q>`:`<span class="was">Didn't vote on it during the tasting.</span>`}</div>`}).join('')}</div>
+ <p class="verdict">${esc(verdictFor(d,win))}</p></div>`}
+
 function rankScreen(g){
  const list=g==='all'?ORDER:GROUPS[g].w;
  const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
  const any=r.some(x=>x.t);
  const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
  const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
- const title=g==='all'?'The final ranking':`${GROUPS[g].t}: the ranking`;
- return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">Family score from every vote: "love it" answers score 100, "hate it" answers score 0.</p>
+ const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">${g==='all'?'From your votes on each wine during the tasting.':'Family score from every vote'}: "love it" scores 100, "hate it" scores 0.${fw&&any&&r[0].t?` <b style="color:var(--gold)">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</b>`:''}</p>
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
  ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
 }
@@ -769,7 +856,7 @@ function clearAll(){
  local.tally={};local.started={};saveLocal();
  if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
  allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
-function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
+function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank||s.people))return;$('pollv').innerHTML=s.people?peopleScreen():s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
 
 /* ---------- firebase ---------- */
 const FBCONF={"apiKey":"AIzaSyC9VP00e8AM7k8XxEN3Y0zqOJZWKbQfBRY","authDomain":"wine-wars-d768b.firebaseapp.com","databaseURL":"https://wine-wars-d768b-default-rtdb.firebaseio.com","projectId":"wine-wars-d768b","storageBucket":"wine-wars-d768b.firebasestorage.app","messagingSenderId":"1074181959866","appId":"1:1074181959866:web:9084fc9d26483cd6d71283"};
@@ -817,6 +904,11 @@ function renderGuest(){
  else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
  else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
  else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
+ else if(p==='final'){const mine=dec(myDoc.v.final),run=P.s==='running';
+  body=`<div class="kick">${run?`Vote now · ${P.left}s`:'Voting closed'}</div><h2 style="font-size:26px;margin-bottom:8px">Rank your top 3</h2>
+  ${run?`<p class="note">Tap your favorite first, then your 2nd, then your 3rd. Tap one again to take it back.</p>`:''}
+  ${ORDER.map(n=>{const i=mine.indexOf(n);return `<button class="opt rc" data-rc="${n}" aria-pressed="${i>=0}" ${run?'':'disabled'}>${i>=0?`<span class="rk">${['1st','2nd','3rd'][i]}</span>`:''}${n}. ${esc(W[n].short)}</button>`}).join('')}
+  ${run?(mine.length===3?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:`<p class="note">${3-mine.length} more to pick.</p>`):`<div class="card">Results are on the big screen.</div>`}`}
  else{const mine=myDoc.v[p],locked=mine!==undefined;
   body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
   ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
@@ -860,7 +952,7 @@ function drawLoc(svg,box){if(!svg)return;
  svg.innerHTML=['France','Italy','Switzerland','Austria','Germany','Spain','Slovenia','Croatia'].filter(n=>MAP.c[n]).map(n=>`<path class="cty ${n==='France'?'fr':n==='Italy'?'it':''}" d="${MAP.c[n]}"/>`).join('')+`<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" rx="6"/>`}
 
 function render(){
- const s=S[cur];const full=!!(s.poll||s.rank);
+ const s=S[cur];const full=!!(s.poll||s.rank||s.people);
  document.body.classList.toggle('pollmode',full);
  if(full){$('maphold').appendChild(MS);renderPoll()}
  else{$('slide').innerHTML=s.html();placeMap(s)}
@@ -875,7 +967,7 @@ function render(){
  if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
 }
 const _renderPoll=renderPoll;renderPoll=function(){_renderPoll();requestAnimationFrame(fitAll)};
-function go(i){cur=Math.max(0,Math.min(S.length-1,i));render()}
+function go(i){const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
 $('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
 const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
@@ -896,8 +988,9 @@ document.body.addEventListener('click',e=>{
  const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
  if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
  if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
- const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-REVEAL-1000);return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-60000-1000);return}
  const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
+ const rc=e.target.closest('[data-rc]');if(rc&&isGuest()){gErr='';if(pstate('final').s!=='running')return;const n=+rc.dataset.rc;let a=dec(myDoc.v.final);a=a.includes(n)?a.filter(x=>x!==n):a.length<3?[...a,n]:a;if(a.length)vote('final',enc(a));else{delete myDoc.v.final;vote(null)}return}
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
 });
 document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
