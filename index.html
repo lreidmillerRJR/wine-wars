@@ -156,7 +156,17 @@ body.pollmode #pollv{display:block}
 .rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end;font-size:clamp(17px,1.6vw,22px)}
 .rr .bar{grid-column:1/-1;height:26px}
 .rr .n{font-family:"DM Serif Display",serif;font-size:30px;line-height:1;color:var(--gold)}
-.rr .who{grid-column:1/-1;color:var(--mute);font-size:15px;margin-top:-2px}
+.rr .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.nm{background:#ffffff14;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:3px 11px;font-size:16px}
+.tg{font-style:normal;font-size:.6em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-right:10px;vertical-align:.15em;white-space:nowrap}
+.tg3{background:var(--gold);color:#2a1205}.tg2{background:#46c487;color:#06210f}.tg1{background:#9a8f96;color:#1d0810}.tg0{background:#d9534f;color:#fff}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;min-height:calc(100dvh - 190px)}
+.wgrid h1{font-size:clamp(38px,5vw,72px);line-height:1.05}
+.wgrid .qr{width:min(420px,80vw);padding:18px}
+.wgrid .url{font-size:clamp(16px,1.6vw,22px);color:var(--ink);text-align:center}
+.joinedbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:8px 0}
+.joinedbox b{font-size:22px;color:var(--gold)}.joinedbox .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media (max-width:860px){.wgrid{grid-template-columns:1fr;min-height:0}}
 .rr.top .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}
 .score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:18px 0}
 .score .big{margin:0;color:var(--gold)}
@@ -234,37 +244,37 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CRITIC={JS:'James Suckling',WS:'Wine Spectator',WA:'Wine Advocate',RP:'Robert Parker',WE:'Wine Enthusiast',D:'Decanter',V:'Vinous',JD:'Jeb Dunnuck','W&S':'Wine & Spirits',TP:'Tasting Panel',G:'Gambero Rosso',BH:'Burghound',WW:'Wine & Spirits'};
 const W={
 1:{short:'Laurent-Perrier 2018',name:'Laurent-Perrier Brut Millésimé 2018',where:'Champagne, France',c:'fr',pin:'lp',food:'Kettle-cooked potato chips',
- opts:['Merry Christmas to ME. Fill the bathtub.','Classy. I suddenly own a yacht.',"It's bubbly. I'm mostly here for the chips.",'Tastes like a very fancy headache.'],
+ opts:["Merry Christmas to ME. Fill the bathtub.", "Pour me another. I feel rich.", "It's fine. I'm mostly here for the chips.", "Tastes like a very fancy headache."],
  taste:['Citrus','Pear','Stone fruit','Biscuit','Brioche'],rt:null},
 2:{short:'Delamotte 2018',name:'Delamotte Blanc de Blancs 2018',where:'Côte des Blancs, Champagne, France',c:'fr',pin:'dm',food:'Parmigiano-Reggiano',
- opts:['I would trade a sibling for this.','Crisp and fancy. My pinky is up.','Fine, but I miss wine #1.','Tastes like licking a chalkboard.'],
+ opts:["I would trade a sibling for this.", "Crisp and fancy. Pinky up, glass out.", "Not bad, but I miss wine #1.", "Tastes like licking a chalkboard."],
  taste:['Lemon','Grapefruit','Green apple','Chalk','Hazelnut'],rt:null},
 3:{short:'Nino Franco Rustico',name:'Nino Franco Rustico Valdobbiadene Prosecco Superiore',where:'Valdobbiadene, Veneto, Italy',c:'it',pin:'nf',food:'Marinated Italian olives',
- opts:['Brunch me forever.','Happy. Bubbly. Uncomplicated. Like me.','Grown-up grape soda.','Save it for the mimosas.'],
+ opts:["Brunch me forever.", "Happy and bubbly. Like me. Refill, please.", "Drinkable. Basically grown-up grape soda.", "Save it for the mimosas. Lots of OJ."],
  taste:['Pear','Green apple','Peach','Flowers'],rt:null},
 4:{short:"Berlucchi '61",name:"Berlucchi '61 Extra Brut Franciacorta",where:'Franciacorta, Lombardy, Italy',c:'it',pin:'gb',food:'Prosciutto',
- opts:['TAKE THAT, FRANCE!','The count can play piano at my house anytime.','Nice try, Italy. Close, but no Champagne.','He should have just fixed the white wine.'],
+ opts:["TAKE THAT, FRANCE!", "Really good. The count can play piano at my house.", "Okay, but France does it better.", "He should have just fixed the white wine."],
  taste:['Lemon','Apple','Almond','Toast'],rt:null},
 5:{short:'Barone Pizzini Satèn',name:'Barone Pizzini Franciacorta Satèn 2019',where:'Franciacorta, Lombardy, Italy',c:'it',pin:'bp',food:'Burrata on crostini',
- opts:['Silky. I want pajamas made of this.','Soft bubbles, soft heart.','Wait, where did the bubbles go?','Flat. Like my New Year\'s resolutions.'],
+ opts:["Silky. I want pajamas made of this.", "Soft bubbles, soft heart. More, please.", "Where did the bubbles go?", "Flat. Like my New Year's resolutions."],
  taste:['White flowers','Citrus','Ripe apple','Pastry','Silky'],rt:null},
 6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Pecorino Toscano',
- opts:["Dante was right. I'd do Purgatory for this.",'Build this wine a tower.','Nice, but the pope can keep it.','Tastes like a medieval tax bill.'],
+ opts:["Dante was right. I'd do Purgatory for this.", "Good stuff. Build this wine a tower.", "Fine. The pope can keep it.", "Tastes like a medieval tax bill."],
  taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
 7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Chilled shrimp',
- opts:['Basic and proud. Hand me the bottle.','Pool party in a glass. In December.',"It's... wet.",'Tastes like a dentist office holiday party.'],
+ opts:["Basic and proud. Hand me the bottle.", "Pool party in a glass. Yes, please.", "It's... wet. That's all I got.", "Tastes like a dentist office holiday party."],
  taste:['Green apple','Pear','Lemon','Crisp'],rt:null},
 8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Mushroom crostini',
- opts:['Bring me a checkered tablecloth and leave me alone.','The rooster earned his breakfast.','Fine. Very... red.','Tastes like a cheap straw bottle in disguise.'],
+ opts:["Checkered tablecloth. Leave me alone with this.", "Good. The rooster earned his breakfast.", "Fine. Very... red.", "A cheap straw bottle in disguise."],
  taste:['Sour cherry','Red berries','Herbs','Leather'],rt:null},
 9:{short:'Altesino Brunello',name:'Altesino Brunello di Montalcino 2021',where:'Montalcino, Tuscany, Italy',c:'it',pin:'al',food:'Aged Pecorino Toscano',
- opts:['Worth the five-year wait. I would have waited ten.',"Fancy. I'm sitting up straighter.","Expensive Chianti. Don't tell anyone.",'Five years for THIS?'],
+ opts:["Worth the five-year wait. I'd wait ten.", "Really good. I'm sitting up straighter.", "Expensive Chianti. Don't tell anyone.", "Five years for THIS?"],
  taste:['Dark cherry','Dried flowers','Leather','Tobacco'],rt:null},
 10:{short:'Elio Altare Barolo',name:'Elio Altare Barolo 2022',where:'La Morra, Piedmont, Italy',c:'it',pin:'ea',food:'Truffle or mushroom crostini',
- opts:["Hand me a chainsaw. I'm converted.",'Tar and roses and I am in love.','My gums have filed a complaint.','Disinherit this one.'],
+ opts:["Hand me a chainsaw. I'm converted.", "Tar and roses? Weird, but I like it.", "My gums have filed a complaint.", "Disinherit this one."],
  taste:['Rose petals','Cherry','Licorice','Tar'],rt:null},
 11:{short:'Guidalberto 2024',name:'Tenuta San Guido Guidalberto 2024',where:'Bolgheri, Tuscany, Italy',c:'it',pin:'sg',food:'Thinly sliced roast beef with rosemary',
- opts:['"Table wine" my foot. This is royalty.','Smooth operator.','Tastes like a French wine that got lost.','Sorry, Marquis. Should have planted Sangiovese.'],
+ opts:["\"Table wine\" my foot. This is royalty.", "Smooth operator. Another splash.", "A French wine that got lost.", "Sorry, Marquis. Pour it on the poinsettia."],
  taste:['Blackcurrant','Plum','Cedar','Herbs'],rt:null}
 };
 const RT={
@@ -395,6 +405,8 @@ ${extra}
 <div class="food"><b>Eat with: ${W[n].food}</b></div>`}}
 const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Thirty seconds, or until everyone's locked in.`});
 [1,2,3,4,5].forEach(n=>W[n].act=1);[6,7].forEach(n=>W[n].act=2);[8,9,10,11].forEach(n=>W[n].act=3);
+
+add({id:'welcome',act:0,poll:'test',welcome:true,host:`Merry Christmas! Everybody grab your phone and point the camera at the code on the screen. Tap the link, type your name, and that's it. No app, no password. Once everyone's name is up there, we'll do one practice vote so nobody gets left behind.`});
 
 add({id:'cover',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris'],230),cur:0,done:0,hi:[]},html:`
 <div class="kick">Christmas Eve 2026</div>
@@ -751,13 +763,17 @@ const REVEAL=30000;
 let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
 const now=()=>Date.now()+skew;
 const isGuest=()=>document.body.classList.contains('guest');
+const TAGS=['Love it','Like it','Meh','Hate it'];
+const TEST=['Born ready. Pour it already.','Ready-ish. Somebody explain the phone thing again.',"Wine? I've got a beer hidden in my coat. Don't tell anyone."];
+const tagH=x=>x.tag?`<em class="tg tg${x.k}">${x.tag}</em>`:'';
 function optsFor(p){
- if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t}))}
+ if(p.startsWith('like:')){const n=+p.slice(5);return W[n].opts.map((t,i)=>({k:3-i,t,tag:TAGS[i]}))}
+ if(p==='test')return TEST.map((t,i)=>({k:3-i,t}));
  if(p.startsWith('cat:'))return GROUPS[p.slice(4)].w.map(n=>({k:n,t:W[n].short}));
  if(p==='overall')return ORDER.map(n=>({k:n,t:W[n].short}));
  return [];
 }
-function pollTitle(p){if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
+function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2027?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
  if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';return p}
 function counts(p){
  const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
@@ -782,18 +798,19 @@ const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>
 /* ---------- full-screen poll + ranking screens ---------- */
 function pollScreen(st){
  const p=st.poll,n=p.startsWith('like:')?+p.slice(5):0,o=optsFor(p),P=pstate(p);
- const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${n?'Taste it. Judge it. Be honest, be brutal.':'Pick one. No take-backs.'}</p>`;
- if(P.s==='ready')return `<div class="pv">${head}<div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${esc(x.t)}</span></div>`).join('')}</div>
+ const T=p==='test';
+ const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
+ if(P.s==='ready')return `<div class="pv">${head}<div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
   <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after 30 seconds.</span></div></div>`;
  if(P.s==='running'){const wait=P.j.filter(d=>!(d.v&&d.v[p]!==undefined)).map(d=>esc(d.name));
   return `<div class="pv">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
-  <div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${esc(x.t)}</span></div>`).join('')}</div></div>`}
+  <div class="opts">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
  const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
- const list=n?c:[...c].sort((a,b)=>b.n-a.n);
+ const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
  const sc=n?scoreOf(n):null;
  return `<div class="pv">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:22px">${VERDICT(sc.s)}</span></div>`:''}
- <div class="res">${list.filter(x=>n||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(esc).join(', ')}</span>`:''}</div>`).join('')}</div>
- <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online?`<button class="chip" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p></div>`;
+ <div class="res">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
+ <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online&&!T?`<button class="chip" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p>${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
 }
 function rankScreen(g){
  const list=g==='all'?ORDER:GROUPS[g].w;
@@ -806,7 +823,17 @@ function rankScreen(g){
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
  ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
 }
-function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.poll?pollScreen(s):rankScreen(s.rank)}
+function welcomeScreen(){
+ const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
+ return `<div class="pv"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2027</h1>
+ <p class="sub" style="font-size:20px">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
+ <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
+ <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
+ <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
+function clearPoll(p,again){
+ if(fb)allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(()=>{})});
+ delete local.tally[p];startPoll(p,again?now():0)}
+function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
 
 /* ---------- firebase ---------- */
 const FBCONF={"apiKey":"AIzaSyC9VP00e8AM7k8XxEN3Y0zqOJZWKbQfBRY","authDomain":"wine-wars-d768b.firebaseapp.com","databaseURL":"https://wine-wars-d768b-default-rtdb.firebaseio.com","projectId":"wine-wars-d768b","storageBucket":"wine-wars-d768b.firebasestorage.app","messagingSenderId":"1074181959866","appId":"1:1074181959866:web:9084fc9d26483cd6d71283"};
@@ -851,14 +878,14 @@ function renderGuest(){
  let body='';
  if(!fb)body=`<div class="card"><b>Connecting…</b><p class="note">Check your phone has internet and reload. You can always just shout your vote.</p></div>`;
  else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
- else if(!p)body=`<div class="card"><h2 style="font-size:26px">Sip and listen</h2><p>The next vote will pop up here when it's time.</p></div>`;
+ else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
  else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
  else{const mine=myDoc.v[p],locked=mine!==undefined;
   body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
-  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${esc(x.t)}</button>`).join('')}
-  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span></div>`).join('')})()}<p class="note">Look at the big screen for names.</p></div>`}`}
+  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
+  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
  const focus=document.activeElement&&document.activeElement.id==='gname';
- g.innerHTML=`<div class="kick">Christmas Eve 2026</div><h1>The Italian Wine Wars</h1>
+ g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2027</h1>
  <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
  ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
  if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
@@ -908,6 +935,8 @@ document.body.addEventListener('click',e=>{
  if(e.target.closest('[data-go]')){go(cur+1);return}
  if(e.target.closest('[data-join]')){openJoin(true);return}
  const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
+ if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
+ if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
  const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-REVEAL-1000);return}
  const r=e.target.closest('.reveal');if(r){r.setAttribute('aria-expanded',r.getAttribute('aria-expanded')!=='true');return}
  const a=e.target.closest('[data-a]');if(a){const [w,n]=a.dataset.a.split('|');const l=local.aromas[w]=local.aromas[w]||[];const i=l.indexOf(n);i<0?l.push(n):l.splice(i,1);a.setAttribute('aria-pressed',i<0);saveLocal();return}
