@@ -229,7 +229,7 @@ body.guest #guest{display:block}
  <p>Scan, type your name, vote. No account, no app, no excuses.</p>
  <div class="qr"><!--QR--></div>
  <p class="url">JOINURL</p>
- <p><button class="chip" id="resetv">Clear all votes (after a test run)</button></p>
+ <p><button class="chip" id="resetv">Clear all votes</button></p>
  <button class="cta" id="modalx">Back to the tasting</button>
 </div></div>
 <div id="guest"></div>
@@ -676,6 +676,8 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const BUILD='/*BUILD*/';
+if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
 
 /* ---------- votes ---------- */
@@ -693,7 +695,7 @@ function optsFor(p){
  if(p==='overall')return ORDER.map(n=>({k:n,t:W[n].short}));
  return [];
 }
-function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2027?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
+function pollTitle(p){if(p==='test')return 'Pop quiz: are you ready for Wine Tasting 2026?';if(p.startsWith('like:')){const n=+p.slice(5);return W[n].name}
  if(p.startsWith('cat:'))return 'Best of the '+GROUPS[p.slice(4)].t.toLowerCase();if(p==='overall')return 'Wine of the night';return p}
 function counts(p){
  const o=optsFor(p),c=new Map(o.map(x=>[String(x.k),{...x,n:0,who:[]}]));
@@ -745,14 +747,18 @@ function rankScreen(g){
 }
 function welcomeScreen(){
  const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
- return `<div class="pv"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2027</h1>
+ return `<div class="pv"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
  <p class="sub" style="font-size:20px">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
  <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
  <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
  <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
 function clearPoll(p,again){
- if(fb)allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(()=>{})});
+ allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined){delete d.v[p];if(fb)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(e=>console.error(e))}});
  delete local.tally[p];startPoll(p,again?now():0)}
+function clearAll(){
+ local.tally={};local.started={};saveLocal();
+ if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
+ allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
 function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank))return;$('pollv').innerHTML=s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
 
 /* ---------- firebase ---------- */
@@ -766,9 +772,10 @@ function initLive(){
   isHost=!isGuest();
   fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
   fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
-   const mine=allVotes.find(d=>d.id===me);if(mine&&!pendingWrite)myDoc={name:mine.name,v:{...mine.v}};refresh()});
+   const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
   fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
   online=true;refresh();if(isHost)pushLive(true);
+  if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
  }catch(e){console.error(e)}
 }
 function pushLive(force){
@@ -805,7 +812,7 @@ function renderGuest(){
   ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
   ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
  const focus=document.activeElement&&document.activeElement.id==='gname';
- g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2027</h1>
+ g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
  <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
  ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
  if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
@@ -847,8 +854,7 @@ const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('h
 $('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
 const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
 $('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
-let resetArm=0;$('resetv').onclick=e=>{if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent='Tap again to erase every vote';return}
- if(fb){fb.ref('votes').remove();fb.ref('live/state').set({poll:null,at:0})}local.tally={};local.started={};saveLocal();resetArm=0;e.target.textContent='All votes cleared';refresh()};
+$('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? Everyone stays signed in.'))return;clearAll();e.target.textContent='All votes cleared';setTimeout(()=>e.target.textContent='Clear all votes',3000)};
 document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
  if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
 document.body.addEventListener('click',e=>{
