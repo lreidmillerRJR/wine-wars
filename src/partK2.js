@@ -122,6 +122,7 @@ function peopleScreen(){const L=people(),win=irv().win;
  <p class="verdict">${esc(verdictFor(d,win))}</p></div>`}
 
 function rankScreen(g){
+ if(g!=='all')return roundScreen(g);
  const list=g==='all'?ORDER:GROUPS[g].w;
  const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
  const any=r.some(x=>x.t);
@@ -132,6 +133,18 @@ function rankScreen(g){
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
  ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
 }
+function roundScreen(g){
+ const G=GROUPS[g],fc=counts('cat:'+g),fav=n=>(fc.find(x=>+x.k===n)||{n:0}).n,ft=fc.reduce((a,b)=>a+b.n,0);
+ const r=G.w.map(n=>({n,...scoreOf(n),f:fav(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ const topS=r.find(x=>x.t),topF=[...r].sort((a,b)=>b.f-a.f)[0],fMax=Math.max(1,...r.map(x=>x.f));
+ const same=topS&&topF&&topF.f&&topS.n===topF.n;
+ const fr=G.w.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=G.w.filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0,showVs=fr.length&&it.length;
+ return `<div class="pv fit"><div class="kick">Round results</div><h1>${G.t}: tasting vs. favorite</h1>
+ <p class="sub">Left: the family score from each wine's vote ("love it" 100, "hate it" 0). Right: how many picked it as their favorite of the round.${topS&&topF&&topF.f?` <b style="color:var(--gold)">${same?`Same winner both ways: ${esc(W[topS.n].short)}.`:`Highest rated: ${esc(W[topS.n].short)}. Favorite: ${esc(W[topF.n].short)}. Hmm.`}</b>`:''}</p>
+ <div class="cmp"><div class="ch"><span>Wine</span><span>Rated as we tasted</span><span>Favorite votes</span></div>
+ ${r.map(x=>`<div class="cr${topF&&x.f&&x.n===topF.n?' fav':''}"><b>${esc(W[x.n].short)}</b><span class="cb"><span class="bar"><i style="width:${(x.s||0).toFixed(1)}%;background:${W[x.n].c==='fr'?'var(--fr)':'var(--it)'}"></i></span><em>${x.t?Math.round(x.s)+'%':'-'}</em></span><span class="cb"><span class="bar"><i style="width:${(x.f/fMax*100).toFixed(1)}%;background:var(--gold)"></i></span><em>${x.f}</em></span></div>`).join('')}</div>
+ ${showVs?`<p style="font-size:24px;text-align:center;margin:14px 0 0">France ${Math.round(avg(fr))}% · Italy ${Math.round(avg(it))}%. ${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}
+ <p class="note" style="margin-top:10px">${ft?ft+' favorite '+(ft===1?'vote':'votes'):'No favorite votes yet.'}</p></div>`}
 function welcomeScreen(){
  const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
  return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>

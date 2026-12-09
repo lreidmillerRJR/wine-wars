@@ -163,13 +163,13 @@ window.__labels=labelsHTML;
 function labelRow(n){const L=LBL[n];if(!L)return '';return `<div><div class="sub3">On the label <button class="scbtn" data-lb="${n}" type="button">Where it sits</button></div><div class="rate"><div class="badge lbl"><b>${L[0]===null?'AOC':TIERS[L[0]][0]}</b><span>${esc(L[1])}</span></div></div></div>`}
 add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 [3,4,5].forEach(wine);
-add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
+add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 
 actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['sangimignano','San Gimignano'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
 [6,7].forEach(wine);
-add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
+add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 
 actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
 [8,9,10].forEach(wine);
@@ -178,15 +178,15 @@ add({id:'supertuscan',act:3,wine:11,map:{box:boxFor(['sg','florence','rm','al'],
 <div class="grid cover" style="grid-template-columns:minmax(0,1.55fr) minmax(0,.6fr)"><div style="display:flex;flex-direction:column;gap:26px;min-height:0">
  <div><div class="kick">Wine 11 · the backstory</div><h1 class="h1">What's a Super Tuscan?</h1></div>
  <ul class="pts fit"><li>Tuscany's rules said a top red had to be mostly <b>Sangiovese</b>, the local grape.</li><li><b>1968</b>: a marquis (an Italian nobleman, one rank above a count) on the coast released <b>Sassicaia</b>, made from French Cabernet. Wrong grape, so it had to be labeled <b>"table wine"</b>.</li><li><b>1978</b>: in a blind tasting in London, it <b>beat the best Cabernets in the world</b>. Overnight, a "table wine" was one of the most wanted wines on earth.</li><li>Others copied the idea. The world called them <b>Super Tuscans</b>, and collectors pay hundreds of dollars a bottle.</li></ul>
- <div class="why" style="font-size:36px;padding:22px 32px"><b>Low label, not low quality</b>Italy's labels measure whether you followed the rules, not how good the wine is. In 1992 Italy finally gave them their own label: IGT.</div></div>
+ <div class="why" style="font-size:36px;padding:22px 32px"><b>Low label, not low quality <button class="scbtn dk" data-lb="11" type="button">See where IGT sits</button></b>Italy's labels measure whether you followed the rules, not how good the wine is. In 1992 Italy finally gave them their own label: IGT.</div></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr);min-height:0">${MAPSLOT('Bolgheri')}</div></div>`});
 add({id:'stprices',act:3,wine:11,host:HOST.stprices,html:()=>`
 <div class="grid prices"><div><div class="kick">Super Tuscans</div><h1 class="h1">The famous ones, and what they cost</h1></div>
  <div class="prl"><div class="pr"><div class="pn"><b>Masseto</b><span>100% Merlot · since 1986</span></div><div class="pb"><i style="width:100%"></i><em>$1,000+</em></div></div><div class="pr"><div class="pn"><b>Solaia</b><span>Antinori · since 1978</span></div><div class="pb"><i style="width:45%"></i><em>about $450</em></div></div><div class="pr"><div class="pn"><b>Sassicaia</b><span>The first · since 1968</span></div><div class="pb"><i style="width:35%"></i><em>about $350</em></div></div><div class="pr"><div class="pn"><b>Ornellaia</b><span>Bolgheri · since 1985</span></div><div class="pb"><i style="width:30%"></i><em>about $300</em></div></div><div class="pr"><div class="pn"><b>Tignanello</b><span>Antinori · since 1971</span></div><div class="pb"><i style="width:18%"></i><em>about $175</em></div></div><div class="pr us"><div class="pn"><b>Guidalberto</b><span>Wine 11, tonight · since 2000</span></div><div class="pb"><i style="width:7%"></i><em>about $70</em></div></div></div>
  <p class="snote">Rough price for one bottle of a recent vintage in the US. Tonight's is the friendly one.</p></div>`});
 add(story(11));add(taste(11));add(votePage(11));
-add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
+add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 
 add({id:'final-best',act:4,poll:'final',host:HOST['final-best']});
 add({id:'final-rank',act:4,rank:'all',host:HOST['final-rank']});

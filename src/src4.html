@@ -323,6 +323,11 @@ body.guest #guest{display:block}
 .sbx .band:not(.hit){opacity:.55}
 .band .pin,.lv .pin{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:34px;background:#2a1205;color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:4px 20px;white-space:nowrap}
 .scbtn{margin-left:14px;vertical-align:middle;font:inherit;font-size:20px;letter-spacing:.04em;color:var(--gold);background:transparent;border:2px solid var(--gold);border-radius:999px;padding:4px 16px;cursor:pointer;text-transform:none}
+.scbtn.dk{color:#2a1205;border-color:#2a1205;font-size:22px;margin-left:16px;letter-spacing:0}.scbtn.dk:hover{background:#2a1205;color:var(--gold)}
+.cmp{display:flex;flex-direction:column;gap:16px;margin-top:14px}.ch,.cr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.ch{font-size:24px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800}
+.cr{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px 26px;font-size:36px}.cr.fav{border-color:var(--gold);box-shadow:0 0 22px #ecc96f55}
+.cb{display:flex;align-items:center;gap:14px}.cb .bar{flex:1;height:34px;background:#ffffff14;border-radius:99px;overflow:hidden;display:block}.cb .bar i{display:block;height:100%;border-radius:99px}.cb em{font-style:normal;font-weight:800;min-width:64px;text-align:right}
 .scbtn:hover{background:var(--gold);color:#2a1205}
 .mbh{margin:0;text-align:center;font-size:24px;color:var(--mute)}
 .mapcard{cursor:zoom-in}
@@ -604,13 +609,13 @@ window.__labels=labelsHTML;
 function labelRow(n){const L=LBL[n];if(!L)return '';return `<div><div class="sub3">On the label <button class="scbtn" data-lb="${n}" type="button">Where it sits</button></div><div class="rate"><div class="badge lbl"><b>${L[0]===null?'AOC':TIERS[L[0]][0]}</b><span>${esc(L[1])}</span></div></div></div>`}
 add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 [3,4,5].forEach(wine);
-add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
+add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 
 actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['sangimignano','San Gimignano'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
 [6,7].forEach(wine);
-add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
+add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
 
 actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
 [8,9,10].forEach(wine);
@@ -619,15 +624,15 @@ add({id:'supertuscan',act:3,wine:11,map:{box:boxFor(['sg','florence','rm','al'],
 <div class="grid cover" style="grid-template-columns:minmax(0,1.55fr) minmax(0,.6fr)"><div style="display:flex;flex-direction:column;gap:26px;min-height:0">
  <div><div class="kick">Wine 11 · the backstory</div><h1 class="h1">What's a Super Tuscan?</h1></div>
  <ul class="pts fit"><li>Tuscany's rules said a top red had to be mostly <b>Sangiovese</b>, the local grape.</li><li><b>1968</b>: a marquis (an Italian nobleman, one rank above a count) on the coast released <b>Sassicaia</b>, made from French Cabernet. Wrong grape, so it had to be labeled <b>"table wine"</b>.</li><li><b>1978</b>: in a blind tasting in London, it <b>beat the best Cabernets in the world</b>. Overnight, a "table wine" was one of the most wanted wines on earth.</li><li>Others copied the idea. The world called them <b>Super Tuscans</b>, and collectors pay hundreds of dollars a bottle.</li></ul>
- <div class="why" style="font-size:36px;padding:22px 32px"><b>Low label, not low quality</b>Italy's labels measure whether you followed the rules, not how good the wine is. In 1992 Italy finally gave them their own label: IGT.</div></div>
+ <div class="why" style="font-size:36px;padding:22px 32px"><b>Low label, not low quality <button class="scbtn dk" data-lb="11" type="button">See where IGT sits</button></b>Italy's labels measure whether you followed the rules, not how good the wine is. In 1992 Italy finally gave them their own label: IGT.</div></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr);min-height:0">${MAPSLOT('Bolgheri')}</div></div>`});
 add({id:'stprices',act:3,wine:11,host:HOST.stprices,html:()=>`
 <div class="grid prices"><div><div class="kick">Super Tuscans</div><h1 class="h1">The famous ones, and what they cost</h1></div>
  <div class="prl"><div class="pr"><div class="pn"><b>Masseto</b><span>100% Merlot · since 1986</span></div><div class="pb"><i style="width:100%"></i><em>$1,000+</em></div></div><div class="pr"><div class="pn"><b>Solaia</b><span>Antinori · since 1978</span></div><div class="pb"><i style="width:45%"></i><em>about $450</em></div></div><div class="pr"><div class="pn"><b>Sassicaia</b><span>The first · since 1968</span></div><div class="pb"><i style="width:35%"></i><em>about $350</em></div></div><div class="pr"><div class="pn"><b>Ornellaia</b><span>Bolgheri · since 1985</span></div><div class="pb"><i style="width:30%"></i><em>about $300</em></div></div><div class="pr"><div class="pn"><b>Tignanello</b><span>Antinori · since 1971</span></div><div class="pb"><i style="width:18%"></i><em>about $175</em></div></div><div class="pr us"><div class="pn"><b>Guidalberto</b><span>Wine 11, tonight · since 2000</span></div><div class="pb"><i style="width:7%"></i><em>about $70</em></div></div></div>
  <p class="snote">Rough price for one bottle of a recent vintage in the US. Tonight's is the friendly one.</p></div>`});
 add(story(11));add(taste(11));add(votePage(11));
-add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
+add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 
 add({id:'final-best',act:4,poll:'final',host:HOST['final-best']});
 add({id:'final-rank',act:4,rank:'all',host:HOST['final-rank']});
@@ -763,6 +768,7 @@ function peopleScreen(){const L=people(),win=irv().win;
  <p class="verdict">${esc(verdictFor(d,win))}</p></div>`}
 
 function rankScreen(g){
+ if(g!=='all')return roundScreen(g);
  const list=g==='all'?ORDER:GROUPS[g].w;
  const r=list.map(n=>({n,...scoreOf(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
  const any=r.some(x=>x.t);
@@ -773,6 +779,18 @@ function rankScreen(g){
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
  ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
 }
+function roundScreen(g){
+ const G=GROUPS[g],fc=counts('cat:'+g),fav=n=>(fc.find(x=>+x.k===n)||{n:0}).n,ft=fc.reduce((a,b)=>a+b.n,0);
+ const r=G.w.map(n=>({n,...scoreOf(n),f:fav(n)})).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ const topS=r.find(x=>x.t),topF=[...r].sort((a,b)=>b.f-a.f)[0],fMax=Math.max(1,...r.map(x=>x.f));
+ const same=topS&&topF&&topF.f&&topS.n===topF.n;
+ const fr=G.w.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=G.w.filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0,showVs=fr.length&&it.length;
+ return `<div class="pv fit"><div class="kick">Round results</div><h1>${G.t}: tasting vs. favorite</h1>
+ <p class="sub">Left: the family score from each wine's vote ("love it" 100, "hate it" 0). Right: how many picked it as their favorite of the round.${topS&&topF&&topF.f?` <b style="color:var(--gold)">${same?`Same winner both ways: ${esc(W[topS.n].short)}.`:`Highest rated: ${esc(W[topS.n].short)}. Favorite: ${esc(W[topF.n].short)}. Hmm.`}</b>`:''}</p>
+ <div class="cmp"><div class="ch"><span>Wine</span><span>Rated as we tasted</span><span>Favorite votes</span></div>
+ ${r.map(x=>`<div class="cr${topF&&x.f&&x.n===topF.n?' fav':''}"><b>${esc(W[x.n].short)}</b><span class="cb"><span class="bar"><i style="width:${(x.s||0).toFixed(1)}%;background:${W[x.n].c==='fr'?'var(--fr)':'var(--it)'}"></i></span><em>${x.t?Math.round(x.s)+'%':'-'}</em></span><span class="cb"><span class="bar"><i style="width:${(x.f/fMax*100).toFixed(1)}%;background:var(--gold)"></i></span><em>${x.f}</em></span></div>`).join('')}</div>
+ ${showVs?`<p style="font-size:24px;text-align:center;margin:14px 0 0">France ${Math.round(avg(fr))}% · Italy ${Math.round(avg(it))}%. ${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}
+ <p class="note" style="margin-top:10px">${ft?ft+' favorite '+(ft===1?'vote':'votes'):'No favorite votes yet.'}</p></div>`}
 function welcomeScreen(){
  const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
  return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
