@@ -57,7 +57,11 @@ body.pollmode #pollv{display:block}
 /* meet slide */
 .meet{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);grid-template-rows:minmax(0,1fr)}
 .meet .l{display:flex;flex-direction:column;justify-content:center;gap:56px;min-height:0}
-.meet .l .why{font-size:58px;line-height:1.2;transform:rotate(-1deg);box-shadow:0 18px 40px #0008}
+.meet .l{gap:34px!important;justify-content:flex-start!important}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px;min-height:0;flex:1}
+.pts li{position:relative;padding-left:52px;font-size:40px;line-height:1.28;color:#f3e6d6}
+.pts li::before{content:"";position:absolute;left:6px;top:.42em;width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px #e8c66a33}
+.pts li b{color:var(--gold);font-weight:700}
 .meet .r{display:grid;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr);gap:34px;min-height:0}
 .meet .r .pol{--r:2deg;margin:0 10px}
 
@@ -76,7 +80,7 @@ body.pollmode #pollv{display:block}
 /* taste slide */
 .taste{grid-template-columns:420px minmax(0,1fr)}
 .bot{display:grid;place-items:center;min-height:0;position:relative}
-.bot img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 20px 30px #000a)}
+.bot img{max-height:860px;max-width:100%;object-fit:contain;filter:drop-shadow(0 20px 30px #000a)}
 .bot .gbig{width:260px}
 .tr{display:flex;flex-direction:column;gap:26px;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:14px}
@@ -170,10 +174,14 @@ body.pollmode #pollv{display:block}
 .rk .v{text-align:right;font-family:"DM Serif Display",serif;font-size:46px}
 
 /* ---------- host controls (laptop only, hide when idle) ---------- */
-.ctrl{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;align-items:center;background:#1d0810ee;border:1px solid var(--line);border-radius:14px;padding:8px;font-size:15px;z-index:15;transition:opacity .4s}
+.ctrl{position:fixed;right:14px;bottom:14px;display:flex;gap:10px;z-index:15;transition:opacity .4s;opacity:.55}
+.ctrl:hover{opacity:1}
 body.idle .ctrl{opacity:0}
-.ctrl button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-weight:700}
+.ctrl button{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:#1d0810cc;font-size:30px;line-height:1;font-weight:700;display:grid;place-items:center;padding:0}
 .ctrl .next{background:var(--gold);color:#2a1205;border-color:var(--gold)}
+.hid{display:none!important}
+.sheet .stepn{font-size:14px;opacity:.7;margin-left:auto;margin-right:14px}
+.brand,.actlbl{cursor:pointer}
 .ctrl button:disabled{opacity:.35}
 .stepn{color:var(--mute);white-space:nowrap;padding:0 6px}
 .sheet{position:fixed;inset:auto 0 0 0;max-height:70vh;background:#24101a;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;z-index:20;display:flex;flex-direction:column;font-size:19px}
@@ -239,13 +247,12 @@ body.guest #guest{display:block}
 </div>
 <div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
 <nav class="ctrl" id="ctrl" aria-label="Host controls">
- <button id="prev">Back</button>
- <button id="hostb" aria-expanded="false">Host script</button>
- <button id="joinb">QR code</button>
- <span class="stepn" id="stepn"></span>
- <button class="next" id="next">Next</button>
+ <button id="prev" aria-label="Back">&lsaquo;</button>
+ <button class="next" id="next" aria-label="Next">&rsaquo;</button>
+ <button id="hostb" class="hid" aria-expanded="false">Host script</button>
+ <button id="joinb" class="hid">QR code</button>
 </nav>
-<div class="sheet" id="sheet" role="dialog" aria-label="Read-aloud host script"><header><b>Host script</b><button id="sheetx">Close</button></header><div class="body" id="sheetb"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Read-aloud host script"><header><b>Host script</b><span class="stepn" id="stepn"></span><button id="sheetx">Close</button></header><div class="body" id="sheetb"></div></div>
 <div class="modal" id="modal" role="dialog" aria-label="Join the vote"><div class="box">
  <h2 style="font-size:34px">Grab your phone</h2>
  <p>Scan, type your name, vote. No account, no app, no excuses.</p>

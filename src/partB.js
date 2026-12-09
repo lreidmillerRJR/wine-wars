@@ -14,60 +14,60 @@ const LOCBOX=[150,90,720,860];
 /* the eleven wines, written for a TV across the room: short, punchy, one idea per card */
 const T={
 1:{head:"It's Christmas. We start in France.",where:'Laurent-Perrier · Champagne',photo:['champagne','Hautvillers, Champagne'],box:[['lp','reims','paris'],160],
- why:"Christmas = Champagne. Tradition. It's also the bar Italy has to clear tonight.",
+ pts:['Every year we open with French Champagne. It\'s Christmas.','Early Champagne <b>exploded</b> in the cellar. Thicker glass fixed it.','This is the benchmark. Everything Italian tonight is chasing it.'],
  facts:[['2018','One great year. Every grape.'],['7 yrs','Napping in the cellar before release'],['50%','Pinot Noir. Yes, a red grape.']],
  note:['Fun fact','Early Champagne bottles exploded. Monks called it the devil\'s wine.'],
- q:'Tiny bubbles or big? Creamy or sharp?',ico:'🥔',foodWhy:'Salt + bubbles. Extremely on brand.'},
+ ico:'🥔',foodWhy:'Salt + bubbles. Extremely on brand.'},
 2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
- why:"Same year, same method as wine 1. Only the grape changed. Taste the difference.",
+ pts:['<b>Delamotte</b>, founded 1760. One of Champagne\'s oldest houses.','Same year and method as wine 1, but <b>all Chardonnay</b>. No Pinot Noir.','Remember it. Italy answers with its own all-Chardonnay bubbly in wine 5.'],
  facts:[['100%','Chardonnay. "White from whites."'],['1760','Older than the United States'],['Chalk','Crisp, lemony, mineral']],
- note:['Family gossip','Wines 1 and 2 are cousins. Same owners. Who\'s the favorite?'],
- q:'Crisper than wine 1? Or richer?',ico:'🧀',foodWhy:'Nutty cheese loves toasty bubbles.'},
+ note:['Family gossip','Wines 1 and 2 are cousins. Same owners, Laurent-Perrier.'],
+ ico:'🧀',foodWhy:'Nutty cheese loves toasty bubbles.'},
 3:{head:'Finally, Italy. Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
- why:"Prosecco isn't trying to be Champagne. Fresh and fruity, on purpose.",
+ pts:['Champagne gets its bubbles in every bottle. Prosecco uses <b>big steel tanks</b>.','Faster, fresher, fruitier. On purpose.','An Italian invented the tank method. A Frenchman sold it and put his name on it.'],
  facts:[['Tank','Bubbles made in a big tank, not each bottle'],['1895','An Italian invented it. A Frenchman got the credit.'],['DOCG','From the steep original hills']],
  note:['Fun fact','In 2009 Italy renamed the grape Glera so nobody else could say "Prosecco".'],
- q:'Fruitier? Less toasty? Bigger bubbles?',ico:'🫒',foodWhy:'A little aperitivo in Venice.'},
+ ico:'🫒',foodWhy:'A little aperitivo in Venice.'},
 4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['iseo','Lake Iseo, next door'],box:[['gb','milan','iseo'],150],
- why:"The story that hooked us this summer. Italy vs. Champagne, round one.",
+ pts:['1950s: a young winemaker is called in to fix a count\'s wobbly white wine.','He finds <b>Count Berlucchi at the piano</b> and pitches: make it the French way, here.','The count says yes. <b>1961</b>: 3,000 bottles that worked. Franciacorta is born.'],
  facts:[['1950s','A count, a piano, and a wobbly white wine'],['The pitch','"Let\'s make it the French way. Here."'],['1961','3,000 bottles. A region is born.']],
  note:['Quiz','Is this bottle from 1961? Nope. Otherwise it\'d be 65 years old.'],
- q:'Blind, could you tell it\'s not French?',ico:'🥓',foodWhy:'Salty ham, very dry wine.'},
+ ico:'🥓',foodWhy:'Salty ham, very dry wine.'},
 5:{head:'Italy stops copying',where:'Barone Pizzini · Franciacorta, Lombardy',photo:['franciacorta','Franciacorta vineyards'],box:[['bp','gb','iseo'],95],
- why:"Something all Italy's own. And a rematch with wine 2.",
+ pts:['Berlucchi proved Italy could copy Champagne. The next generation wanted <b>its own thing</b>.','<b>Satèn</b>, from "satin": gentler bubbles, softer and creamier.','The rematch: wine 2 was all Chardonnay too. French crisp vs. Italian silk.'],
  facts:[['Satèn','Means satin. Softer, creamier bubbles.'],['1978','The year the style was born'],['Organic','An early pioneer in Franciacorta']],
- note:['Rematch','Wine 2 was also 100% Chardonnay. France or Italy?'],
- q:'Softer than wine 2? Which wins?',ico:'🍞',foodWhy:'Creamy cheese, creamy bubbles.'},
+ note:['Rematch','Wine 2 was also 100% Chardonnay. France vs. Italy, round two.'],
+ ico:'🍞',foodWhy:'Creamy cheese, creamy bubbles.'},
 6:{head:'The wine of the towers',where:'Montenidoli · San Gimignano, Tuscany',photo:['sangimignano','San Gimignano'],box:[['mn','florence','siena'],125],
- why:"Famous in the Middle Ages. Nearly forgotten. Then Italy's very first DOC.",
+ pts:['The medieval <b>town of towers</b>. Its white wine was traded in the 1200s.','<b>Dante</b> put a pope in Purgatory for eels drowned in Vernaccia.','It faded for centuries, then became <b>Italy\'s very first DOC</b> in 1966.'],
  facts:[['1200s','Already being traded'],['1400s','The town hired official wine tasters'],['1966','Italy\'s first DOC. Not Barolo. This.']],
  note:['Dante','put a pope in Purgatory for eels drowned in Vernaccia.'],
- q:'Bitter almond at the end? On purpose.',ico:'🧀',foodWhy:'Same hills, same table.'},
+ ico:'🧀',foodWhy:'Same hills, same table.'},
 7:{head:'Same grape. One big idea.',where:'Santa Margherita · northeastern Italy',photo:['adige','Alto Adige'],box:[['aa','venice'],170],mini:'pinot',
- why:"Same grape everyone grew. One change, and the whole world ordered it.",
+ pts:['Grigio means grey. The grape\'s skins are <b>pinkish grey</b>.','Left on the skins, the juice turns copper. Santa Margherita <b>pulled it off fast</b>.','Pale and crisp. Released in 1961, and America fell in love.'],
  facts:[['Grigio','Means grey. The skins are pinkish grey.'],['Ramato','Juice left on the skins turns copper'],['1961','Pressed fast: pale, crisp, everywhere']],
  note:['Spooky','1961 again. Same year as Berlucchi\'s first bottles.'],
- q:'Check the color. Pool wine?',ico:'🍤',foodWhy:'Like a squeeze of lemon on seafood.'},
+ ico:'🍤',foodWhy:'Like a squeeze of lemon on seafood.'},
 8:{head:'The Medici, the rooster and Sangiovese',where:'Rocca di Montegrossi · Chianti Classico',photo:['chianti','The Chianti hills'],box:[['rm','florence','siena'],125],
- why:"Where Italy's wine rules began. And the grape of our Tuscan summer.",
+ pts:['<b>1716</b>: the Medici draw Chianti\'s borders. One of the world\'s first wine laws.','Legend: Florence <b>starved its black rooster</b> so it crowed early and won the land.','That rooster is on every bottle of Chianti Classico. Including ours.'],
  facts:[['1716','The Medici draw Chianti\'s borders'],['92%','Sangiovese, "blood of Jupiter"'],['🐓','Find the black rooster on the bottle']],
  note:['Legend','Florence starved its rooster so it crowed early and won the border race.'],
- q:'Feel the grip on your gums? Tannin.',ico:'🍄',foodWhy:'Earthy meets earthy.'},
+ ico:'🍄',foodWhy:'Earthy meets earthy.'},
 9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],mini:'aging',
- why:"Also Sangiovese. Head-to-head with wine 8.",
+ pts:['Same grape as wine 8, but here it must be <b>100% Sangiovese</b>.','In 1888 the Biondi-Santi family bet it could age for decades. It did.','At least 2 years in oak, and <b>no sales for 5 years</b>. Ours waited until 2026.'],
  facts:[['100%','Sangiovese. Nothing else allowed.'],['1888','The first modern Brunello'],['5 yrs','Before it can be sold']],
  note:['Did you know','Brunello isn\'t a different grape. It\'s the local nickname.'],
- q:'8 vs. 9. Which Sangiovese wins?',ico:'🧀',foodWhy:'Salty cheese softens the tannins.'},
+ ico:'🧀',foodWhy:'Salty cheese softens the tannins.'},
 10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],mini:'barrel',
- why:"A son, a chainsaw, his father's barrels. Disinherited. Barolo changed forever.",
+ pts:['Barolo, the King of Wines: giant old casks and <b>decades of patience</b>.','Elio Altare came home from Burgundy with new ideas. Dad hated all of them.','<b>1983</b>: he took a chainsaw to his father\'s casks. He was <b>disinherited</b>.'],
  facts:[['Nebbiolo','Pale to look at. Ferocious to drink.'],['✂️','Cut off grapes. Dad was horrified.'],['1983','The chainsaw. The estate went to his sisters.']],
  note:['This bottle','Made by the chainsaw guy himself.'],
- q:'Did it sneak up on you? Tar and roses?',ico:'🍄',foodWhy:'Truffle country. They grew up together.'},
+ ico:'🍄',foodWhy:'Truffle country. They grew up together.'},
 11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
- why:"The ultimate rule-breakers. Same estate as the legendary Sassicaia.",
+ pts:['1944: a marquis who loved Bordeaux planted <b>French grapes in Tuscany</b>.','Wrong grapes, wrong place. Sassicaia had to be sold as <b>"table wine"</b>.','<b>1978</b>: it beat the world\'s best in a blind tasting. Italy rewrote its rules.'],
  facts:[['1944','French grapes planted in Tuscany'],['1968','Sold as plain "table wine"'],['1978','Beat the world in a blind tasting']],
  note:['Our bottle','Guidalberto: Sassicaia\'s friendlier little sibling.'],
- q:'More French or more Italian?',ico:'🥩',foodWhy:'Beef + rosemary, like Bolgheri.'}
+ ico:'🥩',foodWhy:'Beef + rosemary, like Bolgheri.'}
 };
 [1,2,3,4,5].forEach(n=>W[n].act=1);[6,7].forEach(n=>W[n].act=2);[8,9,10,11].forEach(n=>W[n].act=3);
 const mapFor=(n)=>({box:boxFor(...T[n].box),cur:n,done:n-1,hi:RG[W[n].pin]});
@@ -82,18 +82,17 @@ function ratingsRow(n){const r=W[n].rt;
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
 <div class="grid meet"><div class="l">
  <div><div class="kick">Wine ${n} of 11</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
- <div class="why"><b>Why it's in your glass</b>${t.why}</div>
+ <ul class="pts fit">${t.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
 </div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
 const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:`(Keep telling the story from the last slide.)`,html:()=>{const t=T[n];return `
 <div class="grid story"><div><div class="kick">Wine ${n} · The story</div><h2 class="h2">${W[n].short}</h2></div>
  <div class="stats">${t.facts.map(([b,s],i)=>`<div class="stat" style="--r:${[-1.5,1,-.5][i]}deg;--fs:${b.length>7?72:b.length>5?92:112}px"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
  <div class="lower"><div class="note fit"><b>${t.note[0]}</b>${t.note[1]}</div>${t.mini?`<div class="mini fit"><div class="mz">${MINI[t.mini]}</div></div>`:pol(t.photo[0],t.photo[1],'--r:2deg;height:100%')}</div></div>`}});
 const glassIcoBig=n=>{const c=n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f';return `<svg class="gbig" viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${c}" stroke="#f7ede0" stroke-width=".8"/><path d="M11 17v12M5 31h12" stroke="#f7ede0" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`};
-const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste. ${T[n].q}`,html:()=>{const t=T[n];return `
-<div class="grid taste"><div class="bot"><img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.jpg" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
+const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,html:()=>{const t=T[n];return `
+<div class="grid taste"><div class="bot"><img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.png" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
 <div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
  <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
- <p class="qs">${t.q}</p>
  ${ratingsRow(n)}
  <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
 </div></div>`}});
@@ -119,7 +118,7 @@ add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">How we got here</div><h1 class="h1">Our summer in Italy</h1></div>
  <p class="lead">Matt and I. Tuscany and Lombardy. A few extra pounds and a slightly unhinged obsession.</p>
- <div><div class="sub3">Coming up tonight</div><div class="teasers"><div><i>🎹</i>A count at the piano who said yes</div><div><i>📜</i>A pope Dante put in Purgatory</div><div><i>🪚</i>A son, a chainsaw, his dad's barrels</div><div><i>🏆</i>A "table wine" that beat the world</div></div></div></div>
+ <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody looked at the rules and said: <b>nah</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('tuscany','Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
 actSlide('act1',1,'Act I','Bubbles','France shows off. Italy tries to keep up. You decide who wins.',[1,2,3,4,5],['champagne','Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);

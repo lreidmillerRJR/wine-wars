@@ -38,7 +38,7 @@ function render(){
  $('prog').style.width=(cur/(S.length-1)*100)+'%';
  $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;
  $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
- $('next').textContent=cur===S.length-1?'Salute!':S[cur+1].act!==s.act?'Next act':'Next';
+ 
  $('sheetb').innerHTML=md(s.host||'');
  drawGlasses();pushLive();
  requestAnimationFrame(fitAll);
@@ -46,7 +46,7 @@ function render(){
 }
 const _renderPoll=renderPoll;renderPoll=function(){_renderPoll();requestAnimationFrame(fitAll)};
 function go(i){cur=Math.max(0,Math.min(S.length-1,i));render()}
-$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>go(0);
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
 $('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
 const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
 $('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
