@@ -118,7 +118,7 @@ add({id:'cover',act:0,host:HOST.cover,html:()=>`
 add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200),cur:0,done:0,hi:['Toscana','Lombardia']},host:HOST.opening,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">How we got here</div><h1 class="h1">Our summer in Italy</h1></div>
- <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody looked at the rules and said: <b>nah</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
+ <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('tuscany','Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
 add({id:'scores',act:0,host:HOST.scores,html:()=>`
