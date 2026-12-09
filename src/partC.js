@@ -45,7 +45,12 @@ function render(){
  if(location.hash.slice(1)!==s.id)history.replaceState(null,'','#'+s.id);
 }
 const _renderPoll=renderPoll;renderPoll=function(){_renderPoll();requestAnimationFrame(fitAll)};
-function go(i){const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
+let bigOpen=false;
+function openMap(){const s=S[cur];if(!s||!s.map||!s.map.box)return;bigOpen=true;$('mapbig').classList.add('on');$('mbx').appendChild(MS);
+ const [x,y,w,h]=s.map.box,cx=x+w/2,cy=y+h/2,r=$('mbx').clientWidth/Math.max(1,$('mbx').clientHeight);let W2=w*2.2,H2=h*2.2;if(W2/H2<r)W2=H2*r;else H2=W2/r;
+ setMap({...s.map,box:[cx-W2/2,cy-H2/2,W2,H2]})}
+function closeMap(){if(!bigOpen)return;bigOpen=false;$('mapbig').classList.remove('on');placeMap(S[cur])}
+function go(i){if(bigOpen){bigOpen=false;$('mapbig').classList.remove('on')}const s=S[cur];if(s&&s.people){if(i===cur+1&&pIdx<peopleSteps()-1){pIdx++;render();return}if(i===cur-1&&pIdx>0){pIdx--;render();return}}const n=Math.max(0,Math.min(S.length-1,i));if(n!==cur)pIdx=0;cur=n;render()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('home').onclick=()=>openJoin(true);$('actlbl').onclick=()=>toggleSheet(!sheet.classList.contains('on'));
 $('glasses').onclick=e=>{const b=e.target.closest('[data-w]');if(b)go(S.findIndex(s=>s.wine===+b.dataset.w))};
 const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('hostb').setAttribute('aria-expanded',v)};
@@ -59,8 +64,11 @@ let idleT=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(
 addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
 
 document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'&&bigOpen){closeMap();return}
  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='q')openJoin(!modal.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
 document.body.addEventListener('click',e=>{
+ if(bigOpen&&e.target.closest('#mapbig')){closeMap();return}
+ if(!isGuest()&&e.target.closest('#slide .mapcard')){openMap();return}
  if(e.target.closest('[data-go]')){go(cur+1);return}
  if(e.target.closest('[data-join]')){openJoin(true);return}
  const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}

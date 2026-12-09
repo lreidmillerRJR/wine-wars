@@ -291,6 +291,13 @@ body.guest #guest{display:block}
 .t3 .tg{font-size:20px;padding:3px 10px}
 .opt.rc{position:relative}.opt .rk{display:inline-block;background:#2a1205;color:var(--gold);border-radius:8px;padding:2px 8px;margin-right:8px;font-size:15px}
 #guest .note{font-size:16px;color:var(--mute)}
+.mapbig{position:absolute;inset:0;z-index:12;background:#140509f2;display:none;padding:40px 50px 30px;flex-direction:column;gap:14px;cursor:zoom-out}
+.mapbig.on{display:flex}
+.mbx{flex:1;min-height:0;border-radius:28px;overflow:hidden;border:2px solid var(--line);background:#1d1830}
+.mbx svg{width:100%;height:100%;display:block}
+.mbh{margin:0;text-align:center;font-size:24px;color:var(--mute)}
+.mapcard{cursor:zoom-in}
+.mapcard::after{content:"\2922";position:absolute;right:16px;top:12px;font-size:30px;color:#f3e6d6;opacity:.75;background:#1d0810aa;border-radius:10px;padding:0 10px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -303,6 +310,7 @@ body.guest #guest{display:block}
  </header>
  <section id="slide" aria-live="polite"></section>
  <section id="pollv" aria-live="polite"></section>
+ <div class="mapbig" id="mapbig" role="dialog" aria-label="Bigger map"><div class="mbx" id="mbx"></div><p class="mbh">Click anywhere to close</p></div>
 </div>
 <div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
 <nav class="ctrl" id="ctrl" aria-label="Host controls">
