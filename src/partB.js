@@ -63,8 +63,8 @@ const T={
  facts:[['Nebbiolo','The grape. Pale color, huge grip.'],['Roses','Plus cherries and tar. Yes, tar. It\'s a compliment.'],['3 yrs','Minimum aging before any Barolo can be sold.']],
  note:['This bottle','Made by Elio Altare himself, the guy with the chainsaw.'],
  ico:'🍄',foodWhy:'Truffles and Nebbiolo both smell earthy, like a forest floor. Together the wine tastes rounder and the grip feels softer.'},
-11:{head:'Sassicaia\'s little sibling',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
- grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'Back to the Tuscan coast, to <b>Tenuta San Guido</b>, the estate that makes Sassicaia. Guidalberto is their second red, first made in 2000: Cabernet Sauvignon and Merlot, aged in French oak. Same land, same family, <b>softer and ready to drink now</b>, at about a fifth of the price.',
+11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
+ grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'Back to Tuscany, this time the coast. This wine comes from <b>Tenuta San Guido</b>, home of Sassicaia: the "table wine" that beat the world and started the <b>Super Tuscans</b>. Guidalberto is their second red: Cabernet Sauvignon and Merlot, two French grapes. Softer, ready to drink now, and about a fifth of the price.',
  facts:[['60/40','Cabernet Sauvignon and Merlot. Two French grapes.'],['IGT','The rule-free label Italy created because of rebels like this.'],['$350','What its famous big sibling, Sassicaia, costs. Same estate.']],
  note:['Our bottle','Guidalberto is made by the Sassicaia estate. Softer, and ready to drink younger.'],
  ico:'🥩',foodWhy:'Rosemary brings out the herbal side of Cabernet, and the beef softens the wine\'s grip so it tastes smoother.'}
@@ -85,7 +85,7 @@ const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w
  <div class="bx"><div><small>The grape</small><b>${t.grape}</b></div><div><small>The style</small><b>${t.style}</b></div></div>
  <p class="tale fit">${t.tale}</p>
 </div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
-const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:`(Keep telling the story from the last slide.)`,html:()=>{const t=T[n];return `
+const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:HOST['w'+n+'-facts']||`(Keep telling the story from the last slide.)`,html:()=>{const t=T[n];return `
 <div class="grid story"><div><div class="kick">Wine ${n} · The story</div><h2 class="h2">${W[n].short}</h2></div>
  <div class="stats">${t.facts.map(([b,s],i)=>`<div class="stat" style="--r:${[-1.5,1,-.5][i]}deg;--fs:${b.length>7?72:b.length>5?92:112}px"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
  <div class="lower"><div class="note fit"><b>${t.note[0]}</b>${t.note[1]}</div>${t.mini?`<div class="mini fit"><div class="mz">${MINI[t.mini]}</div></div>`:pol(t.photo[0],t.photo[1],'--r:2deg;height:100%')}</div></div>`}});
@@ -156,17 +156,18 @@ add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
 
 actSlide('act3',3,'Act III','Reds','The Medici, a chainsaw, and a "table wine" that beat the world.',[8,9,10,11],['chianti','Chianti'],boxFor(['ea','rm','al','sg','florence'],170),7,['Toscana','Piemonte']);
 [8,9,10].forEach(wine);
-add({id:'supertuscan',act:3,map:{box:boxFor(['sg','florence','rm','al'],140),cur:0,done:10,hi:['Toscana']},host:HOST.supertuscan,html:()=>`
+add(meet(11));
+add({id:'supertuscan',act:3,wine:11,map:{box:boxFor(['sg','florence','rm','al'],140),cur:0,done:10,hi:['Toscana']},host:HOST.supertuscan,html:()=>`
 <div class="grid cover" style="grid-template-columns:minmax(0,1.55fr) minmax(0,.6fr)"><div style="display:flex;flex-direction:column;gap:26px;min-height:0">
- <div><div class="kick">Before the last wine</div><h1 class="h1">What's a Super Tuscan?</h1></div>
+ <div><div class="kick">Wine 11 · the backstory</div><h1 class="h1">What's a Super Tuscan?</h1></div>
  <ul class="pts fit"><li>Tuscany's rules said a top red had to be mostly <b>Sangiovese</b>, the local grape.</li><li><b>1968</b>: a marquis on the coast released <b>Sassicaia</b>, made from French Cabernet. Wrong grape, so it had to be labeled <b>"table wine"</b>.</li><li><b>1978</b>: in a blind tasting in London, it <b>beat the best Cabernets in the world</b>. Overnight, a "table wine" was one of the most wanted wines on earth.</li><li>Others copied the idea. The world called them <b>Super Tuscans</b>, and collectors pay hundreds of dollars a bottle.</li></ul>
  <div class="why" style="font-size:36px;padding:22px 32px"><b>Low label, not low quality</b>Italy's labels measure whether you followed the rules, not how good the wine is. In 1992 Italy finally gave them their own label: IGT.</div></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr);min-height:0">${MAPSLOT('Bolgheri')}</div></div>`});
-add({id:'stprices',act:3,host:HOST.stprices,html:()=>`
+add({id:'stprices',act:3,wine:11,host:HOST.stprices,html:()=>`
 <div class="grid prices"><div><div class="kick">Super Tuscans</div><h1 class="h1">The famous ones, and what they cost</h1></div>
  <div class="prl"><div class="pr"><div class="pn"><b>Masseto</b><span>100% Merlot · since 1986</span></div><div class="pb"><i style="width:100%"></i><em>$1,000+</em></div></div><div class="pr"><div class="pn"><b>Solaia</b><span>Antinori · since 1978</span></div><div class="pb"><i style="width:45%"></i><em>about $450</em></div></div><div class="pr"><div class="pn"><b>Sassicaia</b><span>The first · since 1968</span></div><div class="pb"><i style="width:35%"></i><em>about $350</em></div></div><div class="pr"><div class="pn"><b>Ornellaia</b><span>Bolgheri · since 1985</span></div><div class="pb"><i style="width:30%"></i><em>about $300</em></div></div><div class="pr"><div class="pn"><b>Tignanello</b><span>Antinori · since 1971</span></div><div class="pb"><i style="width:18%"></i><em>about $175</em></div></div><div class="pr us"><div class="pn"><b>Guidalberto</b><span>Wine 11, tonight · since 2000</span></div><div class="pb"><i style="width:7%"></i><em>about $70</em></div></div></div>
  <p class="snote">Rough price for one bottle of a recent vintage in the US. Tonight's is the friendly one.</p></div>`});
-wine(11);
+add(story(11));add(taste(11));add(votePage(11));
 add({id:'r3-rank',act:3,rank:'red',host:HOST['r3-rank']});
 add({id:'r3-best',act:3,poll:'cat:red',host:HOST['r3-best']});
 
