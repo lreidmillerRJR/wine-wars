@@ -172,8 +172,8 @@ function roundScreen(g){
  ${showVs?`<p style="font-size:24px;text-align:center;margin:14px 0 0">France ${Math.round(avg(fr))}% · Italy ${Math.round(avg(it))}%. ${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`}
 function welcomeScreen(){
  const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
- return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
- <p class="sub" style="font-size:20px">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
+ return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1 style="font-size:88px;line-height:1.05">Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
+ <p class="sub" style="font-size:48px;line-height:1.3;color:var(--ink);margin:24px 0">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
  <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
  <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
  <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
