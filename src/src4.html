@@ -546,7 +546,7 @@ function ratingsRow(n){const r=W[n].rt;
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
 <div class="grid meet"><div class="l">
- <div><div class="kick">Wine ${n} of 11${ruleTag(n)}</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
+ <div><div class="kick">Wine ${n} of 11</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
  <div class="bx"><div><small>The grape</small><b>${t.grape}</b></div><div><small>The style</small><b>${t.style}</b></div></div>
  <p class="tale fit">${t.tale}</p>
 </div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
