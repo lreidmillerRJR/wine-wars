@@ -665,7 +665,7 @@ const story=n=>({id:'w'+n+'-facts',act:W[n].act,wine:n,host:HOST['w'+n+'-facts']
 const glassIcoBig=n=>{const c=n>=8?'#8a1c2a':n>=6?'#efe0a0':'#ecc96f';return `<svg class="gbig" viewBox="0 0 22 34" aria-hidden="true"><path d="M3 2h16c0 9-2 14-8 15C5 16 3 11 3 2z" fill="${c}" stroke="#f7ede0" stroke-width=".8"/><path d="M11 17v12M5 31h12" stroke="#f7ede0" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>`};
 /* price per bottle, from the invoices (line total for 2 bottles, halved) */
 const PRICE={1:107.59,2:130.17,3:23.97,4:31.99,5:52.75,6:30.99,7:29.99,8:28.99,9:54.93,10:79.94,11:76.03};
-const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,html:()=>{const t=T[n];return `
+const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:n===1?`Everybody taste.\n\n(Tap "How to read these" next to the scores.)\n\n${HOST.scores.replace("Quick lesson before we pour.","Quick lesson on these scores.")}`:`Everybody taste.`,html:()=>{const t=T[n];return `
 <div class="grid taste"><div class="bot">${PRICE[n]?`<div class="ptag" aria-hidden="true"><b>$${Math.round(PRICE[n])}</b><span>a bottle</span></div><button class="prbtn" data-pr type="button">$ Price</button>`:''}<img alt="${esc(W[n].short)} bottle" src="img/bottle${n}.png" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__gl(${n})))"></div>
 <div class="tr fit"><div><div class="kick">Wine ${n} · In your glass</div><h2 class="h2">${W[n].name}</h2></div>
  <div><div class="sub3">Look for</div><div class="chips">${W[n].taste.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
@@ -715,7 +715,6 @@ function scoresHTML(n){const r=n?(W[n].rt||{}):{},cs=r.critics||[],vb=r.viv?vBan
   ${band(1,'80 - 84','Good. Average.',cm(1))}</div></div>
  <p class="snote">${n&&!cs.length?'No critic scores for this one. Critics barely bother with it.':'Critics almost never publish a score under 80. So 90 isn\'t a B+. It\'s an A.'}</p></div>`}
 window.__scores=scoresHTML;
-add({id:'scores',act:0,host:HOST.scores,html:()=>scoresHTML(0)});
 actSlide('act1',1,'Act I','Bubbles','Two Champagnes we love, the style the world measures bubbles against. Then three Italian bubblies, each with its own answer.',[1,2,3,4,5],['pour','First, the Champagne'],boxFor(['lp','nf','gb','paris'],200),0,['Champagne','Veneto','Lombardia']);
 [1,2].forEach(wine);
 add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,done:2,hi:['Veneto','Lombardia']},host:HOST.italy,html:()=>`
@@ -776,7 +775,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797107439549';
+const BUILD='1797107582264';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
