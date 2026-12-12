@@ -174,6 +174,10 @@ body.pollmode #pollv{display:block}
 .res .rr .bar{background:#1c0910;height:30px}
 .res .rr .n{color:var(--ink)}.res .rr.win .n{color:var(--gold)}
 .joinedbox .nm{font-size:34px;padding:8px 22px}
+.rtag{display:inline-block;margin-left:18px;padding:4px 16px;border-radius:99px;font-size:24px;letter-spacing:.06em;vertical-align:middle;color:#1d0810;font-weight:800}
+.rtag.mk{background:#7fd1a0}.rtag.bk{background:#9cc3ff}.rtag.br{background:#ff8a7a}
+.rcard{background:var(--panel);border:3px solid var(--line);border-radius:28px;padding:34px 36px;display:flex;flex-direction:column;gap:26px;align-self:center}
+.rcard h3{margin:0;font-size:40px;color:var(--gold)}.rcard .rtag{margin:0;font-size:28px}.rcard p{margin:10px 0 0;font-size:34px;line-height:1.3;color:var(--ink)}
 .hostonly .chipb{font-size:18px;padding:6px 16px;opacity:.45;margin:0}
 .t3{position:relative}.t3 .wn{position:absolute;top:14px;right:16px;min-width:56px;height:56px;border-radius:99px;background:var(--gold);color:#2a1205;font-weight:800;font-size:32px;display:grid;place-items:center;padding:0 10px}
 .t3 b{padding-right:64px}
@@ -539,7 +543,7 @@ function ratingsRow(n){const r=W[n].rt;
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
 <div class="grid meet"><div class="l">
- <div><div class="kick">Wine ${n} of 11</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
+ <div><div class="kick">Wine ${n} of 11${ruleTag(n)}</div><h1 class="h1 fit" style="max-height:210px">${t.head}</h1><p class="where">${t.where}</p></div>
  <div class="bx"><div><small>The grape</small><b>${t.grape}</b></div><div><small>The style</small><b>${t.style}</b></div></div>
  <p class="tale fit">${t.tale}</p>
 </div><div class="r">${pol(t.photo[0],t.photo[1])}${MAPSLOT(W[n].c==='fr'?'France':'Italy')}</div></div>`}});
@@ -579,7 +583,7 @@ add({id:'cover',act:0,host:HOST.cover,html:()=>`
 add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200),cur:0,done:0,hi:['Toscana','Lombardia']},host:HOST.opening,html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">How we got here</div><h1 class="h1">Our summer in Italy</h1></div>
- <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>rules for everything</b>: where, which grape, how long, what to call it.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
+ <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>strict rules</b> for its wine.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('ustuscany','Matt and me in Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
 const vBand=v=>v>=4.2?4:v>=3.8?3:v>=3.5?2:1, cBand=p=>p>=95?4:p>=90?3:p>=85?2:1;
@@ -607,9 +611,12 @@ add({id:'italy',act:1,map:{box:boxFor(['nf','gb','milan','venice'],170),cur:0,do
  <div><div class="kick">Act I, part two</div><h1 class="h1">Now, Italy</h1></div>
  <ul class="pts fit"><li>Italy has made wine for <b>thousands of years</b>. The Romans, the monks, and the Medici, the banking family that ruled Florence.</li><li>But France made bubbles famous. Champagne became the drink of every celebration.</li><li>Italy answered two ways. First: <b>do it our own way</b>. Prosecco. (Wine 3)</li><li>Then: <b>beat France at its own game</b>. Franciacorta, made the French way. (Wines 4 and 5)</li></ul></div>
  <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('florence','Florence, home of the Medici','--r:2deg;margin:0 10px')}${MAPSLOT('Veneto + Lombardy')}</div></div>`});
+/* each Italian wine's part in the rules story */
+const RULE={3:['mk','Rule maker'],5:['mk','Rule maker'],6:['mk','Rule maker'],8:['mk','Rule maker'],9:['bk','By the book'],4:['br','Rule breaker'],7:['br','Rule breaker'],10:['br','Rule breaker'],11:['br','Rule breaker']};
+const ruleTag=n=>RULE[n]?`<span class="rtag ${RULE[n][0]}">${RULE[n][1]}</span>`:'';
 /* which label each bottle carries: tier 0 DOCG, 1 DOC, 2 IGT, 3 Vino; null = French AOC */
 const LBL={3:[0,'Prosecco Superiore DOCG'],4:[0,'Franciacorta DOCG'],5:[0,'Franciacorta DOCG'],6:[0,'Vernaccia di San Gimignano DOCG'],7:[1,'Valdadige DOC'],8:[0,'Chianti Classico DOCG'],9:[0,'Brunello di Montalcino DOCG'],10:[0,'Barolo DOCG'],11:[2,'Toscana IGT']};
-const TIERS=[['DOCG','The strictest. Rules on place, grapes and aging, plus an official tasting panel.',[3,4,5,6,8,9,10]],['DOC','Rules on where, which grapes and how long to age.',[7]],['IGT','Named region, flexible rules. Where the rebels live.',[11]],['Vino','Basic table wine. Almost no rules. A legend started here (wine 11).',[]]];
+const TIERS=[['DOCG','The strictest rulebook, plus an official tasting panel.',[3,4,5,6,8,9,10]],['DOC','A protected place with its own rulebook.',[7]],['IGT','Named region, flexible rules. Where the rebels live.',[11]],['Vino','Basic table wine. Almost no rules. A legend started here (wine 11).',[]]];
 function labelsHTML(n){const L=n?LBL[n]:null,fr=L&&L[0]===null;
  const tiers=TIERS.map(([b,t,ws],k)=>{const hit=L&&(fr?k<2:L[0]===k);return `<div class="lv lv${k}${hit?' hit':''}" style="width:${[82,88,94,100][k]}%"><b>${b}</b><span>${t}</span>${n?(hit?`<em class="pin">${fr?'≈ AOC':esc(L[1].replace(/ (DOCG|DOC|IGT)$/,''))}</em>`:''):`<em>${ws.map(w=>`<i>${w}</i>`).join('')}</em>`}</div>`}).join('');
  const note=!n?'The labels measure rules, not quality. Some of Italy\'s best wines sit near the bottom.':fr?'Champagne is French, so it uses France\'s system: AOC. It works like Italy\'s DOC and DOCG: a protected place with strict rules.':L[0]===2?'Low on the ladder because it broke the grape rules, not because it\'s worse. Its big sibling Sassicaia started at the very bottom.':L[0]===1?'Protected place and rules, one step below the strictest tier.':'The top tier: strict rules, tested and approved by an official panel.';
@@ -618,6 +625,14 @@ function labelsHTML(n){const L=n?LBL[n]:null,fr=L&&L[0]===null;
  <p class="snote">${note}</p></div>`}
 window.__labels=labelsHTML;
 function labelRow(n){const L=LBL[n];if(!L)return '';return `<div><div class="sub3">On the label <button class="scbtn" data-lb="${n}" type="button">Where it sits</button></div><div class="rate"><div class="badge lbl"><b>${L[0]===null?'AOC':TIERS[L[0]][0]}</b><span>${esc(L[1])}</span></div></div></div>`}
+add({id:'rules',act:1,host:HOST.rules,html:()=>`
+<div class="grid cover" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)"><div style="display:flex;flex-direction:column;gap:30px;min-height:0">
+ <div><div class="kick">Before the Italian wines</div><h1 class="h1">First, the rules</h1></div>
+ <ul class="pts fit"><li>In <b>1963</b> Italy passed a national wine law, to protect its famous wines from cheap fakes.</li><li>Each famous wine got a rulebook: <b>where</b> the grapes grow, <b>which grapes</b>, <b>how long</b> it ages, even <b>how much</b> fruit each vineyard can grow.</li><li>Follow the rules and you earn the famous name on your label.</li><li>Break them, and by law your wine is plain <b>"table wine"</b>.</li></ul></div>
+ <div class="rcard"><h3>Tonight, watch for</h3>
+  <div class="rg"><span class="rtag mk">Rule makers</span><p>Wines 3, 5, 6 and 8. They wrote or won the rules.</p></div>
+  <div class="rg"><span class="rtag bk">By the book</span><p>Wine 9. Some of the strictest rules in Italy.</p></div>
+  <div class="rg"><span class="rtag br">Rule breakers</span><p>Wines 4, 7, 10 and 11. They broke the law or the family tradition.</p></div></div></div>`});
 add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 [3,4,5].forEach(wine);
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
