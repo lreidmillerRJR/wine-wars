@@ -59,7 +59,7 @@ function pollScreen(st){
  const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
  const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
  const sc=n?scoreOf(n):null;
- return `<div class="pv fit">${n?head.replace(/<p class="sub">[\s\S]*?<\/p>/,''):head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:44px">${VERDICT(sc.s)}</span></div>`:''}
+ return `<div class="pv fit">${online?head.replace(/<p class="sub">[\s\S]*?<\/p>/,''):head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:44px">${VERDICT(sc.s)}</span></div>`:''}
  <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
  ${!online?'<p class="note" style="margin-top:16px">Phone voting isn\'t connected, so count hands with + and −.</p>':!T?`<p class="hostonly" style="margin-top:16px"><button class="chipb" data-start="${p}">Re-open the vote</button></p>`:''}${T?`<div class="state"><button class="cta" data-retest>Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
 }
