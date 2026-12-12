@@ -202,7 +202,7 @@ function initLive(){
   fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
   fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
    const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
-  fb.ref('live/epoch').on('value',s=>{const ep=+s.val()||0;epoch=ep;if(isGuest()&&ep&&local.name&&local.ep!==ep){local.name='';local.ep=ep;saveLocal();myDoc={name:'',v:{}};if(me)fb.ref('votes/'+me).remove().catch(()=>{});refresh()}});
+  fb.ref('live/epoch').on('value',s=>{const ep=+s.val()||0;epoch=ep;if(isGuest()&&ep&&local.name&&local.ep!==ep){local.name='';local.ep=ep;local.home=false;saveLocal();myDoc={name:'',v:{}};if(me)fb.ref('votes/'+me).remove().catch(()=>{});refresh()}});
   fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
   online=true;refresh();if(isHost)pushLive(true);
   if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
@@ -230,9 +230,24 @@ setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const s
  if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
 
 /* ---------- guest phone ---------- */
+const ACTN={1:'Act I · Bubbles',2:'Act II · Whites',3:'Act III · Reds'};
+function takeHome(){
+ const R=irv();if(!R.B.length||!R.win)return '';const w=R.win,$p=n=>PRICE[n]?'$'+Math.round(PRICE[n]):'';
+ const img=(n,h)=>`<img alt="" src="img/bottle${n}.png" onerror="this.remove()" style="height:${h}px;width:${Math.round(h*.45)}px;object-fit:contain;flex:none">`;
+ const mine=dec(myDoc.v.final);
+ const said=n=>{const k=myDoc.v['like:'+n];if(k===undefined)return '';const i=3-k;return `<div class="ths">You said: <em class="tg tg${k}">${TAGS[i]}</em><i>"${esc(W[n].opts[i])}"</i></div>`};
+ const row=n=>`<div class="thr">${img(n,64)}<div style="flex:1;min-width:0"><div class="thn"><span>${n}.</span> ${esc(W[n].name)}</div><div class="thw">${esc(W[n].where)}</div>${said(n)}</div><div class="thp">${$p(n)}</div></div>`;
+ const acts=[1,2,3].map(a=>[a,ORDER.filter(n=>W[n].act===a).sort((x,y)=>x-y)]).filter(x=>x[1].length);
+ return `<h2 style="font-size:26px;margin:6px 0 14px">Thanks for coming, ${esc(local.name)}!</h2>
+ <div class="card" style="text-align:center;border:2px solid var(--gold)"><div class="kick">The family's favorite</div>${img(w,150).replace('flex:none','margin:8px auto;display:block')}<div style="font-size:22px;font-weight:700">${esc(W[w].name)}</div><div class="thw">${esc(W[w].where)}${PRICE[w]?' · about '+$p(w):''}</div></div>
+ ${mine.length?`<div class="card"><div class="kick">Your top 3</div>${mine.map((n,i)=>`<div class="thr" style="border:0;padding:8px 0">${img(n,64)}<div style="flex:1"><b style="color:var(--gold)">${['1st','2nd','3rd'][i]}</b> ${esc(W[n].short)}</div><b class="thp">${$p(n)}</b></div>`).join('')}</div>`:''}
+ <div class="card"><div class="kick">All 11 wines</div><p class="note" style="margin:4px 0 0">Prices are about what one bottle costs. Screenshot this page to find them later.</p>
+ ${acts.map(([a,ns])=>`<div class="tha">${ACTN[a]}</div>${ns.map(row).join('')}`).join('')}</div>`}
 function renderGuest(){
  const g=$('guest'),p=live.poll,P=p?pstate(p):null;
  let body='';
+ if(p==='final'&&P&&P.s==='open'&&live.at<0&&!local.home){local.home=true;saveLocal()}
+ const showHome=local.home&&local.name&&!(p&&P&&P.s==='running');
  if(!fb)body=`<div class="card"><b>Connecting…</b><p class="note">Check your phone has internet and reload. You can always just shout your vote.</p></div>`;
  else if(!local.name)body=`<p class="note">Type your name to join.</p>`;
  else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
@@ -246,6 +261,7 @@ function renderGuest(){
   body=`<div class="kick">${P.s==='running'?'Vote now':'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
   ${P.s==='running'?optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}">${tagH(x)}${esc(x.t)}</button>`).join(''):''}
   ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until the host reveals.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));const top=Math.max(...c.map(x=>x.n));return c.map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
+ if(showHome){const t=takeHome();if(t)body=t}
  const focus=document.activeElement&&document.activeElement.id==='gname';
  const html=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
  ${local.name?'':`<div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="" placeholder="Your name"></div>`}
