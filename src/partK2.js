@@ -51,7 +51,7 @@ function pollScreen(st){
  const T=p==='test';
  const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${p==='final'?'On your phone, tap your favorite, then your 2nd, then your 3rd.':n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
  if(P.s==='ready')return `<div class="pv fit">${head}<div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
-  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button></div></div>`;
+  <div class="state"><button class="cta" data-start="${p}">Start the vote</button></div></div>`;
  if(P.s==='running'){const wait=P.j.filter(d=>!voted(d,p)).map(d=>esc(d.name));
   return `<div class="pv fit">${head}<div class="state"><div><b style="font-size:44px;color:var(--gold)">${P.done.length} of ${P.j.length} locked in</b>${wait.length?`<div class="names big" style="margin-top:14px">${wait.map(w=>`<span class="nm">${w}</span>`).join('')}</div>`:''}</div><button class="cta" data-now="${p}" style="font-size:26px;padding:18px 36px">Reveal votes</button></div>
   <div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
@@ -59,9 +59,9 @@ function pollScreen(st){
  const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
  const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
  const sc=n?scoreOf(n):null;
- return `<div class="pv fit">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:44px">${VERDICT(sc.s)}</span></div>`:''}
+ return `<div class="pv fit">${n?head.replace(/<p class="sub">[\s\S]*?<\/p>/,''):head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:44px">${VERDICT(sc.s)}</span></div>`:''}
  <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
- ${!online?'<p class="note" style="margin-top:16px">Phone voting isn\'t connected, so count hands with + and −.</p>':!T?`<p class="hostonly" style="margin-top:16px"><button class="chipb" data-start="${p}">Re-open the vote</button></p>`:''}${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
+ ${!online?'<p class="note" style="margin-top:16px">Phone voting isn\'t connected, so count hands with + and −.</p>':!T?`<p class="hostonly" style="margin-top:16px"><button class="chipb" data-start="${p}">Re-open the vote</button></p>`:''}${T?`<div class="state"><button class="cta" data-retest>Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
 }
 /* ---------- ranked choice ---------- */
 const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
@@ -175,7 +175,7 @@ function welcomeScreen(){
  return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1 style="font-size:88px;line-height:1.05">Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
  <p class="sub" style="font-size:48px;line-height:1.3;color:var(--ink);margin:24px 0">Grab your phone. Point the camera at the code, tap the link, type your name. No app, no password, no excuses.</p>
  <div class="joinedbox"><b>${j.length} signed in</b><div class="names">${j.length?j.map(d=>`<span class="nm">${esc(d.name)}</span>`).join(''):'<span class="note">Waiting for the first brave soul...</span>'}</div></div>
- <div class="state">${online?`<button class="cta" data-start="test" style="font-size:22px;padding:16px 34px">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
+ <div class="state">${online?`<button class="cta" data-start="test">Start test quiz</button>`:`<span class="note">Phone voting isn't connected right now.</span>`}<button class="cta ghost" data-go>Skip to the tasting</button></div></div>
  <div><div class="qr">${qr}</div><p class="url">${esc(url)}</p></div></div></div>`}
 function clearPoll(p,again){
  allVotes.forEach(d=>{if(d.v&&d.v[p]!==undefined){delete d.v[p];if(fb)fb.ref('votes/'+d.id+'/v/'+p).remove().catch(e=>console.error(e))}});

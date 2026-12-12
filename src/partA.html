@@ -143,7 +143,7 @@ body.pollmode #pollv{display:block}
 /* ---------- polls, rankings, welcome (on the stage) ---------- */
 .pv{height:100%;display:flex;flex-direction:column}
 .pv h1{font-size:84px;margin:4px 0 8px}
-.pv .sub{color:var(--mute);font-size:34px;margin:0 0 26px}
+.pv .sub{color:var(--ink);font-size:38px;margin:0 0 26px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .ob{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:26px 30px;font-size:42px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;line-height:1.2}
 .ob .k{font-family:"DM Serif Display",serif;color:var(--gold);font-size:56px;line-height:1}
@@ -158,6 +158,10 @@ body.pollmode #pollv{display:block}
 .rr.win .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}.rr.win .n{color:#ffe3a0}
 .rr .who .nm{font-size:40px;padding:8px 24px;font-weight:700}
 .res{gap:14px}
+.res .rr{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:14px 26px 16px}
+.res .rr.win{border-color:var(--gold);background:#5e2b3f;box-shadow:0 0 0 4px #e8c66a40}
+.res .rr .bar{background:#1c0910;height:30px}
+.res .rr .n{color:var(--ink)}.res .rr.win .n{color:var(--gold)}
 .joinedbox .nm{font-size:34px;padding:8px 22px}
 .hostonly .chipb{font-size:18px;padding:6px 16px;opacity:.45;margin:0}
 .t3{position:relative}.t3 .wn{position:absolute;top:14px;right:16px;min-width:56px;height:56px;border-radius:99px;background:var(--gold);color:#2a1205;font-weight:800;font-size:32px;display:grid;place-items:center;padding:0 10px}
