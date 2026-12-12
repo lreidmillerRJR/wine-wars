@@ -601,7 +601,7 @@ const T={
  ico:'🥔',foodWhy:'Salt makes the wine taste fruitier and softer. The bubbles scrub the grease off your tongue, so every chip tastes like the first.'},
 2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
  grape:'Chardonnay only',style:'Blanc de Blancs Champagne',tale:'Same year as wine 1, same region, same method. One change: this is made <b>only from Chardonnay</b>, a white grape. Next to wine 1, you\'ll taste what the red grape added.',
- facts:[['1760','Delamotte was founded. One of the oldest Champagne houses.'],['Chalk','The soil under these vines. It soaks up water like a sponge for dry summers.'],['Salon','Its sister house next door makes one of the rarest Champagnes on earth.']],
+ facts:[['1760','Delamotte was founded. One of the oldest Champagne houses.'],['Chalk','The soil under these vines. It soaks up water like a sponge for dry summers.'],['Blanc de Blancs','French for "white from whites." Only white grapes allowed.']],
  note:['Two wineries, one owner','Delamotte and Laurent-Perrier are separate wineries. Laurent-Perrier bought Delamotte in the late 1980s, but each still makes its own wine.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
@@ -794,7 +794,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797108792488';
+const BUILD='1797108889335';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};

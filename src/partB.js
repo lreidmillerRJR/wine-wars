@@ -20,7 +20,7 @@ const T={
  ico:'🥔',foodWhy:'Salt makes the wine taste fruitier and softer. The bubbles scrub the grease off your tongue, so every chip tastes like the first.'},
 2:{head:'Same year. Totally different.',where:'Delamotte · Côte des Blancs, Champagne',photo:['cotedesblancs','The Côte des Blancs'],box:[['dm','lp'],110],
  grape:'Chardonnay only',style:'Blanc de Blancs Champagne',tale:'Same year as wine 1, same region, same method. One change: this is made <b>only from Chardonnay</b>, a white grape. Next to wine 1, you\'ll taste what the red grape added.',
- facts:[['1760','Delamotte was founded. One of the oldest Champagne houses.'],['Chalk','The soil under these vines. It soaks up water like a sponge for dry summers.'],['Salon','Its sister house next door makes one of the rarest Champagnes on earth.']],
+ facts:[['1760','Delamotte was founded. One of the oldest Champagne houses.'],['Chalk','The soil under these vines. It soaks up water like a sponge for dry summers.'],['Blanc de Blancs','French for "white from whites." Only white grapes allowed.']],
  note:['Two wineries, one owner','Delamotte and Laurent-Perrier are separate wineries. Laurent-Perrier bought Delamotte in the late 1980s, but each still makes its own wine.'],
  ico:'🧀',foodWhy:'The cheese is salty and nutty. It softens the wine\'s sharp lemon edge and brings out its toasty, nutty side.'},
 3:{head:'Ciao, Prosecco.',where:'Nino Franco · Valdobbiadene, Veneto',photo:['prosecco','Valdobbiadene'],box:[['nf','venice'],160],mini:'tank',
