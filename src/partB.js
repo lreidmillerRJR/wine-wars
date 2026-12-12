@@ -101,7 +101,7 @@ const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,h
  <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
 </div></div>`}});
 window.__gl=glassIcoBig;
-const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Thirty seconds, or until everyone's locked in.`});
+const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Take your time. You can change your vote until I hit Reveal.`});
 const wine=n=>{add(meet(n));add(story(n));add(taste(n));add(votePage(n))};
 const actSlide=(id,act,k,title,lead,ws,photo,box,done,hi)=>add({id,act,map:{box,cur:0,done,hi},host:HOST[id],html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:30px;min-height:0"><div><div class="kick">${k}</div><h1 class="big">${title}</h1></div><p class="lead">${lead}</p>

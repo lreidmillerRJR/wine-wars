@@ -83,7 +83,7 @@ document.body.addEventListener('click',e=>{
  const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
  if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
  if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
- const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-60000-1000);return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,-(local.started[nw.dataset.now]||now()));return}
  const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
  const rc=e.target.closest('[data-rc]');if(rc&&isGuest()){gErr='';if(pstate('final').s!=='running')return;const n=+rc.dataset.rc;let a=dec(myDoc.v.final);a=a.includes(n)?a.filter(x=>x!==n):a.length<3?[...a,n]:a;if(a.length)vote('final',enc(a));else{delete myDoc.v.final;vote(null)}return}
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}

@@ -165,7 +165,15 @@ body.pollmode #pollv{display:block}
 .rr .bar{grid-column:1/-1;height:36px}
 .rr .n{font-family:"DM Serif Display",serif;font-size:56px;line-height:1;color:var(--gold)}
 .rr .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
-.rr.top .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}
+.rr .bar i{background:#9c7480}
+.rr.win .bar i{background:linear-gradient(90deg,var(--gold),#ffe3a0)}.rr.win .n{color:#ffe3a0}
+.rr .who .nm{font-size:40px;padding:8px 24px;font-weight:700}
+.res{gap:14px}
+.joinedbox .nm{font-size:34px;padding:8px 22px}
+.hostonly .chipb{font-size:18px;padding:6px 16px;opacity:.45;margin:0}
+.t3{position:relative}.t3 .wn{position:absolute;top:14px;right:16px;min-width:56px;height:56px;border-radius:99px;background:var(--gold);color:#2a1205;font-weight:800;font-size:32px;display:grid;place-items:center;padding:0 10px}
+.t3 b{padding-right:64px}
+.fin1{display:flex;justify-content:center;margin:40px 0 20px}.fin1 .winner{padding:40px 64px;gap:48px}.fin1 .winner img{height:520px}.fin1 .winner b{font-size:96px}.fin1 .winner small{font-size:34px}.fin1 .winner span{font-size:40px}
 .nm{background:#ffffff14;border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 18px;font-size:28px}
 .tg{font-style:normal;font-size:.56em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px;border-radius:99px;margin-right:14px;vertical-align:.18em;white-space:nowrap}
 .tg3{background:var(--gold);color:#2a1205}.tg2{background:#46c487;color:#06210f}.tg1{background:#9a8f96;color:#1d0810}.tg0{background:#d9534f;color:#fff}
@@ -248,7 +256,7 @@ body.guest #guest{display:block}
 #guest .card{border-radius:14px;padding:16px;margin:12px 0;border-width:1px}
 #guest input{font:inherit;font-size:17px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
 #guest p{margin:.5em 0}
-#guest .rr{font-size:17px;gap:4px 14px}#guest .rr .bar{height:22px}#guest .nm{font-size:14px;padding:2px 10px;border-width:1px}#guest .who{gap:6px}
+#guest .rr{font-size:17px;gap:4px 14px}#guest .rr .bar{height:22px}#guest .nm{font-size:14px;padding:2px 10px;border-width:1px}#guest .who{gap:6px}#guest .card .rr{margin-bottom:12px}
 #guest .tg{font-size:.62em;padding:3px 9px;margin-right:10px}
 .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
 .opt[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
@@ -547,7 +555,7 @@ const taste=n=>({id:'w'+n+'-glass',act:W[n].act,wine:n,host:`Everybody taste.`,h
  <div class="food"><span class="ico">${t.ico}</span><div><b>Eat with: ${W[n].food}</b><span>${t.foodWhy}</span></div></div>
 </div></div>`}});
 window.__gl=glassIcoBig;
-const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Thirty seconds, or until everyone's locked in.`});
+const votePage=n=>({id:'w'+n+'-vote',act:W[n].act,wine:n,poll:'like:'+n,host:`Phones out. Everybody taste first, then I'll hit Start. Take your time. You can change your vote until I hit Reveal.`});
 const wine=n=>{add(meet(n));add(story(n));add(taste(n));add(votePage(n))};
 const actSlide=(id,act,k,title,lead,ws,photo,box,done,hi)=>add({id,act,map:{box,cur:0,done,hi},host:HOST[id],html:()=>`
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:30px;min-height:0"><div><div class="kick">${k}</div><h1 class="big">${title}</h1></div><p class="lead">${lead}</p>
@@ -655,7 +663,6 @@ if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{lo
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
 
 /* ---------- votes ---------- */
-const REVEAL=30000;
 let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
 const now=()=>Date.now()+skew;
 const isGuest=()=>document.body.classList.contains('guest');
@@ -685,9 +692,9 @@ function pstate(p){
  if(live.poll!==p&&!at)return {s:'ready'};
  if(live.poll!==p)return {s:'open'};
  if(!at)return {s:'ready'};
- const j=joined(),done=j.filter(d=>voted(d,p)),left=Math.max(0,Math.ceil(((p==='final'?60000:REVEAL)-(now()-at))/1000));
- if((j.length>0&&done.length>=j.length)||left<=0)return {s:'open',j,done};
- return {s:'running',j,done,left};
+ const j=joined(),done=j.filter(d=>voted(d,p));
+ if(at<0)return {s:'open',j,done};
+ return {s:'running',j,done};
 }
 function scoreOf(n){const c=counts('like:'+n),t=c.reduce((a,b)=>a+b.n,0);return t?{t,s:c.reduce((a,b)=>a+b.k*b.n,0)/t/3*100}:{t:0,s:null}}
 const VERDICT=s=>s>=85?'Instant family classic.':s>=65?'The family approves.':s>=45?'Mixed reviews. Somebody is lying.':s>=25?'Tough crowd tonight.':'Feeding the poinsettia.';
@@ -698,17 +705,17 @@ function pollScreen(st){
  const T=p==='test';
  const head=`<div class="kick">${n?`Wine ${n} of 11 · Vote`:T?'Practice round':'Vote'}</div><h1>${esc(pollTitle(p))}</h1><p class="sub">${p==='final'?'On your phone, tap your favorite, then your 2nd, then your 3rd.':n?'Taste it. Judge it. Be honest, be brutal.':T?'Just making sure every phone works. There are no wrong answers. Mostly.':'Pick one. No take-backs.'}</p>`;
  if(P.s==='ready')return `<div class="pv fit">${head}<div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div>
-  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button><span class="note">${joined().length} ${joined().length===1?'person has':'people have'} joined. Results show when everyone has voted, or after ${p==='final'?'a minute':'30 seconds'}.</span></div></div>`;
+  <div class="state"><button class="cta" data-start="${p}" style="font-size:22px;padding:16px 34px">Start the vote</button></div></div>`;
  if(P.s==='running'){const wait=P.j.filter(d=>!voted(d,p)).map(d=>esc(d.name));
-  return `<div class="pv fit">${head}<div class="state"><span class="count">${P.left}</span><div><b style="font-size:24px">${P.done.length} of ${P.j.length} locked in</b><br><span class="note">${wait.length?'Still waiting on: '+wait.join(', '):'Everyone is in!'}</span></div><button class="cta ghost" data-now="${p}">Reveal now</button></div>
+  return `<div class="pv fit">${head}<div class="state"><div><b style="font-size:44px;color:var(--gold)">${P.done.length} of ${P.j.length} locked in</b>${wait.length?`<div class="names big" style="margin-top:14px">${wait.map(w=>`<span class="nm">${w}</span>`).join('')}</div>`:''}</div><button class="cta" data-now="${p}" style="font-size:26px;padding:18px 36px">Reveal votes</button></div>
   <div class="opts${o.length>6?' three':''}">${o.map((x,i)=>`<div class="ob"><span class="k">${i+1}</span><span>${tagH(x)}${esc(x.t)}</span></div>`).join('')}</div></div>`}
  if(p==='final'&&online)return finalScreen(head);
  const c=counts(p),tot=c.reduce((a,b)=>a+b.n,0),max=Math.max(1,...c.map(x=>x.n)),top=Math.max(...c.map(x=>x.n));
  const list=n||T?c:[...c].sort((a,b)=>b.n-a.n);
  const sc=n?scoreOf(n):null;
- return `<div class="pv fit">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:22px">${VERDICT(sc.s)}</span></div>`:''}
- <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr ${x.n&&x.n===top?'top':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
- <p class="note" style="margin-top:16px">${!online?'Phone voting isn\'t connected, so count hands with + and −.':tot?`${tot} ${tot===1?'vote':'votes'}`:'No votes yet.'} ${online&&!T?`<button class="chipb" data-start="${p}" style="margin-left:8px">Re-open the vote</button>`:''}</p>${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
+ return `<div class="pv fit">${head}${n&&sc.t?`<div class="score"><span class="big">${Math.round(sc.s)}%</span><span style="font-size:44px">${VERDICT(sc.s)}</span></div>`:''}
+ <div class="res${list.length>6?' two':''}">${list.filter(x=>n||T||x.n||!tot).map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n">${online?x.n:`<span class="tally"><button data-t="${p}|${x.k}|-1" aria-label="Minus">−</button>${x.n}<button data-t="${p}|${x.k}|1" aria-label="Plus">+</button></span>`}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${online&&x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')}</div>
+ ${!online?'<p class="note" style="margin-top:16px">Phone voting isn\'t connected, so count hands with + and −.</p>':!T?`<p class="hostonly" style="margin-top:16px"><button class="chipb" data-start="${p}">Re-open the vote</button></p>`:''}${T?`<div class="state"><button class="cta" data-retest style="font-size:20px;padding:14px 28px">Clear it &amp; run the test again</button><button class="cta ghost" data-reqr>Clear it &amp; show the QR code</button><button class="cta ghost" data-go>Everyone's in. Start the tasting!</button></div>`:''}</div>`;
 }
 /* ---------- ranked choice ---------- */
 const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
@@ -725,14 +732,12 @@ function irv(){const B=ballots(),alive=new Set(ORDER),rounds=[];if(!B.length)ret
   low.forEach(n=>alive.delete(n));shown.out=low.filter(n=>c.get(n)>0);if(!shown.out.length)rounds.pop()}
  return {B,rounds,win:null}}
 function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
-function finalScreen(head){const R=irv(),P=points();
- if(!R.B.length)return `<div class="pv fit">${head}<p class="note">No final votes yet.</p><button class="chipb" data-start="final">Re-open the vote</button></div>`;
- const w=R.win;const max=P.length?P[0].pts:1;
- return `<div class="pv fit"><div class="kick">The final vote · ranked choice</div>
- <div class="fin"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>${R.rounds.length>1?`Won after ${R.rounds.length} rounds of the runoff.`:`Won outright, with a majority of first choices.`}</span></div></div>
- <div class="rounds"><h3>How the runoff went</h3>${R.rounds.map((r,i)=>`<div class="rd"><b>Round ${i+1}</b><span>${r.list.slice(0,4).map(([n,c])=>`${esc(W[n].short)} <em>${c}</em>`).join(' · ')}</span>${r.out.length?`<span class="out">Out: ${r.out.map(n=>esc(W[n].short)).join(', ')}</span>`:''}</div>`).join('')}</div></div>
- <div class="pts3"><h3>Points <small>3 for a 1st, 2 for a 2nd, 1 for a 3rd</small></h3><div class="plist">${P.slice(0,6).map(x=>`<div class="rr"><span>${esc(W[x.n].short)}</span><span class="n">${x.pts}</span><span class="bar"><i style="width:${x.pts/max*100}%"></i></span><span class="who">${x.who.map(t=>`<span class="nm">${esc(t)}</span>`).join('')}</span></div>`).join('')}</div></div>
- <p class="note">${R.B.length} ${R.B.length===1?'ballot':'ballots'}. <button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
+function finalScreen(head){const R=irv();
+ if(!R.B.length)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
+ const w=R.win;
+ return `<div class="pv fit"><div class="kick">The final vote</div>
+ <div class="fin1"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>Wine ${w}</span></div></div></div>
+ <p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
 
 /* ---------- person by person ---------- */
 let pIdx=0;
@@ -740,16 +745,36 @@ const rated=(d,n)=>{const v=d.v&&d.v['like:'+n];return v===undefined?undefined:+
 const said=(d,n)=>{const k=rated(d,n);return k===undefined?null:{k,tag:TAGS[3-k],q:W[n].opts[3-k]}};
 function people(){return online?allVotes.filter(d=>d.name&&Object.keys(d.v||{}).some(x=>x.startsWith('like:')||x==='final')).sort((a,b)=>a.name.localeCompare(b.name)):[]}
 function flipScore(d){const t=dec(d.v.final);return t.reduce((s,n,i)=>{const k=rated(d,n);return s+(k===undefined?0:(3-k)*(3-i))},0)}
-function verdictFor(d,win){const t=dec(d.v.final),ks=ORDER.map(n=>rated(d,n)),loves=ORDER.filter(n=>rated(d,n)===3),hates=ORDER.filter(n=>rated(d,n)===0),r1=t.length?rated(d,t[0]):undefined;
- if(!t.length)return 'Skipped the final vote. Mysterious.';
- if(r1===0)return 'Said "Hate it" about their #1. Flip-flop of the year.';
- if(r1===1)return 'Called their #1 "Meh" an hour ago. Then ranked it first. Bold.';
- if(loves.length>=7)return `Loved ${loves.length} out of 11. Merry Christmas to them.`;
- if(hates.length>=4)return `Hated ${hates.length} wines. Tough room.`;
- if(loves.length&&!t.some(n=>loves.includes(n)))return `Loved ${W[loves[0]].short} at the time. Didn't even rank it.`;
- if(t.length===3&&t.every(n=>rated(d,n)===3))return 'Loyal to the end. Knows exactly what they like.';
- if(t[0]===win)return 'Picked the family winner. Knows how to read a room.';
- return 'Pretty consistent. Respectable. Slightly boring.'}
+function lines(d,win,L){const t=dec(d.v.final),sh=n=>W[n].short,rs=ORDER.map(n=>rated(d,n)).filter(x=>x!==undefined),
+ loves=ORDER.filter(n=>rated(d,n)===3),hates=ORDER.filter(n=>rated(d,n)===0),t0=t[0],r1=t0?rated(d,t0):undefined,o=[];
+ const fam=n=>{const c=counts('like:'+n).map(x=>({...x,n:x.n-(rated(d,n)===x.k?1:0)})),tt=c.reduce((a,b)=>a+b.n,0);return tt?c.reduce((a,b)=>a+b.k*b.n,0)/tt/3*100:null};
+ const add=(id,txt)=>o.push([id,txt]);
+ if(!t.length)add('nofinal','Skipped the final vote. A person of mystery.');
+ if(r1===0)add('r1hate',`Said "Hate it" to ${sh(t0)} earlier. Then ranked it #1. Flip-flop of the year.`);
+ if(r1===1)add('r1meh',`Called ${sh(t0)} "Meh" an hour ago. Then ranked it first. Bold.`);
+ if(t0&&L.filter(x=>x!==d).every(x=>!dec(x.v.final).includes(t0)))add('lone',`The only one who ranked ${sh(t0)} at all. A lone wolf with taste.`);
+ const fh=ORDER.find(n=>rated(d,n)===0&&fam(n)!==null&&fam(n)>=70);if(fh)add('contra',`Hated ${sh(fh)}, which everyone else loved. Brave, or wrong.`);
+ const fl=ORDER.find(n=>rated(d,n)===3&&fam(n)!==null&&fam(n)<=40);if(fl)add('fan',`The only real fan of ${sh(fl)}. Somebody had to be.`);
+ if(loves.length>=7)add('gen',`Loved ${loves.length} out of 11. Merry Christmas to them.`);
+ if(hates.length>=3)add('hater',`Hated ${hates.length} wines. Santa is taking notes.`);
+ if(t.length&&r1===2)add('r1like',`Only "Liked" ${sh(t0)} at the time. It grew on them. Or the wine kicked in.`);
+ const ln=loves.find(n=>!t.includes(n));if(t.length&&ln)add('lovenr',`Loved ${sh(ln)} at the time. Didn't even put it in the top 3.`);
+ const mx=Math.max(...ORDER.map(n=>PRICE[n])),mn=Math.min(...ORDER.map(n=>PRICE[n]));
+ if(t0&&PRICE[t0]===mx)add('rich',`Ranked the most expensive bottle #1. Expensive taste, as suspected.`);
+ if(t0&&PRICE[t0]===mn)add('cheap',`Their #1 was the cheapest bottle of the night. A palate and a budget. We love it.`);
+ if(t0&&W[t0].c==='fr')add('french',`Put a French wine first on Italian night. Bold.`);
+ if(t.length===3&&t.every(n=>GROUPS.red.w.includes(n)))add('reds','All reds in the top 3. Bubbles are for amateurs, apparently.');
+ if(t.length===3&&t.every(n=>GROUPS.sparkling.w.includes(n)))add('bubs','All bubbles in the top 3. The life of the party.');
+ if(t.length===3&&t.every(n=>rated(d,n)===3))add('loyal','Loved all three of their picks from the very first sip. Loyal to the end.');
+ if(rs.length>=8&&rs.every(k=>k>=2))add('polite','Never said a bad word about any wine. Too polite for this family.');
+ if(rs.length>=6&&new Set(rs).size===1)add('same','Gave every wine the same rating. Diplomatic. Suspicious.');
+ if(rs.length&&rs.length<=7)add('few',`Voted on just ${rs.length} of 11 wines. Busy refilling, we assume.`);
+ if(t0&&t0===win)add('called','Picked the family winner. Knows how to read a room.');
+ return o}
+const FILL=['Steady hand, steady glass. The family anchor.','No drama. Just good taste.','Said what they meant and meant what they said.','Calm, collected, and probably on their third glass.','Ranked like a sommelier. Possibly is one, secretly.','Knew what they liked and stuck to it. Respect.','Played it cool all night. We see you.','Consistent all night. Respectable. Slightly boring.','Quietly had the best palate in the room. Ask them.','Zero flip-flops. Someone get this person a medal.'];
+function verdicts(L,win){const used=new Set(),out=new Map(),C=L.map(d=>({d,c:lines(d,win,L)}));
+ [...C].sort((a,b)=>a.c.length-b.c.length).forEach(({d,c})=>{const pick=c.find(([id])=>!used.has(id));if(pick){used.add(pick[0]);out.set(d,pick[1])}});
+ let f=0;L.forEach(d=>{if(!out.has(d))out.set(d,FILL[f++%FILL.length])});return out}
 function peopleSteps(){return people().length+2}
 function peopleScreen(){const L=people(),win=irv().win;
  if(!L.length)return `<div class="pv fit"><div class="kick">Finale</div><h1>Did you stick to your guns?</h1><p class="note">No votes yet. This fills in as people vote.</p></div>`;
@@ -764,8 +789,8 @@ function peopleScreen(){const L=people(),win=irv().win;
  return `<div class="pv fit pp"><div class="kick">Person ${pIdx} of ${L.length}</div><h1>${esc(d.name)}</h1>
  <div class="sub3">During the tasting</div><div class="strip">${ORDER.map(n=>{const s=said(d,n);return `<div class="st ${s?'k'+s.k:'none'}"><b>${n}</b><span>${s?s.tag:'no vote'}</span></div>`}).join('')}</div>
  <div class="sub3">Final top 3</div><div class="top3">${[0,1,2].map(i=>{const n=t[i];if(!n)return `<div class="t3 empty"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>No pick</b></div>`;const s=said(d,n);
-  return `<div class="t3"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${esc(W[n].short)}</b>${s?`<span class="was">During the tasting: ${tagH(s)}</span><q>${esc(s.q)}</q>`:`<span class="was">Didn't vote on it during the tasting.</span>`}</div>`}).join('')}</div>
- <p class="verdict">${esc(verdictFor(d,win))}</p></div>`}
+  return `<div class="t3"><span class="wn">${n}</span><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${esc(W[n].short)}</b>${s?`<span class="was">During the tasting: ${tagH(s)}</span><q>${esc(s.q)}</q>`:`<span class="was">Didn't vote on it during the tasting.</span>`}</div>`}).join('')}</div>
+ <p class="verdict">${esc(verdicts(L,win).get(d))}</p></div>`}
 
 function rankScreen(g){
  if(g!=='all')return roundScreen(g);
@@ -775,7 +800,7 @@ function rankScreen(g){
  const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
  const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
  const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
- return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1><p class="sub">${g==='all'?'From your votes on each wine during the tasting.':'Family score from every vote'}: "love it" scores 100, "hate it" scores 0.${fw&&any&&r[0].t?` <b style="color:var(--gold)">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</b>`:''}</p>
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`<p class="sub" style="color:var(--gold);font-size:36px">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</p>`:''}
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
  ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
 }
@@ -786,11 +811,10 @@ function roundScreen(g){
  const same=topS&&topF&&topF.f&&topS.n===topF.n;
  const fr=G.w.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=G.w.filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0,showVs=fr.length&&it.length;
  return `<div class="pv fit"><div class="kick">Round results</div><h1>${G.t}: tasting vs. favorite</h1>
- <p class="sub">Left: the family score from each wine's vote ("love it" 100, "hate it" 0). Right: how many picked it as their favorite of the round.${topS&&topF&&topF.f?` <b style="color:var(--gold)">${same?`Same winner both ways: ${esc(W[topS.n].short)}.`:`Highest rated: ${esc(W[topS.n].short)}. Favorite: ${esc(W[topF.n].short)}. Hmm.`}</b>`:''}</p>
+ ${topS&&topF&&topF.f?`<p class="sub" style="color:var(--gold);font-size:36px">${same?`Same winner both ways: ${esc(W[topS.n].short)}.`:`Highest rated: ${esc(W[topS.n].short)}. Favorite: ${esc(W[topF.n].short)}. Hmm.`}</p>`:''}
  <div class="cmp"><div class="ch"><span>Wine</span><span>Rated as we tasted</span><span>Favorite votes</span></div>
  ${r.map(x=>`<div class="cr${topF&&x.f&&x.n===topF.n?' fav':''}"><b>${esc(W[x.n].short)}</b><span class="cb"><span class="bar"><i style="width:${(x.s||0).toFixed(1)}%;background:${W[x.n].c==='fr'?'var(--fr)':'var(--it)'}"></i></span><em>${x.t?Math.round(x.s)+'%':'-'}</em></span><span class="cb"><span class="bar"><i style="width:${(x.f/fMax*100).toFixed(1)}%;background:var(--gold)"></i></span><em>${x.f}</em></span></div>`).join('')}</div>
- ${showVs?`<p style="font-size:24px;text-align:center;margin:14px 0 0">France ${Math.round(avg(fr))}% · Italy ${Math.round(avg(it))}%. ${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}
- <p class="note" style="margin-top:10px">${ft?ft+' favorite '+(ft===1?'vote':'votes'):'No favorite votes yet.'}</p></div>`}
+ ${showVs?`<p style="font-size:24px;text-align:center;margin:14px 0 0">France ${Math.round(avg(fr))}% · Italy ${Math.round(avg(it))}%. ${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`}
 function welcomeScreen(){
  const j=joined(),qr=document.querySelector('#modal .qr').innerHTML,url=document.querySelector('#modal .url').textContent;
  return `<div class="pv fit"><div class="wgrid"><div><div class="kick">Christmas Eve</div><h1>Reidmiller Family &amp; Friends Wine Tasting 2026</h1>
@@ -842,7 +866,7 @@ async function vote(p,k){
 }
 function refresh(){if(isGuest())renderGuest();else renderPoll()}
 let lastSig='';
-setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const sig=live.poll+P.s+(P.left||'');if(sig===lastSig)return;lastSig=sig;
+setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const sig=live.poll+P.s+(P.done?P.done.length:'');if(sig===lastSig)return;lastSig=sig;
  if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
 
 /* ---------- guest phone ---------- */
@@ -854,19 +878,19 @@ function renderGuest(){
  else if(!p||(p==='test'&&P.s==='ready'))body=`<div class="card"><h2 style="font-size:26px">${p==='test'?"You're in! Look for your name on the big screen.":'Sip and listen'}</h2><p>The next vote will pop up here when it's time.</p></div>`;
  else if(P.s==='ready')body=`<div class="card"><div class="kick">Up next</div><h2 style="font-size:26px">${esc(pollTitle(p))}</h2><p>Voting opens when the host hits Start. Taste now, judge in a minute.</p></div>`;
  else if(p==='final'){const mine=dec(myDoc.v.final),run=P.s==='running';
-  body=`<div class="kick">${run?`Vote now · ${P.left}s`:'Voting closed'}</div><h2 style="font-size:26px;margin-bottom:8px">Rank your top 3</h2>
+  body=`<div class="kick">${run?'Vote now':'Voting closed'}</div><h2 style="font-size:26px;margin-bottom:8px">Rank your top 3</h2>
   ${run?`<p class="note">Tap your favorite first, then your 2nd, then your 3rd. Tap one again to take it back.</p>`:''}
-  ${ORDER.map(n=>{const i=mine.indexOf(n);return `<button class="opt rc" data-rc="${n}" aria-pressed="${i>=0}" ${run?'':'disabled'}>${i>=0?`<span class="rk">${['1st','2nd','3rd'][i]}</span>`:''}${n}. ${esc(W[n].short)}</button>`}).join('')}
-  ${run?(mine.length===3?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:`<p class="note">${3-mine.length} more to pick.</p>`):`<div class="card">Results are on the big screen.</div>`}`}
+  ${run?ORDER.map(n=>{const i=mine.indexOf(n);return `<button class="opt rc" data-rc="${n}" aria-pressed="${i>=0}">${i>=0?`<span class="rk">${['1st','2nd','3rd'][i]}</span>`:''}${n}. ${esc(W[n].short)}</button>`}).join(''):''}
+  ${run?(mine.length===3?`<p style="color:var(--gold)">Locked in. You can change it until the host reveals.</p>`:`<p class="note">${3-mine.length} more to pick.</p>`):`<div class="card">Results are on the big screen.</div>`}`}
  else{const mine=myDoc.v[p],locked=mine!==undefined;
-  body=`<div class="kick">${P.s==='running'?`Vote now · ${P.left}s`:'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
-  ${optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}" ${P.s!=='running'?'disabled':''}>${tagH(x)}${esc(x.t)}</button>`).join('')}
-  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until time's up.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));return c.map(x=>`<div class="rr"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
+  body=`<div class="kick">${P.s==='running'?'Vote now':'Results'}</div><h2 style="font-size:26px;margin-bottom:8px">${esc(pollTitle(p))}</h2>
+  ${P.s==='running'?optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}">${tagH(x)}${esc(x.t)}</button>`).join(''):''}
+  ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until the host reveals.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));const top=Math.max(...c.map(x=>x.n));return c.map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
  const focus=document.activeElement&&document.activeElement.id==='gname';
  g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
- <div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="${esc(local.name)}" placeholder="Your name"></div>
+ ${local.name?'':`<div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="" placeholder="Your name"></div>`}
  ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
- if(focus){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ if(focus&&$('gname')){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 
 /* ---------- presenter ---------- */
@@ -954,7 +978,7 @@ document.body.addEventListener('click',e=>{
  const st=e.target.closest('[data-start]');if(st){startPoll(st.dataset.start,now());return}
  if(e.target.closest('[data-retest]')){clearPoll('test',true);return}
  if(e.target.closest('[data-reqr]')){clearPoll('test',false);return}
- const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,now()-60000-1000);return}
+ const nw=e.target.closest('[data-now]');if(nw){startPoll(nw.dataset.now,-(local.started[nw.dataset.now]||now()));return}
  const t=e.target.closest('[data-t]');if(t){const [p,k,d]=t.dataset.t.split('|');const o=local.tally[p]=local.tally[p]||{};o[k]=Math.max(0,(o[k]||0)+ +d);saveLocal();renderPoll();return}
  const rc=e.target.closest('[data-rc]');if(rc&&isGuest()){gErr='';if(pstate('final').s!=='running')return;const n=+rc.dataset.rc;let a=dec(myDoc.v.final);a=a.includes(n)?a.filter(x=>x!==n):a.length<3?[...a,n]:a;if(a.length)vote('final',enc(a));else{delete myDoc.v.final;vote(null)}return}
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
