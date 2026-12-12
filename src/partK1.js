@@ -23,7 +23,7 @@ const W={
 6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Parmesan pita chip with basil pesto',
  opts:["Dante was right. I'd do Purgatory for this.", "Good stuff. Build this wine a tower.", "Fine. The pope can keep it.", "Tastes like a medieval tax bill."],
  taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
-7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Mini caprese skewer',
+7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Caprese skewer',
  opts:["Basic and proud. Hand me the bottle.", "Pool party in a glass. Yes, please.", "It's... wet. That's all I got.", "Tastes like a dentist office holiday party."],
  taste:['Green apple','Pear','Lemon','Almond'],rt:null},
 8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Pepperoni pizza',

@@ -247,8 +247,9 @@ function renderGuest(){
   ${P.s==='running'?optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}">${tagH(x)}${esc(x.t)}</button>`).join(''):''}
   ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until the host reveals.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));const top=Math.max(...c.map(x=>x.n));return c.map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
  const focus=document.activeElement&&document.activeElement.id==='gname';
- g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
+ const html=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
  ${local.name?'':`<div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="" placeholder="Your name"></div>`}
  ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
+ if(html===g._html)return;g._html=html;g.innerHTML=html;
  if(focus&&$('gname')){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }

@@ -55,7 +55,7 @@ const T={
  ico:'🍕',foodWhy:'Tomato sauce brings out the bright cherry. Cheese and pepperoni bring out the herbs and spice.'},
 9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],
  grape:'Sangiovese',style:'Brunello di Montalcino DOCG',tale:'Same grape as wine 8, from a hilltop town further south, with a lot more patience. <b>Brunello isn\'t a different grape</b>: it\'s just the local name for Sangiovese here. Altesino is known for elegant Brunello, and 2021 was a beautifully balanced year.',
- facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','Before it can be sold. Ours waited until 2026.']],
+ facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','From harvest to store shelf. By law, Brunello has to wait that long.']],
  note:['Where it started','In 1888 the Biondi-Santi family made the vintage considered the birth of modern Brunello.'],
  ico:'🦌',foodWhy:'Game meat matches the wine\'s earthy side, so the dried cherry, leather and herbs come forward.'},
 10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo'],box:[['ea','turin'],150],

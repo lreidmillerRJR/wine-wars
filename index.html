@@ -269,7 +269,7 @@ body.guest #guest{display:block}
 #guest p{margin:.5em 0}
 #guest .rr{font-size:17px;gap:4px 14px}#guest .rr .bar{height:22px}#guest .nm{font-size:14px;padding:2px 10px;border-width:1px}#guest .who{gap:6px}#guest .card .rr{margin-bottom:12px}
 #guest .tg{font-size:.62em;padding:3px 9px;margin-right:10px}
-.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
+.opt{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 16px;margin:9px 0;min-height:56px;font-size:18px}
 .opt[aria-pressed=true]{background:var(--gold);color:#2a1205;border-color:var(--gold);font-weight:700}
 .scores{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:34px}
 .scl{display:grid;grid-template-columns:1fr 1fr;gap:40px;min-height:0}
@@ -411,7 +411,7 @@ const W={
 6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Parmesan pita chip with basil pesto',
  opts:["Dante was right. I'd do Purgatory for this.", "Good stuff. Build this wine a tower.", "Fine. The pope can keep it.", "Tastes like a medieval tax bill."],
  taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
-7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Mini caprese skewer',
+7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Caprese skewer',
  opts:["Basic and proud. Hand me the bottle.", "Pool party in a glass. Yes, please.", "It's... wet. That's all I got.", "Tastes like a dentist office holiday party."],
  taste:['Green apple','Pear','Lemon','Almond'],rt:null},
 8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Pepperoni pizza',
@@ -636,7 +636,7 @@ const T={
  ico:'🍕',foodWhy:'Tomato sauce brings out the bright cherry. Cheese and pepperoni bring out the herbs and spice.'},
 9:{head:'Same grape. Way more patience.',where:'Altesino · Montalcino, Tuscany',photo:['montalcino','Montalcino'],box:[['al','siena'],125],
  grape:'Sangiovese',style:'Brunello di Montalcino DOCG',tale:'Same grape as wine 8, from a hilltop town further south, with a lot more patience. <b>Brunello isn\'t a different grape</b>: it\'s just the local name for Sangiovese here. Altesino is known for elegant Brunello, and 2021 was a beautifully balanced year.',
- facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','Before it can be sold. Ours waited until 2026.']],
+ facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','From harvest to store shelf. By law, Brunello has to wait that long.']],
  note:['Where it started','In 1888 the Biondi-Santi family made the vintage considered the birth of modern Brunello.'],
  ico:'🦌',foodWhy:'Game meat matches the wine\'s earthy side, so the dried cherry, leather and herbs come forward.'},
 10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo'],box:[['ea','turin'],150],
@@ -791,7 +791,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797111633619';
+const BUILD='1797111767485';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -1035,9 +1035,10 @@ function renderGuest(){
   ${P.s==='running'?optsFor(p).map(x=>`<button class="opt" data-v="${p}|${x.k}" aria-pressed="${String(mine)===String(x.k)}">${tagH(x)}${esc(x.t)}</button>`).join(''):''}
   ${P.s==='running'?(locked?`<p style="color:var(--gold)">Locked in. You can change it until the host reveals.</p>`:''):`<div class="card">${(()=>{const c=counts(p),max=Math.max(1,...c.map(x=>x.n));const top=Math.max(...c.map(x=>x.n));return c.map(x=>`<div class="rr${x.n&&x.n===top?' win':''}"><span>${tagH(x)}${esc(x.t)}</span><span class="n" style="font-size:22px">${x.n}</span><span class="bar"><i style="width:${x.n/max*100}%"></i></span>${x.who.length?`<span class="who">${x.who.map(w=>`<span class="nm">${esc(w)}</span>`).join('')}</span>`:''}</div>`).join('')})()}</div>`}`}
  const focus=document.activeElement&&document.activeElement.id==='gname';
- g.innerHTML=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
+ const html=`<div class="kick">Reidmiller Family &amp; Friends</div><h1>Wine Tasting 2026</h1>
  ${local.name?'':`<div class="card"><label for="gname"><b>Your name</b> (so everyone knows who to blame)</label><input id="gname" maxlength="30" autocomplete="nickname" value="" placeholder="Your name"></div>`}
  ${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${body}`;
+ if(html===g._html)return;g._html=html;g.innerHTML=html;
  if(focus&&$('gname')){const i=$('gname');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 
