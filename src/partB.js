@@ -40,7 +40,7 @@ const T={
  ico:'🍞',foodWhy:'Creamy cheese meets creamy bubbles. The wine\'s acidity keeps the richness from feeling heavy.'},
 6:{head:'The wine of the towers',where:'Montenidoli · San Gimignano, Tuscany',photo:['sangimignano','San Gimignano'],box:[['mn','florence','siena'],125],
  grape:'Vernaccia',style:'Dry white, DOCG',tale:'One of Italy\'s oldest famous whites, from the medieval town of towers. Around 1310, <b>Dante</b>, Italy\'s greatest poet, wrote about it in his masterpiece, the Divine Comedy. A pope loved eels soaked in Vernaccia so much that Dante put him in Purgatory for gluttony. Readers 700 years ago needed no explanation: <b>everyone knew this wine</b>.',
- facts:[['1200s','Already traded across Italy, a century before Dante.'],['1966','The first wine in Italy to get official protection.'],['14','Towers still standing. Rich families built them to show off.']],
+ facts:[['1200s','Already traded across Italy, a century before Dante.'],['1966','The first wine in Italy to get official protection.'],['Fiore','Italian for flower. Our bottle uses only the first juice that runs free, before the grapes are pressed.']],
  note:['Fun fact','In the 1400s the town hired official tasters to pick the best Vernaccia for important guests.'],
  ico:'🧀',foodWhy:'Sheep\'s milk cheese from the same hills. Its salt brings out the wine\'s fruit, and the wine\'s crispness cleans up the richness.'},
 7:{head:'Same grape. One big idea.',where:'Santa Margherita · northeastern Italy',photo:['adige','Alto Adige'],box:[['aa','venice'],170],mini:'pinot',
