@@ -9,7 +9,7 @@ if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{lo
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
 
 /* ---------- votes ---------- */
-let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
+let epoch=0,fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
 const now=()=>Date.now()+skew;
 const isGuest=()=>document.body.classList.contains('guest');
 const TAGS=['Love it','Like it','Meh','Hate it'];
@@ -184,6 +184,10 @@ function clearAll(){
  local.tally={};local.started={};saveLocal();
  if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
  allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
+function clearPeople(){
+ local.tally={};local.started={};saveLocal();allVotes=[];live={poll:S[cur].poll||null,at:0};
+ if(fb){fb.ref('live/epoch').set(now()).then(()=>fb.ref('votes').once('value')).then(x=>Promise.all(Object.keys(x.val()||{}).map(id=>fb.ref('votes/'+id).remove()))).catch(e=>console.error(e));fb.ref('live/state').set(live).catch(()=>{})}
+ refresh()}
 function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank||s.people))return;$('pollv').innerHTML=s.people?peopleScreen():s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
 
 /* ---------- firebase ---------- */
@@ -198,6 +202,7 @@ function initLive(){
   fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
   fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
    const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
+  fb.ref('live/epoch').on('value',s=>{const ep=+s.val()||0;epoch=ep;if(isGuest()&&ep&&local.name&&local.ep!==ep){local.name='';local.ep=ep;saveLocal();myDoc={name:'',v:{}};if(me)fb.ref('votes/'+me).remove().catch(()=>{});refresh()}});
   fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
   online=true;refresh();if(isHost)pushLive(true);
   if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));

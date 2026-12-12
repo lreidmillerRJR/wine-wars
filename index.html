@@ -369,7 +369,7 @@ body.guest #guest{display:block}
  <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#1d0810" d="M0 0.5h7m1 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h1m2 0h7M0 1.5h1m5 0h1m1 0h4m1 0h1m4 0h1m1 0h4m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h3m3 0h3m4 0h1m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m2 0h2m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m3 0h1m2 0h2m2 0h1m2 0h2m2 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h2m3 0h1m2 0h1m1 0h2m3 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h1M0 8.5h1m1 0h2m1 0h3m1 0h4m1 0h1m1 0h2m1 0h1m1 0h1m4 0h1m2 0h1m1 0h2M0 9.5h1m2 0h1m6 0h2m4 0h1m1 0h3m2 0h1m2 0h2m1 0h4M0 10.5h1m1 0h2m1 0h4m5 0h1m1 0h2m2 0h10m1 0h2M0 11.5h1m8 0h3m1 0h2m3 0h1m7 0h2m1 0h1m2 0h1M0 12.5h2m1 0h1m1 0h2m4 0h2m2 0h1m2 0h1m3 0h4m2 0h2m1 0h2M1 13.5h1m3 0h1m1 0h6m3 0h1m1 0h1m2 0h2m4 0h1m3 0h1M0 14.5h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h4m3 0h1m1 0h1m1 0h5M0 15.5h3m1 0h1m2 0h3m2 0h1m3 0h1m1 0h6m1 0h2m1 0h3M0 16.5h1m2 0h1m2 0h1m4 0h3m1 0h2m1 0h2m1 0h2m2 0h2m1 0h3M0 17.5h3m1 0h2m3 0h1m4 0h2m1 0h1m2 0h1m1 0h5m1 0h2m1 0h2M1 18.5h2m1 0h1m1 0h2m2 0h3m2 0h1m1 0h1m3 0h2m4 0h2m1 0h1M1 19.5h1m2 0h2m1 0h2m2 0h2m6 0h2m2 0h4m1 0h1m2 0h1M1 20.5h2m2 0h2m2 0h1m3 0h1m1 0h1m2 0h4m7 0h2m1 0h1M0 21.5h1m2 0h3m2 0h2m1 0h2m1 0h2m2 0h1m4 0h5m4 0h1M5 22.5h2m2 0h2m2 0h1m2 0h1m1 0h1m3 0h4m1 0h1m3 0h2M1 23.5h2m4 0h2m1 0h1m5 0h1m1 0h2m2 0h2m1 0h1m1 0h3m1 0h1M0 24.5h1m2 0h9m2 0h2m1 0h1m2 0h1m1 0h1m1 0h5M8 25.5h1m1 0h2m1 0h1m1 0h3m1 0h1m3 0h2m3 0h2M0 26.5h7m1 0h1m7 0h1m2 0h2m2 0h2m1 0h1m1 0h1M0 27.5h1m5 0h1m1 0h2m2 0h2m1 0h2m3 0h5m3 0h4M0 28.5h1m1 0h3m1 0h1m3 0h1m3 0h1m2 0h1m2 0h1m2 0h6m1 0h1M0 29.5h1m1 0h3m1 0h1m1 0h2m2 0h3m2 0h6m1 0h1m2 0h1m1 0h2m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h7m3 0h2m1 0h2m1 0h4M0 31.5h1m5 0h1m3 0h1m2 0h1m1 0h5m4 0h1m1 0h3m3 0h1M0 32.5h7m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg>
 </div>
  <p class="url">https://lreidmillerrjr.github.io/wine-wars/#vote</p>
- <p><button class="chipb" id="resetv">Clear all votes</button></p>
+ <p><button class="chipb" id="resetv">Clear all votes</button><button class="chipb" id="resetp">Remove everyone</button></p>
  <button class="cta" id="modalx">Back to the tasting</button>
 </div></div>
 <div id="guest"></div>
@@ -772,13 +772,13 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797104432968';
+const BUILD='1797104618316';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
 
 /* ---------- votes ---------- */
-let fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
+let epoch=0,fb=null,skew=0,me=null,isHost=true,allVotes=[],myDoc={name:'',v:{}},live={poll:null,at:0},online=false;
 const now=()=>Date.now()+skew;
 const isGuest=()=>document.body.classList.contains('guest');
 const TAGS=['Love it','Like it','Meh','Hate it'];
@@ -953,6 +953,10 @@ function clearAll(){
  local.tally={};local.started={};saveLocal();
  if(fb)fb.ref('votes').once('value').then(s=>{const o=s.val()||{};Object.keys(o).forEach(id=>fb.ref('votes/'+id+'/v').remove().catch(e=>console.error(e)))}).catch(e=>console.error(e));
  allVotes.forEach(d=>d.v={});live={poll:S[cur].poll||null,at:0};if(fb)fb.ref('live/state').set(live).catch(()=>{});refresh()}
+function clearPeople(){
+ local.tally={};local.started={};saveLocal();allVotes=[];live={poll:S[cur].poll||null,at:0};
+ if(fb){fb.ref('live/epoch').set(now()).then(()=>fb.ref('votes').once('value')).then(x=>Promise.all(Object.keys(x.val()||{}).map(id=>fb.ref('votes/'+id).remove()))).catch(e=>console.error(e));fb.ref('live/state').set(live).catch(()=>{})}
+ refresh()}
 function renderPoll(){const s=S[cur];if(!s||!(s.poll||s.rank||s.people))return;$('pollv').innerHTML=s.people?peopleScreen():s.welcome&&(!online||pstate(s.poll).s==='ready')?welcomeScreen():s.poll?pollScreen(s):rankScreen(s.rank)}
 
 /* ---------- firebase ---------- */
@@ -967,6 +971,7 @@ function initLive(){
   fb.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0});
   fb.ref('votes').on('value',s=>{const o=s.val()||{};allVotes=Object.entries(o).map(([id,x])=>({id,name:typeof x.name==='string'?x.name.slice(0,30):'',v:x.v||{}}));online=true;
    const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
+  fb.ref('live/epoch').on('value',s=>{const ep=+s.val()||0;epoch=ep;if(isGuest()&&ep&&local.name&&local.ep!==ep){local.name='';local.ep=ep;saveLocal();myDoc={name:'',v:{}};if(me)fb.ref('votes/'+me).remove().catch(()=>{});refresh()}});
   fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
   online=true;refresh();if(isHost)pushLive(true);
   if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
@@ -1080,6 +1085,7 @@ const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('h
 $('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
 const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
 $('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
+$('resetp').onclick=e=>{if(!confirm('Remove everyone who has signed in, and all their votes? Phones will ask for a name again.'))return;clearPeople();e.target.textContent='Everyone removed';setTimeout(()=>e.target.textContent='Remove everyone',3000)};
 $('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? Everyone stays signed in.'))return;clearAll();e.target.textContent='All votes cleared';setTimeout(()=>e.target.textContent='Clear all votes',3000)};
 
 /* host controls fade away when the mouse is still, so the TV stays clean */
@@ -1107,7 +1113,7 @@ document.body.addEventListener('click',e=>{
  const rc=e.target.closest('[data-rc]');if(rc&&isGuest()){gErr='';if(pstate('final').s!=='running')return;const n=+rc.dataset.rc;let a=dec(myDoc.v.final);a=a.includes(n)?a.filter(x=>x!==n):a.length<3?[...a,n]:a;if(a.length)vote('final',enc(a));else{delete myDoc.v.final;vote(null)}return}
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
 });
-document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
+document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);local.ep=epoch;saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
 function fromHash(){const h=location.hash.slice(1);if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
  document.body.classList.remove('guest');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
 addEventListener('hashchange',fromHash);

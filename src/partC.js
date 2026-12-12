@@ -61,6 +61,7 @@ const sheet=$('sheet');const toggleSheet=v=>{sheet.classList.toggle('on',v);$('h
 $('hostb').onclick=()=>toggleSheet(!sheet.classList.contains('on'));$('sheetx').onclick=()=>toggleSheet(false);
 const modal=$('modal');const openJoin=v=>modal.classList.toggle('on',v);
 $('joinb').onclick=()=>openJoin(true);$('modalx').onclick=()=>openJoin(false);modal.onclick=e=>{if(e.target===modal)openJoin(false)};
+$('resetp').onclick=e=>{if(!confirm('Remove everyone who has signed in, and all their votes? Phones will ask for a name again.'))return;clearPeople();e.target.textContent='Everyone removed';setTimeout(()=>e.target.textContent='Remove everyone',3000)};
 $('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? Everyone stays signed in.'))return;clearAll();e.target.textContent='All votes cleared';setTimeout(()=>e.target.textContent='Clear all votes',3000)};
 
 /* host controls fade away when the mouse is still, so the TV stays clean */
@@ -88,7 +89,7 @@ document.body.addEventListener('click',e=>{
  const rc=e.target.closest('[data-rc]');if(rc&&isGuest()){gErr='';if(pstate('final').s!=='running')return;const n=+rc.dataset.rc;let a=dec(myDoc.v.final);a=a.includes(n)?a.filter(x=>x!==n):a.length<3?[...a,n]:a;if(a.length)vote('final',enc(a));else{delete myDoc.v.final;vote(null)}return}
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
 });
-document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
+document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);local.ep=epoch;saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
 function fromHash(){const h=location.hash.slice(1);if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
  document.body.classList.remove('guest');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
 addEventListener('hashchange',fromHash);
