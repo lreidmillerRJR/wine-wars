@@ -40,7 +40,7 @@ const W={
  taste:['Blackcurrant','Plum','Cedar','Herbs'],rt:null}
 };
 const RT={
-1:{critics:[['V',91]],viv:[4.3,''],note:'Few critics have scored the 2018 yet. Vivino score is for the 2018.'},
+1:{critics:[['V',91]],viv:[4.3,'']},
 2:{critics:[['WS',95],['JD',94],['V',91]],viv:[4.2,'161']},
 3:{critics:[['TP',95],['WE',93],['V',91],['JS',90]],viv:[3.9,'10,900+']},
 4:{critics:[['JS',92],['V',92],['D',91]],viv:[4.0,'2,450']},
