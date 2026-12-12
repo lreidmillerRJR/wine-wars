@@ -30,7 +30,7 @@ const T={
  ico:'🫒',foodWhy:'Salty olives make the wine taste rounder and fruitier, and the bubbles rinse the oil away. It\'s happy hour in Venice.'},
 4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['us','Matt and me in Franciacorta, this summer'],box:[['gb','milan','iseo'],150],
  grape:'Chardonnay + Pinot Noir',style:'Franciacorta DOCG',tale:'This winery started <b>Italy\'s answer to Champagne</b>. In the 1950s a young winemaker named Franco Ziliani found <b>Count Guido Berlucchi</b> at his piano, and talked him into making bubbly the French way, bottle by bottle, right here in Lombardy.',
- facts:[['Same winery','We\'re drinking wine from the very winery in this story. Still making wine in the same spot, since 1961.'],['3,000','Bottles in the very first batch. Now it\'s a whole region.'],['Extra Brut','Very dry. Almost no sugar added.']],
+ facts:[['Same winery','We\'re drinking wine from the very winery in this story. Still making wine in the very same spot.'],['3,000','Bottles in the very first batch. Now it\'s a whole region.'],['Extra Brut','Very dry. Almost no sugar added.']],
  note:['Why the name \'61?','It\'s named for 1961, the year Berlucchi made its first successful bottles. This wine was made much more recently.'],
  ico:'🥓',foodWhy:'Salty, fatty ham makes a very dry wine taste softer and fruitier. The bubbles cut right through the fat.'},
 5:{head:'Italy stops copying',where:'Barone Pizzini · Franciacorta, Lombardy',photo:['franciacorta','Franciacorta vineyards'],box:[['bp','gb','iseo'],95],
