@@ -28,7 +28,7 @@ const T={
  facts:[['Glera','The grape in every Prosecco. It used to have a different name.'],['1895','An Italian invented the tank method. A Frenchman put his name on it.'],['1919','Nino Franco was founded. One of the oldest Prosecco wineries.']],
  note:['Fun fact','The grape used to be called Prosecco. In 2009 Italy renamed it so only Italy could use the name.'],
  ico:'🫒',foodWhy:'Salty olives make the wine taste rounder and fruitier, and the bubbles rinse the oil away. It\'s happy hour in Venice.'},
-4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['us','Matt and me in Franciacorta, this summer'],box:[['gb','milan','iseo'],150],
+4:{head:'The count at the piano',where:'Berlucchi · Franciacorta, Lombardy',photo:['us','Matt and me in Franciacorta'],box:[['gb','milan','iseo'],150],
  grape:'Chardonnay + Pinot Noir',style:'Franciacorta DOCG',tale:'This winery started <b>Italy\'s answer to Champagne</b>. In the 1950s a young winemaker named Franco Ziliani found <b>Count Guido Berlucchi</b> at his piano, and talked him into making bubbly the French way, bottle by bottle, right here in Lombardy.',
  facts:[['Same winery','We\'re drinking wine from the very winery in this story. Still making wine in the very same spot.'],['3,000','Bottles in the very first batch. Now it\'s a whole region.'],['Extra Brut','Very dry. Almost no sugar added.']],
  note:['Why the name \'61?','It\'s named for 1961, the year Berlucchi made its first successful bottles. This wine was made much more recently.'],
@@ -58,7 +58,7 @@ const T={
  facts:[['100%','Sangiovese. Nothing else allowed. Wine 8 was 92%.'],['2 yrs','Minimum in oak barrels. Deeper, softer flavor.'],['5 yrs','Before it can be sold. Ours waited until 2026.']],
  note:['Where it started','In 1888 the Biondi-Santi family made the vintage considered the birth of modern Brunello.'],
  ico:'🧀',foodWhy:'The salt and fat in aged cheese soften the wine\'s grip, so the fruit tastes bigger. A big wine needs a big cheese.'},
-10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo, seen from La Morra'],box:[['ea','turin'],150],
+10:{head:'The chainsaw',where:'Elio Altare · La Morra, Piedmont',photo:['langhe','Barolo'],box:[['ea','turin'],150],
  grape:'Nebbiolo (new grape)',style:'Barolo DOCG, Piedmont',tale:'Now we <b>leave Tuscany</b> and head northwest to <b>Piedmont</b>, near the Alps. New region, <b>new grape</b>: no more Sangiovese. This is <b>Nebbiolo</b>, the grape of Barolo, the King of Wines. Elio Altare wanted to age it in small French barrels instead of his father\'s giant old ones. So he took a chainsaw to them, and was disinherited. <b>He made this bottle.</b>',
  facts:[['Pale','Nebbiolo looks light in the glass. Then it hits with huge grip.'],['1983','The year Elio took a chainsaw to his father\'s barrels.'],['3 yrs','Minimum aging before any Barolo can be sold.']],
  note:['The Barolo Boys','Elio and his rebel friends got a nickname. The traditionalists did not mean it kindly.'],
@@ -122,7 +122,7 @@ add({id:'opening',act:0,map:{box:boxFor(['lp','sg','ea','nf','paris','rome'],200
 <div class="grid cover"><div style="display:flex;flex-direction:column;gap:34px;min-height:0">
  <div><div class="kick">How we got here</div><h1 class="h1">Our summer in Italy</h1></div>
  <ul class="pts fit"><li>Every year we build a tasting around somewhere we traveled.</li><li>Italy has <b>strict rules</b> for its wine.</li><li>Some of its greatest wines exist because somebody decided to <b>break those rules</b>.</li><li>Tonight you drink the wines from those stories.</li></ul></div>
- <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('ustuscany','Matt and me in Tuscany, this summer','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
+ <div style="display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:34px;min-height:0">${pol('ustuscany','Matt and me in Tuscany','--r:2deg;margin:0 10px')}${MAPSLOT('Tuscany + Lombardy')}</div></div>`});
 
 const vBand=v=>v>=4.2?4:v>=3.8?3:v>=3.5?2:1, cBand=p=>p>=95?4:p>=90?3:p>=85?2:1;
 function scoresHTML(n){const r=n?(W[n].rt||{}):{},cs=r.critics||[],vb=r.viv?vBand(r.viv[0]):0;
@@ -176,7 +176,7 @@ add({id:'labels',act:1,host:HOST.labels,html:()=>labelsHTML(0)});
 add({id:'r1-best',act:1,poll:'cat:sparkling',host:HOST['r1-best']});
 add({id:'r1-rank',act:1,rank:'sparkling',host:HOST['r1-rank']});
 
-actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['orcia','Tuscany, home of wine 6'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
+actSlide('act2',2,'Act II','Whites','One wine so old Dante wrote about it. One so popular your local restaurant pours it by the gallon.',[6,7],['orcia','Tuscany'],boxFor(['mn','aa','venice','florence'],160),5,['Toscana','Trentino-Alto Adige']);
 [6,7].forEach(wine);
 add({id:'r2-best',act:2,poll:'cat:white',host:HOST['r2-best']});
 add({id:'r2-rank',act:2,rank:'white',host:HOST['r2-rank']});
