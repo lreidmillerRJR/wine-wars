@@ -115,7 +115,7 @@ body.pollmode #pollv{display:block}
 .badge b{display:block;font-family:"DM Serif Display",serif;font-size:66px;line-height:1;color:var(--gold)}
 .badge span{display:block;font-size:22px;color:var(--mute);margin-top:4px}
 .badge.viv b{color:#f2a3b0}.stars{color:#f2a3b0;letter-spacing:3px;font-size:24px}
-.rnote{font-size:24px;color:var(--mute)}
+.rnote{font-size:34px;line-height:1.3;color:var(--ink);flex:1 1 300px;margin:0;align-self:center}
 .sub3{font-size:26px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:8px}
 
 /* mini diagrams, scaled for the stage */
@@ -657,7 +657,7 @@ function ratingsRow(n){const r=W[n].rt;
  if(!r||(!r.critics?.length&&!r.viv))return `<p class="rnote">No published scores yet. You're the critics tonight.</p>`;
  const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
  const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?' · '+esc(r.viv[1]):''}</span></div>`:'';
- return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
+ return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}${r.note?`<p class="rnote">${esc(r.note)}</p>`:''}</div></div>`}
 
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
@@ -791,7 +791,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797110758293';
+const BUILD='1797111223633';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};

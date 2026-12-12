@@ -76,7 +76,7 @@ function ratingsRow(n){const r=W[n].rt;
  if(!r||(!r.critics?.length&&!r.viv))return `<p class="rnote">No published scores yet. You're the critics tonight.</p>`;
  const b=(r.critics||[]).map(([c,p])=>`<div class="badge"><b>${p}</b><span>${esc(CRITIC[c]||c)}</span></div>`).join('');
  const v=r.viv?`<div class="badge viv"><b>${r.viv[0].toFixed(1)}</b><span class="stars">${'★'.repeat(Math.round(r.viv[0]))}${'☆'.repeat(5-Math.round(r.viv[0]))}</span><span>Vivino${r.viv[1]?' · '+esc(r.viv[1]):''}</span></div>`:'';
- return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}</div>${r.note?`<p class="rnote" style="margin-top:8px">${esc(r.note)}</p>`:''}</div>`}
+ return `<div><div class="sub3">What the pros (and the internet) say <button class="scbtn" data-sc="${n}" type="button">How to read these</button></div><div class="rate">${b}${v}${r.note?`<p class="rnote">${esc(r.note)}</p>`:''}</div></div>`}
 
 /* slide templates */
 const meet=n=>({id:'w'+n+'-story',act:W[n].act,wine:n,map:mapFor(n),host:HOST['w'+n+'-story'],html:()=>{const t=T[n];return `
