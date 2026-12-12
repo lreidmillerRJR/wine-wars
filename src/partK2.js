@@ -204,7 +204,9 @@ function initLive(){
    const mine=allVotes.find(d=>d.id===me);if(!pendingWrite){if(mine)myDoc={name:mine.name,v:{...mine.v}};else{myDoc.v={};if(isGuest()&&local.name)vote(null)}}refresh()});
   fb.ref('live/epoch').on('value',s=>{const ep=+s.val()||0;epoch=ep;if(isGuest()&&ep&&local.name&&local.ep!==ep){local.name='';local.ep=ep;local.home=false;saveLocal();myDoc={name:'',v:{}};if(me)fb.ref('votes/'+me).remove().catch(()=>{});refresh()}});
   fb.ref('live/state').on('value',s=>{const d=s.val();if(d&&!isHost){live={poll:typeof d.poll==='string'?d.poll:null,at:+d.at||0};refresh()}});
-  online=true;refresh();if(isHost)pushLive(true);
+  fb.ref('live/cur').on('value',s=>{const d=s.val();if(d&&!isHost){liveCur={i:+d.i||0,p:+d.p||0};if(isPres())renderPres()}});
+  if(isHost){let first=true,lastT=0;fb.ref('live/nav').on('value',s=>{const d=s.val()||{};const t=+d.t||0;if(first){first=false;lastT=t;return}if(t<=lastT)return;lastT=t;hostNav(d)})}
+  online=true;refresh();if(isHost){pushLive(true);pushCur()}
   if(isHost)fb.ref('live/build').once('value').then(s=>{if(s.val()!==BUILD){clearAll();fb.ref('live/build').set(BUILD)}}).catch(e=>console.error(e));
  }catch(e){console.error(e)}
 }
@@ -230,6 +232,35 @@ setInterval(()=>{if(!online||!live.poll)return;const P=pstate(live.poll);const s
  if(isGuest()){if(!(document.activeElement&&document.activeElement.id==='gname'))renderGuest()}else renderPoll()},500);
 
 /* ---------- guest phone ---------- */
+/* ---------- presenter (speaker notes on a phone) ---------- */
+let liveCur=null;
+const isPres=()=>document.body.classList.contains('pres');
+function pushCur(){if(fb&&isHost&&!isGuest())fb.ref('live/cur').set({i:cur,p:pIdx}).catch(()=>{})}
+function hostNav(d){const s=S[cur];
+ if(d.c==='next')go(cur+1);else if(d.c==='prev')go(cur-1);
+ else if((d.c==='start'||d.c==='reveal')&&s&&s.poll&&s.poll===d.p){if(d.c==='start')startPoll(d.p,now());else startPoll(d.p,-(local.started[d.p]||now()))}}
+function sendNav(c,p){if(!fb)return;fb.ref('live/nav').set({c,p:p||null,t:now()}).catch(()=>{gErr='Could not reach the TV. Check your internet.';renderPres()})}
+const _ttl={};
+function slideTitle(i){const s=S[i];if(!s)return '';if(_ttl[i])return _ttl[i];let t='';
+ if(s.html){try{const d=document.createElement('div');d.innerHTML=s.html();const h=d.querySelector('h1,h2');t=h?h.textContent.trim():''}catch(e){}}
+ if(!t&&s.poll)t=pollTitle(s.poll);if(!t&&s.people)t='Person by person';if(!t&&s.rank)t='The rankings';
+ return _ttl[i]=t||s.id}
+function renderPres(){
+ const g=$('guest');let h;
+ if(!fb)h=`<div class="card"><b>Connecting…</b></div>`;
+ else if(!liveCur)h=`<div class="card"><b>Waiting for the TV.</b><p class="note">Open the slides on the TV laptop. Your notes will follow along.</p></div>`;
+ else{const i=Math.min(liveCur.i,S.length-1),s=S[i];
+  let ctl='';
+  if(s.poll){const P=pstate(s.poll);
+   ctl=P.s==='running'?`<button class="pbtn gold" data-pc="reveal" data-pp="${s.poll}">Reveal votes · ${P.done?P.done.length:0} of ${P.j?P.j.length:0} in</button>`
+    :P.s==='ready'?`<button class="pbtn gold" data-pc="start" data-pp="${s.poll}">Start the vote</button>`
+    :`<p class="note">Votes revealed.</p>`}
+  h=`<div class="pmeta">${esc(ACTS[s.act]||'')} · Slide ${i+1} of ${S.length}</div>
+  <h1 class="ptitle">${esc(slideTitle(i))}</h1>${ctl}
+  <div class="pnotes">${md(s.host||'(No notes for this slide.)')}</div>
+  ${S[i+1]?`<p class="pnext">Next: ${esc(slideTitle(i+1))}</p>`:''}`}
+ const html=`${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${h}<div class="pbar"><button class="pbtn" data-pc="prev">‹ Back</button><button class="pbtn" data-pc="next">Next ›</button></div>`;
+ if(html===g._html)return;g._html=html;g.innerHTML=html;window.scrollTo(0,0)}
 const ACTN={1:'Act I · Bubbles',2:'Act II · Whites',3:'Act III · Reds'};
 function takeHome(){
  const R=irv();if(!R.B.length||!R.win)return '';const w=R.win,$p=n=>PRICE[n]?'$'+Math.round(PRICE[n]):'';
@@ -244,6 +275,7 @@ function takeHome(){
  <div class="card"><div class="kick">All 11 wines</div><p class="note" style="margin:4px 0 0">Prices are about what one bottle costs. Screenshot this page to find them later.</p>
  ${acts.map(([a,ns])=>`<div class="tha">${ACTN[a]}</div>${ns.map(row).join('')}`).join('')}</div>`}
 function renderGuest(){
+ if(isPres())return renderPres();
  const g=$('guest'),p=live.poll,P=p?pstate(p):null;
  let body='';
  if(p==='final'&&P&&P.s==='open'&&live.at<0&&!local.home){local.home=true;saveLocal()}
