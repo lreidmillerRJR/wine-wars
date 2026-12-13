@@ -68,7 +68,14 @@ $('resetv').onclick=e=>{if(!confirm('Erase every vote, including the test quiz? 
 let idleT=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)};
 addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
 
-document.addEventListener('keydown',e=>{if(isGuest()||e.target.tagName==='INPUT')return;
+document.addEventListener('keydown',e=>{
+ if(isPres()&&e.target.tagName!=='INPUT'){
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();gErr='';sendNav('next')}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();gErr='';sendNav('prev')}
+  else if(e.key==='v'||e.key==='V'){const b=document.querySelector('#guest .pbtn.gold');if(b)b.click()}
+  return}
+ if(isGuest()||e.target.tagName==='INPUT')return;
+ if(e.key==='p'){openPres();return}
  if(e.key==='Escape'&&bigOpen){closeMap();return}
  if(e.key==='Escape'&&scOpen){closeScores();return}
  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key==='h')toggleSheet(!sheet.classList.contains('on'));else if(e.key==='q')openJoin(!modal.classList.contains('on'));else if(e.key==='Escape'){toggleSheet(false);openJoin(false)}});
@@ -91,7 +98,8 @@ document.body.addEventListener('click',e=>{
  const v=e.target.closest('[data-v]');if(v&&isGuest()){const [p,k]=v.dataset.v.split('|');gErr='';if(pstate(p).s!=='running')return;vote(p,+k||k)}
 });
 document.addEventListener('change',e=>{if(e.target.id==='gname'){local.name=e.target.value.trim().slice(0,30);local.ep=epoch;saveLocal();if(fb&&me&&local.name)vote(null);renderGuest()}});
-function fromHash(){const h=location.hash.slice(1);if(h==='notes'){document.body.classList.add('guest','pres');renderPres();return true}if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
+function openPres(){window.open(location.pathname+'#notes','ww-pres','popup,width=1280,height=800')}
+function fromHash(){const h=location.hash.slice(1);if(h==='notes'){document.body.classList.add('guest','pres');if(bc)bc.postMessage({hello:1});renderPres();return true}if(h==='vote'){document.body.classList.add('guest');renderGuest();return true}
  document.body.classList.remove('guest','pres');const i=S.findIndex(s=>s.id===h);if(i>=0&&i!==cur){cur=i;render()}return false}
 addEventListener('hashchange',fromHash);
 fitStage();
