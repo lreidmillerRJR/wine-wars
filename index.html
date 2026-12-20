@@ -218,7 +218,6 @@ body.pollmode #pollv{display:block}
 .ctrl{position:fixed;right:14px;bottom:14px;display:flex;gap:10px;z-index:15;transition:opacity .4s;opacity:.55}
 .ctrl:hover{opacity:1}
 body.idle .ctrl{opacity:0}
-#slnum{position:fixed;right:146px;bottom:26px;z-index:14;font-size:20px;font-weight:600;color:var(--mute);opacity:.6;pointer-events:none;font-variant-numeric:tabular-nums}body.guest #slnum{display:none}
 .ctrl button{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:#1d0810cc;font-size:30px;line-height:1;font-weight:700;display:grid;place-items:center;padding:0}
 .ctrl .next{background:var(--gold);color:#2a1205;border-color:var(--gold)}
 .hid{display:none!important}
@@ -385,7 +384,6 @@ body.guest #guest{display:block}
   <div class="mapbig scbig" id="scbig" role="dialog" aria-label="How to read the scores"><div class="sbx" id="sbx"></div><p class="mbh">Click anywhere to close</p></div>
 </div>
 <div id="maphold"><svg id="mapsvg" role="img" aria-label="Map of France and Italy"></svg></div>
-<div id="slnum" aria-hidden="true"></div>
 <nav class="ctrl" id="ctrl" aria-label="Host controls">
  <button id="prev" aria-label="Back">&lsaquo;</button>
  <button class="next" id="next" aria-label="Next">&rsaquo;</button>
@@ -831,7 +829,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797804457030';
+const BUILD='1797804567034';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -1173,7 +1171,7 @@ function render(){
  else{$('slide').innerHTML=s.html();placeMap(s)}
  $('actlbl').textContent=ACTS[s.act];
  $('prog').style.width=(cur/(S.length-1)*100)+'%';
- $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;$('slnum').textContent=cur+1;
+ $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;
  $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
  
  $('sheetb').innerHTML=md(s.host||'');
