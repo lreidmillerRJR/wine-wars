@@ -36,7 +36,7 @@ function render(){
  else{$('slide').innerHTML=s.html();placeMap(s)}
  $('actlbl').textContent=ACTS[s.act];
  $('prog').style.width=(cur/(S.length-1)*100)+'%';
- $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;
+ $('stepn').textContent=`${cur+1} of ${S.length} · ${VER}`;$('slnum').textContent=cur+1;
  $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
  
  $('sheetb').innerHTML=md(s.host||'');
