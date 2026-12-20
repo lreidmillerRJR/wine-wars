@@ -20,7 +20,7 @@ const W={
 5:{short:'Barone Pizzini Satèn',name:'Barone Pizzini Franciacorta Satèn 2019',where:'Franciacorta, Lombardy, Italy',c:'it',pin:'bp',food:'Pear with a drizzle of honey',
  opts:["Silky. I want pajamas made of this.", "Soft bubbles, soft heart. More, please.", "Where did the bubbles go?", "Flat. Like my New Year's resolutions."],
  taste:['White flowers','Citrus','Ripe apple','Pastry','Silky'],rt:null},
-6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Parmesan pita chip with basil pesto',
+6:{short:'Montenidoli Fiore',name:'Montenidoli Fiore Vernaccia di San Gimignano 2024',where:'San Gimignano, Tuscany, Italy',c:'it',pin:'mn',food:'Garlic herb Parmesan pita chip with artichoke heart',
  opts:["Dante was right. I'd do Purgatory for this.", "Good stuff. Build this wine a tower.", "Fine. The pope can keep it.", "Tastes like a medieval tax bill."],
  taste:['Lemon','Green apple','Flowers','Bitter almond'],rt:null},
 7:{short:'Santa Margherita',name:'Santa Margherita Pinot Grigio 2025',where:'Northeastern Italy',c:'it',pin:'aa',food:'Caprese skewer',
