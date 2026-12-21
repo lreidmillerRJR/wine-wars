@@ -437,7 +437,7 @@ const W={
 9:{short:'Altesino Brunello',name:'Altesino Brunello di Montalcino 2021',where:'Montalcino, Tuscany, Italy',c:'it',pin:'al',food:'Venison from Chase\'s deer',
  opts:["Worth the five-year wait. I'd wait ten.", "Really good. I'm sitting up straighter.", "Expensive Chianti. Don't tell anyone.", "Five years for THIS?"],
  taste:['Dark cherry','Dried flowers','Leather','Tobacco'],rt:null},
-10:{short:'Elio Altare Barolo',name:'Elio Altare Barolo 2022',where:'La Morra, Piedmont, Italy',c:'it',pin:'ea',food:'Rosemary cracker with truffle artichoke mousse',
+10:{short:'Elio Altare Barolo',name:'Elio Altare Barolo 2022',where:'La Morra, Piedmont, Italy',c:'it',pin:'ea',food:'Rosemary cracker with roasted garlic hummus',
  opts:["Hand me a chainsaw. I'm converted.", "Tar and roses? Weird, but I like it.", "My gums have filed a complaint.", "Disinherit this one."],
  taste:['Rose petals','Cherry','Licorice','Tar'],rt:null},
 11:{short:'Guidalberto 2024',name:'Tenuta San Guido Guidalberto 2024',where:'Bolgheri, Tuscany, Italy',c:'it',pin:'sg',food:'Roast beef with horseradish cream',
@@ -616,7 +616,7 @@ const HOST={
  "w9-facts": "Our Chianti was 92 percent Sangiovese. Brunello di Montalcino has to be 100 percent. No Cabernet, no Merlot, nothing else.\n\nAnd that's thanks to a family called Biondi-Santi. In the 1800s, when most wines were blended and drunk young, they believed Sangiovese on its own could make something that lasted for decades. In 1888, Ferruccio Biondi-Santi made the vintage that's considered the start of modern Brunello.\n\nAnd the rules: Brunello has to spend at least two years in oak, and it can't be sold until January first of the fifth year after harvest. Our 2021 couldn't be sold until January 2026.",
  "w9-glass": "Everybody taste, and compare it with the Chianti. Same grape. Same region. Both top-level DOCG. Is this one deeper? Darker? Longer?\n\nLook for dark cherry, dried flowers, leather and tobacco.\n\nWith it: venison from Chase's deer. The game meat matches the wine's earthy side, so the dried cherry, leather and herbs come forward.",
  "w10-facts": "Nebbiolo is a trickster. It looks pale, almost delicate in the glass. Then you taste it and it hits you with huge tannins and acidity.\n\nThe chainsaw night was 1983. After that, Elio and his friends got a nickname: the Barolo Boys. The traditionalists did not mean it kindly.\n\nThey made three big changes: fewer grapes per vine for more concentrated fruit, shorter time fermenting with the skins to reduce harsh tannins, and smaller French oak barrels instead of enormous old casks. The result was Barolo that showed more fruit and could be enjoyed much younger. Traditionalists thought they were destroying everything that made Barolo special.\n\nAnd honestly, the traditionalists weren't wrong either: some of the greatest Barolos ever were made the old way. Over time both sides borrowed from each other.\n\nEven the modern rebels have to follow some rules. Barolo must age at least 38 months, including 18 months in wood.",
- "w10-glass": "Everybody taste, and see if the pale color fools you. It smells like roses, cherries, earth, and sometimes tar.\n\nLook for rose petals, cherry, licorice and tar.\n\nWith it: a rosemary cracker with truffle artichoke mousse. The truffle matches the wine's earthy side, and the creamy mousse softens the grip, so the rose and cherry come through.",
+ "w10-glass": "Everybody taste, and see if the pale color fools you. It smells like roses, cherries, earth, and sometimes tar.\n\nLook for rose petals, cherry, licorice and tar.\n\nWith it: a rosemary cracker with roasted garlic hummus. The roasted garlic and rosemary match the wine's earthy side, and the creamy hummus softens the grip, so the rose and cherry come through.",
  "w11-glass": "Everybody taste. This is the only red tonight made from French grape varieties, Cabernet Sauvignon and Merlot, the grapes of Bordeaux. But they're grown right here in Tuscany, on the Bolgheri coast. Compare it with the Chianti and the Brunello, which were Italy's own Sangiovese.\n\nLook for blackcurrant, plum, cedar and herbs.\n\nWith it: roast beef with horseradish cream. The rich beef softens the wine's grip, so the blackcurrant, plum and cedar come through."
 };
 const S=[];const add=o=>S.push(o);
@@ -681,7 +681,7 @@ const T={
  grape:'Nebbiolo (new grape)',style:'Barolo DOCG, Piedmont',tale:'Now we <b>leave Tuscany</b> and head northwest to <b>Piedmont</b>, near the Alps. New region, <b>new grape</b>: no more Sangiovese. This is <b>Nebbiolo</b>, the grape of Barolo, the King of Wines. Elio Altare wanted to age it in small French barrels instead of his father\'s giant old ones. So he took a chainsaw to them, and was disinherited. <b>He made this bottle.</b>',
  facts:[['Pale','Nebbiolo looks light in the glass. Then it hits with huge grip.'],['1983','The year Elio took a chainsaw to his father\'s barrels.'],['38 months','Minimum aging before any Barolo can be sold, 18 of them in wood.']],
  note:['The Barolo Boys','Elio and his rebel friends got a nickname. The traditionalists did not mean it kindly.'],
- ico:'🍄',foodWhy:'Truffle matches the wine\'s earthy side. The creamy mousse softens the grip, so rose and cherry come through.'},
+ ico:'🧄',foodWhy:'Roasted garlic and rosemary match the wine\'s earthy side. The creamy hummus softens the grip, so rose and cherry come through.'},
 11:{head:'The "table wine" that beat the world',where:'Tenuta San Guido · Bolgheri',photo:['bolgheri','The road to Bolgheri'],box:[['sg','florence'],120],mini:'ladder',
  grape:'Cabernet Sauvignon + Merlot',style:'Super Tuscan, Toscana IGT',tale:'Back to Tuscany, this time the coast. This wine comes from <b>Tenuta San Guido</b>, home of Sassicaia: the "table wine" that beat the world and started the <b>Super Tuscans</b>. Guidalberto is their second red, made from two French grapes.',
  facts:[['60/40','The split: mostly Cabernet Sauvignon, the rest Merlot.'],['IGT','The "no rules" label Italy created because of rebels like this.'],['$350','What its famous big sibling, Sassicaia, costs. Ours is about a fifth.']],
@@ -829,7 +829,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1797809732862';
+const BUILD='1797876430778';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
