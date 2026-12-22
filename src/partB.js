@@ -42,7 +42,7 @@ const T={
  grape:'Vernaccia',style:'Dry white, DOCG',tale:'One of Italy\'s oldest famous whites, from the medieval town of towers. Around 1310, <b>Dante</b>, Italy\'s greatest poet, wrote about it in his masterpiece, the Divine Comedy. A pope loved eels soaked in Vernaccia so much that Dante put him in Purgatory for gluttony. Readers 700 years ago needed no explanation: <b>everyone knew this wine</b>.',
  facts:[['1200s','Already traded across Italy, a century before Dante.'],['1966','The first wine in Italy to get official protection.'],['Fiore','Italian for flower. Our bottle uses only the first juice that runs free, before the grapes are pressed.']],
  note:['Fun fact','In the 1400s the town hired official tasters to pick the best Vernaccia for important guests.'],
- ico:'🌿',foodWhy:'Garlic and herbs bring out the wine\'s herbal side. The tangy artichoke matches its citrus, and salty Parmesan makes it pop.'},
+ ico:'🥑',foodWhy:'Creamy avocado softens the wine\'s sharp edge. Sea salt and Parmesan make its citrus pop, and the herbs bring out its herbal side.'},
 7:{head:'Same grape. One big idea.',where:'Santa Margherita · northeastern Italy',photo:['adige','Alto Adige'],box:[['aa','venice'],170],mini:'pinot',
  grape:'Pinot Grigio',style:'Crisp dry white, DOC',tale:'The wine that made <b>Italian white famous in America</b>. Santa Margherita pulled the juice off the grape skins right away, making a wine that was pale, crisp and light. The world loved it, and nearly every Pinot Grigio since copies the idea.',
  facts:[['Grigio','Italian for grey. The grapes have pinkish-grey skins.'],['No oak','Made in steel tanks. Clean and fresh, nothing heavy.'],['1961','Released the same year Berlucchi made wine 4.']],
