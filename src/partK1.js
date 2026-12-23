@@ -27,7 +27,7 @@ const W={
  opts:["Basic and proud. Hand me the bottle.", "Pool party in a glass. Yes, please.", "It's... wet. That's all I got.", "Tastes like a dentist office holiday party."],
  taste:['Green apple','Pear','Lemon','Almond'],rt:null},
 8:{short:'Rocca di Montegrossi',name:'Rocca di Montegrossi Chianti Classico 2023',where:'Gaiole in Chianti, Tuscany, Italy',c:'it',pin:'rm',food:'Pepperoni pizza',
- opts:["Checkered tablecloth. Leave me alone with this.", "Good. The rooster earned his breakfast.", "Fine. Very... red.", "A cheap straw bottle in disguise."],
+ opts:["Checkered tablecloth. Leave me alone with this.", "Good. The rooster earned his breakfast.", "Fine. Very... red.", "Even the rooster wouldn't crow about this."],
  taste:['Sour cherry','Red berries','Herbs','Leather'],rt:null},
 9:{short:'Altesino Brunello',name:'Altesino Brunello di Montalcino 2021',where:'Montalcino, Tuscany, Italy',c:'it',pin:'al',food:'Venison from Chase\'s deer',
  opts:["Worth the five-year wait. I'd wait ten.", "Really good. I'm sitting up straighter.", "Expensive Chianti. Don't tell anyone.", "Five years for THIS?"],
