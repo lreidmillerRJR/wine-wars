@@ -186,6 +186,12 @@ body.pollmode #pollv{display:block}
 .hostonly .chipb{font-size:18px;padding:6px 16px;opacity:.45;margin:0}
 .t3{position:relative}.t3 .wn{position:absolute;top:14px;right:16px;min-width:56px;height:56px;border-radius:99px;background:var(--gold);color:#2a1205;font-weight:800;font-size:32px;display:grid;place-items:center;padding:0 10px}
 .t3 b{padding-right:64px}
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:32px;align-items:end;margin:20px 0 14px}
+.pod{border-radius:28px;padding:22px 20px 26px;text-align:center;background:#ffffff10;border:2px solid #ffffff30;display:flex;flex-direction:column;align-items:center}
+.pod .md{font-size:40px;font-weight:700;color:var(--gold);letter-spacing:.04em}.pod img{height:280px;margin:10px 0 14px;filter:drop-shadow(0 10px 14px #0006)}
+.pod b{font-size:40px;line-height:1.1}.pod em{font-style:normal;font-size:34px;margin-top:8px;opacity:.85}
+.pod.p1{background:var(--gold);color:#2a1205;border:0}.pod.p1 .md{color:#2a1205;font-size:52px}.pod.p1 img{height:400px}.pod.p1 b{font-size:54px}.pod.p1 em{font-size:40px}
+.podnote{text-align:center;font-size:28px;color:var(--mute);margin:0}
 .fin1{display:flex;justify-content:center;margin:40px 0 20px}.fin1 .winner{padding:40px 64px;gap:48px}.fin1 .winner img{height:520px}.fin1 .winner b{font-size:96px}.fin1 .winner small{font-size:34px}.fin1 .winner span{font-size:40px}
 .nm{background:#ffffff14;border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 18px;font-size:28px}
 .tg{font-style:normal;font-size:.56em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 14px;border-radius:99px;margin-right:14px;vertical-align:.18em;white-space:nowrap}
@@ -587,8 +593,8 @@ const HOST={
  "w11-story": "Our last wine takes us back to Tuscany, but this time to the coast, a place called Bolgheri. This bottle comes from Tenuta San Guido, the estate that makes Sassicaia, the most famous rule-breaker in Italian wine: a wine that was officially labeled table wine, and then beat the best in the world. To understand why that's such a big deal, you need to know about the Super Tuscans.",
  "r3-rank": "The reds, side by side: how we rated each one as we tasted, and which one you picked as your favorite. Who survived the chainsaw?\n\n(How to read this screen)\n\nRated as we tasted: every vote after each wine is worth points. Love it is 3, Like it is 2, Meh is 1, Hate it is 0. We average everyone's points and show it out of 100.\n\nEveryone says Love it: 100%\n\nEveryone says Like it: 67%\n\nEveryone says Meh: 33%\n\nEveryone says Hate it: 0%\n\nFavorite votes: the \"Best of the reds\" question, where everyone picked just one. The number is how many people picked that wine.",
  "r3-best": "Before we see the scores: favorite red. Choose wisely.",
- "final-rank": "So that's the final vote. But here's how you rated each wine during the night, one at a time. Did the same wine win? Let's see who's been consistent.\n\n(How to read this screen)\n\nRated as we tasted: every vote after each wine is worth points. Love it is 3, Like it is 2, Meh is 1, Hate it is 0. We average everyone's points and show it out of 100.\n\nEveryone says Love it: 100%\n\nEveryone says Like it: 67%\n\nEveryone says Meh: 33%\n\nEveryone says Hate it: 0%\n\nThe final vote was different: everyone ranked their top 3, and that decided the wine of the night.",
- "final-best": "Last vote of the night, and this one is ranked choice. On your phone, tap your favorite wine first, then your second favorite, then your third. Here's how it works: if no wine gets more than half the first-choice votes, the wine in last place drops out, and anyone who picked it has their vote move to their next choice. We keep going until one wine has a majority. Take your time, you've got a full minute.",
+ "final-rank": "So that's the final vote. But here's how you rated each wine during the night, one at a time. Did the same wine win? Let's see who's been consistent.\n\n(How to read this screen)\n\nRated as we tasted: every vote after each wine is worth points. Love it is 3, Like it is 2, Meh is 1, Hate it is 0. We average everyone's points and show it out of 100.\n\nEveryone says Love it: 100%\n\nEveryone says Like it: 67%\n\nEveryone says Meh: 33%\n\nEveryone says Hate it: 0%\n\nThe final vote was a separate vote: everyone ranked their top 3 (3, 2 and 1 points), and that decided the wine of the night. So the winner here and the winner there don't have to match.",
+ "final-best": "Last vote of the night. On your phone, tap your favorite wine first, then your second favorite, then your third. Your 1st choice gets 3 points, your 2nd gets 2 points, and your 3rd gets 1 point. We add up everyone's points, and the most points wins. Take your time, you've got a full minute.",
  "toast": "So, what did we learn tonight?\n\nIt's not just about grapes. It's about the people who grow them, the places they come from, and the choices they make. And sometimes those choices cause a lot of trouble.\n\nWe started with two French Champagnes from the same year. Then Prosecco, Italy's hugely popular take on bubbles. We met the winemaker who walked in on a count playing piano and talked him into making Champagne-style wine in Lombardy, and we tasted how that idea grew into Satèn.\n\nWe tasted a white that was famous in the Middle Ages, nearly disappeared, and became Italy's very first DOC. And a Pinot Grigio that changed white wine because someone handled the grapes differently.\n\nThen the reds. The Medici drawing some of Europe's first wine borders. Chianti and Brunello, two very different takes on the same grape. Elio Altare and his chainsaw. And a wine from the estate that gave us Sassicaia, the \"table wine\" that beat the world.\n\nSo sometimes great wine comes from protecting what works. Sometimes from borrowing a good idea from someone else. And sometimes from someone looking at the rules and deciding they can do better.\n\nSo here's to the rule-followers, the rule-breakers, and everyone at this table.\n\nMerry Christmas. Salute!",
  "scores": "Quick lesson before we pour. For every wine you'll see two kinds of scores. Vivino is an app where regular people rate wines from one to five stars. Anything above 4.2 is excellent, the top few percent. Around 3.8 to 4.1 is very good. 3.5 to 3.7 is average. Critics use a 100-point scale, and they almost never publish anything under 80. So 90 to 94 is outstanding, and 95 and up is a once-in-a-lifetime bottle. But tonight, the only scores that really count are yours.",
  "italy": "That's France. Now, why are we really here? Italy. Italians have been making wine for thousands of years: the Romans, the monks, the Medici. But when it came to bubbles, France got all the glory. Champagne became the drink of every celebration on earth. So Italy answered in two ways. First, by doing its own thing: Prosecco, fresh and fruity, made a completely different way. That's the original Italian bubbly, and it's wine 3. Then, a few Italians decided to beat France at its own game and make bubbly exactly the way the French do. That's Franciacorta, wines 4 and 5, and the story that hooked us.",
@@ -830,7 +836,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1798083906008';
+const BUILD='1798084790299';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -894,22 +900,18 @@ function pollScreen(st){
 const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
 const enc=a=>(a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);
 function ballots(){return online?allVotes.filter(d=>d.v&&d.v.final).map(d=>({name:d.name||'Someone',r:dec(d.v.final)})).filter(b=>b.r.length):[]}
-function irv(){const B=ballots(),alive=new Set(ORDER),rounds=[];if(!B.length)return {B,rounds,win:null};
- for(let g=0;g<20;g++){const c=new Map([...alive].map(n=>[n,0]));let act=0;
-  B.forEach(b=>{const t=b.r.find(n=>alive.has(n));if(t){c.set(t,c.get(t)+1);act++}});
-  const r=[...c].sort((a,b)=>b[1]-a[1]);const shown={list:r.filter(x=>x[1]>0),act,out:[]};rounds.push(shown);
-  if(!act)return {B,rounds,win:null};
-  if(r[0][1]*2>act||alive.size<=1)return {B,rounds,win:r[0][0],act};
-  const min=Math.min(...r.map(x=>x[1])),low=r.filter(x=>x[1]===min).map(x=>x[0]);
-  if(low.length===alive.size)return {B,rounds,win:r[0][0],tie:true,act};
-  low.forEach(n=>alive.delete(n));shown.out=low.filter(n=>c.get(n)>0);if(!shown.out.length)rounds.pop()}
- return {B,rounds,win:null}}
+function irv(){const B=ballots();if(!B.length)return {B,win:null,top:[]};
+ const m=new Map();B.forEach(b=>b.r.slice(0,3).forEach((n,i)=>{if(!m.has(n))m.set(n,{n,pts:0,c:[0,0,0]});const e=m.get(n);e.pts+=3-i;e.c[i]++}));
+ const top=[...m.values()].sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]||b.c[1]-a.c[1]||(scoreOf(b.n).s??-1)-(scoreOf(a.n).s??-1)||a.n-b.n);
+ return {B,win:top[0]?top[0].n:null,top}}
 function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
 function finalScreen(head){const R=irv();
- if(!R.B.length)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
- const w=R.win;
- return `<div class="pv fit"><div class="kick">The final vote</div>
- <div class="fin1"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>Wine ${w}</span></div></div></div>
+ if(!R.B.length||!R.win)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
+ const pt=x=>x.pts+' '+(x.pts===1?'point':'points'),[a,b,c]=R.top;
+ const card=(x,i)=>x?`<div class="pod p${i+1}"><span class="md">${['1st','2nd','3rd'][i]}</span><img alt="" src="img/bottle${x.n}.png" onerror="this.remove()"><b>${esc(W[x.n].short)}</b><em>${pt(x)}</em></div>`:'';
+ return `<div class="pv fit"><div class="kick">The final vote</div><h1>Wine of the night</h1>
+ <div class="podium">${card(b,1)}${card(a,0)}${card(c,2)}</div>
+ <p class="podnote">1st choice = 3 points · 2nd = 2 · 3rd = 1</p>
  <p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
 
 /* ---------- person by person ---------- */
@@ -984,7 +986,7 @@ function rankScreen(g){
  const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
  return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`<p class="sub" style="color:var(--gold);font-size:36px">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</p>`:''}
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
- ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
+</div>`;
 }
 function roundScreen(g){
  const G=GROUPS[g],fc=counts('cat:'+g),fav=n=>(fc.find(x=>+x.k===n)||{n:0}).n,ft=fc.reduce((a,b)=>a+b.n,0);
@@ -1086,8 +1088,14 @@ function rankTalk(g){
   const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>`${x.byK[k]} said ${l} (${k} ${k===1?'point':'points'}${x.byK[k]>1?' each':''})`);
   const pts=[3,2,1,0].reduce((a,k)=>a+k*(x.byK[k]||0),0),mx=3*x.t;
   return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${parts.join(', ')}. That's ${pts} ${pts===1?'point':'points'} out of a possible ${mx}, so ${Math.round(x.s)}%.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
- let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way.</p>`}
+ let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way, which was a separate vote.</p>`}
  return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live)</div>${top}${lines.join('')}</div>`}
+function finalTalk(){const R=irv();if(!R.B.length)return '';
+ const pl=n=>n===1?'1 person':n+' people',lab=['1st','2nd','3rd'],pv=[3,2,1];
+ const ls=R.top.map((x,i)=>{const parts=x.c.map((k,j)=>k?`${pl(k)} ranked it ${lab[j]} (${pv[j]} ${pv[j]===1?'point':'points'}${k>1?' each':''})`:'').filter(Boolean);
+  return `<p><b>${i<3?lab[i]+': ':''}${esc(W[x.n].short)}, ${x.pts} ${x.pts===1?'point':'points'}.</b> ${parts.join(', ')}.</p>`});
+ const t=R.top,lab2=['1st','2nd','3rd'],tie=[0,1,2].filter(i=>t[i+1]&&t[i].pts===t[i+1].pts).map(i=>{const A=t[i],B=t[i+1],why=A.c[0]!==B.c[0]?'more 1st-place votes':A.c[1]!==B.c[1]?'more 2nd-place votes':'the higher tasting score';return `<p>${esc(W[A.n].short)} and ${esc(W[B.n].short)} tied with ${A.pts} points. ${esc(W[A.n].short)} gets ${lab2[i]} because it had ${why}.</p>`}).join('');
+ return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live): ${pl(R.B.length)} voted</div>${ls.join('')}${tie}</div>`}
 function renderPres(){
  const g=$('guest');let h;
  if(!liveCur)h=`<div class="card"><b>Waiting for the slides.</b><p class="note">Open the slides in another window. Your notes will follow along.</p></div>`;
@@ -1099,7 +1107,7 @@ function renderPres(){
     :`<p class="note">Votes revealed.</p>`}
   h=`<div class="pmeta">${esc(ACTS[s.act]||'')} · Slide ${i+1} of ${S.length}</div>
   <h1 class="ptitle">${esc(slideTitle(i))}</h1>${ctl}
-  <div class="pnotes">${s.rank?rankTalk(s.rank):''}${md(s.host||'(No notes for this slide.)')}</div>
+  <div class="pnotes">${s.rank?rankTalk(s.rank):s.poll==='final'?finalTalk():''}${md(s.host||'(No notes for this slide.)')}</div>
   ${S[i+1]?`<p class="pnext">Next: ${esc(slideTitle(i+1))}</p>`:''}
   <p class="pkeys">Keys: → or space = next · ← = back${s.poll?' · V = start / reveal vote':''}</p>`}
  const html=`${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${h}<div class="pbar"><button class="pbtn" data-pc="prev">‹ Back</button><button class="pbtn" data-pc="next">Next ›</button></div>`;

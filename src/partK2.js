@@ -67,22 +67,18 @@ function pollScreen(st){
 const dec=v=>{v=+v||0;return [Math.floor(v/10000),Math.floor(v/100)%100,v%100].filter(n=>n>=1&&n<=11)};
 const enc=a=>(a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);
 function ballots(){return online?allVotes.filter(d=>d.v&&d.v.final).map(d=>({name:d.name||'Someone',r:dec(d.v.final)})).filter(b=>b.r.length):[]}
-function irv(){const B=ballots(),alive=new Set(ORDER),rounds=[];if(!B.length)return {B,rounds,win:null};
- for(let g=0;g<20;g++){const c=new Map([...alive].map(n=>[n,0]));let act=0;
-  B.forEach(b=>{const t=b.r.find(n=>alive.has(n));if(t){c.set(t,c.get(t)+1);act++}});
-  const r=[...c].sort((a,b)=>b[1]-a[1]);const shown={list:r.filter(x=>x[1]>0),act,out:[]};rounds.push(shown);
-  if(!act)return {B,rounds,win:null};
-  if(r[0][1]*2>act||alive.size<=1)return {B,rounds,win:r[0][0],act};
-  const min=Math.min(...r.map(x=>x[1])),low=r.filter(x=>x[1]===min).map(x=>x[0]);
-  if(low.length===alive.size)return {B,rounds,win:r[0][0],tie:true,act};
-  low.forEach(n=>alive.delete(n));shown.out=low.filter(n=>c.get(n)>0);if(!shown.out.length)rounds.pop()}
- return {B,rounds,win:null}}
+function irv(){const B=ballots();if(!B.length)return {B,win:null,top:[]};
+ const m=new Map();B.forEach(b=>b.r.slice(0,3).forEach((n,i)=>{if(!m.has(n))m.set(n,{n,pts:0,c:[0,0,0]});const e=m.get(n);e.pts+=3-i;e.c[i]++}));
+ const top=[...m.values()].sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]||b.c[1]-a.c[1]||(scoreOf(b.n).s??-1)-(scoreOf(a.n).s??-1)||a.n-b.n);
+ return {B,win:top[0]?top[0].n:null,top}}
 function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
 function finalScreen(head){const R=irv();
- if(!R.B.length)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
- const w=R.win;
- return `<div class="pv fit"><div class="kick">The final vote</div>
- <div class="fin1"><div class="winner"><img alt="" src="img/bottle${w}.png" onerror="this.remove()"><div><small>Wine of the night</small><b>${esc(W[w].short)}</b><span>Wine ${w}</span></div></div></div>
+ if(!R.B.length||!R.win)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
+ const pt=x=>x.pts+' '+(x.pts===1?'point':'points'),[a,b,c]=R.top;
+ const card=(x,i)=>x?`<div class="pod p${i+1}"><span class="md">${['1st','2nd','3rd'][i]}</span><img alt="" src="img/bottle${x.n}.png" onerror="this.remove()"><b>${esc(W[x.n].short)}</b><em>${pt(x)}</em></div>`:'';
+ return `<div class="pv fit"><div class="kick">The final vote</div><h1>Wine of the night</h1>
+ <div class="podium">${card(b,1)}${card(a,0)}${card(c,2)}</div>
+ <p class="podnote">1st choice = 3 points · 2nd = 2 · 3rd = 1</p>
  <p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
 
 /* ---------- person by person ---------- */
@@ -157,7 +153,7 @@ function rankScreen(g){
  const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
  return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`<p class="sub" style="color:var(--gold);font-size:36px">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</p>`:''}
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
- ${showVs?`<div class="vs2"><div class="f"><b style="color:var(--fr)">${Math.round(avg(fr))}%</b>France</div><div class="i"><b style="color:var(--it)">${Math.round(avg(it))}%</b>Italy</div></div><p style="font-size:22px;text-align:center;margin:0">${Math.abs(avg(fr)-avg(it))<3?'Dead heat. Nobody tell the French.':avg(fr)>avg(it)?'France keeps the crown. For now.':'Italy wins! Somebody call Paris.'}</p>`:''}</div>`;
+</div>`;
 }
 function roundScreen(g){
  const G=GROUPS[g],fc=counts('cat:'+g),fav=n=>(fc.find(x=>+x.k===n)||{n:0}).n,ft=fc.reduce((a,b)=>a+b.n,0);
@@ -259,8 +255,14 @@ function rankTalk(g){
   const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>`${x.byK[k]} said ${l} (${k} ${k===1?'point':'points'}${x.byK[k]>1?' each':''})`);
   const pts=[3,2,1,0].reduce((a,k)=>a+k*(x.byK[k]||0),0),mx=3*x.t;
   return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${parts.join(', ')}. That's ${pts} ${pts===1?'point':'points'} out of a possible ${mx}, so ${Math.round(x.s)}%.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
- let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way.</p>`}
+ let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way, which was a separate vote.</p>`}
  return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live)</div>${top}${lines.join('')}</div>`}
+function finalTalk(){const R=irv();if(!R.B.length)return '';
+ const pl=n=>n===1?'1 person':n+' people',lab=['1st','2nd','3rd'],pv=[3,2,1];
+ const ls=R.top.map((x,i)=>{const parts=x.c.map((k,j)=>k?`${pl(k)} ranked it ${lab[j]} (${pv[j]} ${pv[j]===1?'point':'points'}${k>1?' each':''})`:'').filter(Boolean);
+  return `<p><b>${i<3?lab[i]+': ':''}${esc(W[x.n].short)}, ${x.pts} ${x.pts===1?'point':'points'}.</b> ${parts.join(', ')}.</p>`});
+ const t=R.top,lab2=['1st','2nd','3rd'],tie=[0,1,2].filter(i=>t[i+1]&&t[i].pts===t[i+1].pts).map(i=>{const A=t[i],B=t[i+1],why=A.c[0]!==B.c[0]?'more 1st-place votes':A.c[1]!==B.c[1]?'more 2nd-place votes':'the higher tasting score';return `<p>${esc(W[A.n].short)} and ${esc(W[B.n].short)} tied with ${A.pts} points. ${esc(W[A.n].short)} gets ${lab2[i]} because it had ${why}.</p>`}).join('');
+ return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live): ${pl(R.B.length)} voted</div>${ls.join('')}${tie}</div>`}
 function renderPres(){
  const g=$('guest');let h;
  if(!liveCur)h=`<div class="card"><b>Waiting for the slides.</b><p class="note">Open the slides in another window. Your notes will follow along.</p></div>`;
@@ -272,7 +274,7 @@ function renderPres(){
     :`<p class="note">Votes revealed.</p>`}
   h=`<div class="pmeta">${esc(ACTS[s.act]||'')} · Slide ${i+1} of ${S.length}</div>
   <h1 class="ptitle">${esc(slideTitle(i))}</h1>${ctl}
-  <div class="pnotes">${s.rank?rankTalk(s.rank):''}${md(s.host||'(No notes for this slide.)')}</div>
+  <div class="pnotes">${s.rank?rankTalk(s.rank):s.poll==='final'?finalTalk():''}${md(s.host||'(No notes for this slide.)')}</div>
   ${S[i+1]?`<p class="pnext">Next: ${esc(slideTitle(i+1))}</p>`:''}
   <p class="pkeys">Keys: → or space = next · ← = back${s.poll?' · V = start / reveal vote':''}</p>`}
  const html=`${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${h}<div class="pbar"><button class="pbtn" data-pc="prev">‹ Back</button><button class="pbtn" data-pc="next">Next ›</button></div>`;
