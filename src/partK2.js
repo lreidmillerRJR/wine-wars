@@ -251,6 +251,16 @@ function slideTitle(i){const s=S[i];if(!s)return '';if(_ttl[i])return _ttl[i];le
  if(s.html){try{const d=document.createElement('div');d.innerHTML=s.html();const h=d.querySelector('h1,h2');t=h?h.textContent.trim():''}catch(e){}}
  if(!t&&s.poll)t=pollTitle(s.poll);if(!t&&s.people)t='Person by person';if(!t&&s.rank)t='The rankings';
  return _ttl[i]=t||s.id}
+function rankTalk(g){
+ const list=g==='all'?ORDER:GROUPS[g].w,fc=g==='all'?null:counts('cat:'+g),pl=n=>n===1?'1 person':n+' people';
+ const r=list.map(n=>{const c=counts('like:'+n),byK={};c.forEach(x=>byK[x.k]=x.n);return {n,...scoreOf(n),byK,f:fc?((fc.find(x=>+x.k===n)||{n:0}).n):0}}).sort((a,b)=>(b.s??-1)-(a.s??-1));
+ if(!r.some(x=>x.t))return '';
+ const lines=r.map(x=>{if(!x.t)return `<p><b>${esc(W[x.n].short)}:</b> no tasting votes.</p>`;
+  const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>x.byK[k]+' '+l);
+  const one=parts.length===1?(x.t===1?'1 person said '+parts[0].replace(/^\d+ /,''):'All '+x.t+' said '+parts[0].replace(/^\d+ /,'')):parts.join(', ');
+  return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${one}.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
+ let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way.</p>`}
+ return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live)</div>${top}${lines.join('')}</div>`}
 function renderPres(){
  const g=$('guest');let h;
  if(!liveCur)h=`<div class="card"><b>Waiting for the slides.</b><p class="note">Open the slides in another window. Your notes will follow along.</p></div>`;
@@ -262,7 +272,7 @@ function renderPres(){
     :`<p class="note">Votes revealed.</p>`}
   h=`<div class="pmeta">${esc(ACTS[s.act]||'')} · Slide ${i+1} of ${S.length}</div>
   <h1 class="ptitle">${esc(slideTitle(i))}</h1>${ctl}
-  <div class="pnotes">${md(s.host||'(No notes for this slide.)')}</div>
+  <div class="pnotes">${s.rank?rankTalk(s.rank):''}${md(s.host||'(No notes for this slide.)')}</div>
   ${S[i+1]?`<p class="pnext">Next: ${esc(slideTitle(i+1))}</p>`:''}
   <p class="pkeys">Keys: → or space = next · ← = back${s.poll?' · V = start / reveal vote':''}</p>`}
  const html=`${gErr?`<p style="color:var(--red)">${esc(gErr)}</p>`:''}${h}<div class="pbar"><button class="pbtn" data-pc="prev">‹ Back</button><button class="pbtn" data-pc="next">Next ›</button></div>`;
