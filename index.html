@@ -191,6 +191,7 @@ body.pollmode #pollv{display:block}
 .pod .md{font-size:40px;font-weight:700;color:var(--gold);letter-spacing:.04em}.pod img{height:280px;margin:10px 0 14px;filter:drop-shadow(0 10px 14px #0006)}
 .pod b{font-size:40px;line-height:1.1}.pod em{font-style:normal;font-size:34px;margin-top:8px;opacity:.85}
 .pod.p1{background:var(--gold);color:#2a1205;border:0}.pod.p1 .md{color:#2a1205;font-size:52px}.pod.p1 img{height:400px}.pod.p1 b{font-size:54px}.pod.p1 em{font-size:40px}
+.podium.even{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.pod.p1 .md{white-space:nowrap}
 .podnote{text-align:center;font-size:28px;color:var(--mute);margin:0}
 .fin1{display:flex;justify-content:center;margin:40px 0 20px}.fin1 .winner{padding:40px 64px;gap:48px}.fin1 .winner img{height:520px}.fin1 .winner b{font-size:96px}.fin1 .winner small{font-size:34px}.fin1 .winner span{font-size:40px}
 .nm{background:#ffffff14;border:2px solid var(--line);color:var(--ink);border-radius:99px;padding:4px 18px;font-size:28px}
@@ -837,7 +838,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1798086057866';
+const BUILD='1798086576126';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -903,15 +904,19 @@ const enc=a=>(a[0]||0)*10000+(a[1]||0)*100+(a[2]||0);
 function ballots(){return online?allVotes.filter(d=>d.v&&d.v.final).map(d=>({name:d.name||'Someone',r:dec(d.v.final)})).filter(b=>b.r.length):[]}
 function irv(){const B=ballots();if(!B.length)return {B,win:null,top:[]};
  const m=new Map();B.forEach(b=>b.r.slice(0,3).forEach((n,i)=>{if(!m.has(n))m.set(n,{n,pts:0,c:[0,0,0]});const e=m.get(n);e.pts+=3-i;e.c[i]++}));
- const top=[...m.values()].sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]||b.c[1]-a.c[1]||(scoreOf(b.n).s??-1)-(scoreOf(a.n).s??-1)||a.n-b.n);
- return {B,win:top[0]?top[0].n:null,top}}
+ const top=[...m.values()].sort((a,b)=>b.pts-a.pts||a.n-b.n);top.forEach(x=>{x.place=1+top.filter(y=>y.pts>x.pts).length;x.tied=top.filter(y=>y.pts===x.pts).length>1});
+ const wins=top.filter(x=>x.place===1).map(x=>x.n);
+ return {B,win:wins[0]||null,wins,top}}
 function points(){const B=ballots(),p=new Map(ORDER.map(n=>[n,{n,pts:0,who:[]}]));B.forEach(b=>b.r.forEach((n,i)=>{const e=p.get(n);e.pts+=3-i;e.who.push(b.name+' #'+(i+1))}));return [...p.values()].filter(x=>x.pts).sort((a,b)=>b.pts-a.pts)}
 function finalScreen(head){const R=irv();
  if(!R.B.length||!R.win)return `<div class="pv fit">${head}<p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`;
- const pt=x=>x.pts+' '+(x.pts===1?'point':'points'),[a,b,c]=R.top;
- const card=(x,i)=>x?`<div class="pod p${i+1}"><span class="md">${['1st','2nd','3rd'][i]}</span><img alt="" src="img/bottle${x.n}.png" onerror="this.remove()"><b>${esc(W[x.n].short)}</b><em>${pt(x)}</em></div>`:'';
- return `<div class="pv fit"><div class="kick">The final vote</div><h1>Wine of the night</h1>
- <div class="podium">${card(b,1)}${card(a,0)}${card(c,2)}</div>
+ const ord=['1st','2nd','3rd'],pt=x=>x.pts+' '+(x.pts===1?'point':'points'),T=R.top.filter(x=>x.place<=3),show=T.slice(0,3),extra=T.slice(3);
+ const lab=x=>(x.tied?'Tied for ':'')+ord[x.place-1];
+ const card=x=>`<div class="pod p${x.place}"><span class="md">${lab(x)}</span><img alt="" src="img/bottle${x.n}.png" onerror="this.remove()"><b>${esc(W[x.n].short)}</b><em>${pt(x)}</em></div>`;
+ const tie1=R.wins.length>1,cards=tie1?show:[show[1],show[0],show[2]].filter(Boolean);
+ return `<div class="pv fit"><div class="kick">The final vote</div><h1>${tie1?"Wine of the night: it's a tie!":'Wine of the night'}</h1>
+ <div class="podium${tie1?' even':''}">${cards.map(card).join('')}</div>
+ ${extra.length?`<p class="podnote" style="color:var(--gold)">Also ${lab(extra[0]).toLowerCase()}: ${extra.map(x=>esc(W[x.n].short)).join(', ')}</p>`:''}
  <p class="podnote">1st choice = 3 points · 2nd = 2 · 3rd = 1</p>
  <p class="hostonly"><button class="chipb" data-start="final">Re-open the vote</button></p></div>`}
 
@@ -949,7 +954,7 @@ function lines(d,win,L){const t=dec(d.v.final),sh=n=>W[n].short,rs=ORDER.map(n=>
  if(rs.length>=8&&rs.every(k=>k>=2))add('polite',['Never said a bad word about any wine. Too polite for this family.','Not a single "Meh" or "Hate it" all night. Who raised you? Oh. We did.','Liked everything. Either very kind or not paying attention.','Zero bad ratings. Would give a five-star review to tap water.']);
  if(rs.length>=6&&new Set(rs).size===1)add('same',['Gave every wine the same rating. Diplomatic. Suspicious.','Pressed the same button every single time. Efficient.','Rated every wine exactly the same. Switzerland wants its neutrality back.','Same vote, every wine. Either a robot or very, very relaxed.']);
  if(rs.length&&rs.length<=7)add('few',[`Voted on just ${rs.length} of 11 wines. Busy refilling, we assume.`,`Missed ${11-rs.length} votes. Was in the kitchen "checking on something."`,`Only voted ${rs.length} times. The rest of the night is unaccounted for.`]);
- if(t0&&t0===win)add('called',['Picked the family winner. Knows how to read a room.','Their #1 was the family winner. Either great taste or great at copying.',`Called ${A} as the winner. Will be insufferable about it.`,'Agreed with the whole family. First time for everything.']);
+ if(t0&&(irv().wins||[]).includes(t0))add('called',['Picked the family winner. Knows how to read a room.','Their #1 was the family winner. Either great taste or great at copying.',`Called ${A} as the winner. Will be insufferable about it.`,'Agreed with the whole family. First time for everything.']);
 
  const lo=rs.length?Math.min(...rs):3,wo=lo<=1?ORDER.find(n=>rated(d,n)===lo&&!t.includes(n)):null;
 
@@ -994,7 +999,7 @@ function rankScreen(g){
  const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
  const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
  const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
- return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`${(()=>{const tt=r.filter(x=>x.t&&Math.round(x.s)===Math.round(r[0].s)),nm=tt.map(x=>esc(W[x.n].short)),lst=nm.length<3?nm.join(' and '):nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1],hit=tt.some(x=>x.n===fw);return `<p class="sub" style="color:var(--gold);font-size:36px">${tt.length>1?'Tied along the way: '+lst:'Along the way: '+lst}. In the final vote: ${esc(W[fw].short)}.${hit?' Consistent!':' Interesting...'}</p>`})()}`:''}
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`${(()=>{const tt=r.filter(x=>x.t&&Math.round(x.s)===Math.round(r[0].s)),nm=tt.map(x=>esc(W[x.n].short)),lst=nm.length<3?nm.join(' and '):nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1],hit=tt.some(x=>irv().wins.includes(x.n));return `<p class="sub" style="color:var(--gold);font-size:36px">${tt.length>1?'Tied along the way: '+lst:'Along the way: '+lst}. In the final vote: ${(()=>{const w=irv().wins,n=w.map(x=>esc(W[x].short));return n.length>1?(n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n[n.length-1])+' (tied)':n[0]})()}.${hit?' Consistent!':' Interesting...'}</p>`})()}`:''}
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
 </div>`;
 }
@@ -1098,13 +1103,13 @@ function rankTalk(g){
   const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>`${x.byK[k]} said ${l} (${k} ${k===1?'point':'points'}${x.byK[k]>1?' each':''})`);
   const pts=[3,2,1,0].reduce((a,k)=>a+k*(x.byK[k]||0),0),mx=3*x.t;
   return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${parts.join(', ')}. That's ${pts} ${pts===1?'point':'points'} out of a possible ${mx}, so ${Math.round(x.s)}%.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
- let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way, which was a separate vote.</p>`}
+ let top='';if(g==='all'){const ws=irv().wins;if(ws.length)top=`<p><b>Wine of the night (the top-3 vote): ${ws.map(w=>esc(W[w].short)).join(' and ')}${ws.length>1?' (tied)':''}.</b> Below is how each wine did along the way, which was a separate vote.</p>`}
  return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live)</div>${top}${lines.join('')}</div>`}
 function finalTalk(){const R=irv();if(!R.B.length)return '';
  const pl=n=>n===1?'1 person':n+' people',lab=['1st','2nd','3rd'],pv=[3,2,1];
  const ls=R.top.map((x,i)=>{const parts=x.c.map((k,j)=>k?`${pl(k)} ranked it ${lab[j]} (${pv[j]} ${pv[j]===1?'point':'points'}${k>1?' each':''})`:'').filter(Boolean);
-  return `<p><b>${i<3?lab[i]+': ':''}${esc(W[x.n].short)}, ${x.pts} ${x.pts===1?'point':'points'}.</b> ${parts.join(', ')}.</p>`});
- const t=R.top,lab2=['1st','2nd','3rd'],tie=[0,1,2].filter(i=>t[i+1]&&t[i].pts===t[i+1].pts).map(i=>{const A=t[i],B=t[i+1],why=A.c[0]!==B.c[0]?'more 1st-place votes':A.c[1]!==B.c[1]?'more 2nd-place votes':'the higher tasting score';return `<p>${esc(W[A.n].short)} and ${esc(W[B.n].short)} tied with ${A.pts} points. ${esc(W[A.n].short)} gets ${lab2[i]} because it had ${why}.</p>`}).join('');
+  return `<p><b>${x.place<=3?(x.tied?'Tied ':'')+lab[x.place-1]+': ':''}${esc(W[x.n].short)}, ${x.pts} ${x.pts===1?'point':'points'}.</b> ${parts.join(', ')}.</p>`});
+ const grpT=[...new Set(R.top.filter(x=>x.tied&&x.place<=3).map(x=>x.place))].map(pl=>R.top.filter(x=>x.place===pl)),tie=grpT.map(g=>{const nm=g.map(x=>esc(W[x.n].short)),l=nm.length<3?nm.join(' and '):nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1];return `<p>${l} tied with ${g[0].pts} points, so they share ${['1st','2nd','3rd'][g[0].place-1]} place.</p>`}).join('');
  return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live): ${pl(R.B.length)} voted</div>${ls.join('')}${tie}</div>`}
 function renderPres(){
  const g=$('guest');let h;
@@ -1131,7 +1136,7 @@ function takeHome(){
  const row=n=>`<div class="thr">${img(n,64)}<div style="flex:1;min-width:0"><div class="thn"><span>${n}.</span> ${esc(W[n].name)}</div><div class="thw">${esc(W[n].where)}</div>${said(n)}</div><div class="thp">${$p(n)}</div></div>`;
  const acts=[1,2,3].map(a=>[a,ORDER.filter(n=>W[n].act===a).sort((x,y)=>x-y)]).filter(x=>x[1].length);
  return `<h2 style="font-size:26px;margin:6px 0 14px">Thanks for coming, ${esc(local.name)}!</h2>
- <div class="card" style="text-align:center;border:2px solid var(--gold)"><div class="kick">The family's favorite</div>${img(w,150).replace('flex:none','margin:8px auto;display:block')}<div style="font-size:22px;font-weight:700">${esc(W[w].name)}</div><div class="thw">${esc(W[w].where)}${PRICE[w]?' · about '+$p(w):''}</div></div>
+ <div class="card" style="text-align:center;border:2px solid var(--gold)"><div class="kick">The family's favorite${R.wins.length>1?' (a tie!)':''}</div>${R.wins.map(w=>`${img(w,150).replace('flex:none','margin:8px auto;display:block')}<div style="font-size:22px;font-weight:700">${esc(W[w].name)}</div><div class="thw">${esc(W[w].where)}${PRICE[w]?' · about '+$p(w):''}</div>`).join('')}</div>
  ${mine.length?`<div class="card"><div class="kick">Your top 3</div>${mine.map((n,i)=>`<div class="thr" style="border:0;padding:8px 0">${img(n,64)}<div style="flex:1"><b style="color:var(--gold)">${['1st','2nd','3rd'][i]}</b> ${esc(W[n].short)}</div><b class="thp">${$p(n)}</b></div>`).join('')}</div>`:''}
  <div class="card"><div class="kick">All 11 wines</div><p class="note" style="margin:4px 0 0">Prices are about what one bottle costs. Screenshot this page to find them later.</p>
  ${acts.map(([a,ns])=>`<div class="tha">${ACTN[a]}</div>${ns.map(row).join('')}`).join('')}</div>`}
