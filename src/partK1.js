@@ -36,7 +36,7 @@ const W={
  opts:["Hand me a chainsaw. I'm converted.", "Tar and roses? Weird, but I like it.", "My gums have filed a complaint.", "Disinherit this one."],
  taste:['Rose petals','Cherry','Licorice','Tar'],rt:null},
 11:{short:'Guidalberto 2024',name:'Tenuta San Guido Guidalberto 2024',where:'Bolgheri, Tuscany, Italy',c:'it',pin:'sg',food:'Roast beef with horseradish cream',
- opts:["\"Table wine\" my foot. This is royalty.", "Smooth operator. Another splash.", "A French wine that got lost.", "Sorry, Marquis. Pour it on the poinsettia."],
+ opts:["Table wine? My foot. This is royalty.", "Smooth operator. Another splash.", "A French wine that got lost.", "Sorry, Marquis. Pour it on the poinsettia."],
  taste:['Blackcurrant','Plum','Cedar','Herbs'],rt:null}
 };
 const RT={
