@@ -847,7 +847,7 @@ function rankScreen(g){
  const fr=ORDER.filter(n=>W[n].c==='fr').map(scoreOf).filter(x=>x.t),it=(g==='all'?ORDER:GROUPS.sparkling.w).filter(n=>W[n].c==='it').map(scoreOf).filter(x=>x.t),avg=a=>a.length?a.reduce((s,x)=>s+x.s,0)/a.length:0;
  const showVs=(g==='all'||g==='sparkling')&&fr.length&&it.length;
  const title=g==='all'?'How you rated them along the way':`${GROUPS[g].t}: the ranking`;const fw=g==='all'?irv().win:null;
- return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`<p class="sub" style="color:var(--gold);font-size:36px">Along the way: ${esc(W[r[0].n].short)}. In the final vote: ${esc(W[fw].short)}.${r[0].n===fw?' Consistent!':' Interesting...'}</p>`:''}
+ return `<div class="pv fit"><div class="kick">${g==='all'?'Finale':'Round results'}</div><h1>${title}</h1>${fw&&any&&r[0].t?`${(()=>{const tt=r.filter(x=>x.t&&Math.round(x.s)===Math.round(r[0].s)),nm=tt.map(x=>esc(W[x.n].short)),lst=nm.length<3?nm.join(' and '):nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1],hit=tt.some(x=>x.n===fw);return `<p class="sub" style="color:var(--gold);font-size:36px">${tt.length>1?'Tied along the way: '+lst:'Along the way: '+lst}. In the final vote: ${esc(W[fw].short)}.${hit?' Consistent!':' Interesting...'}</p>`})()}`:''}
  ${any?rows(r.map((x,i)=>[`${x.t?['1st','2nd','3rd'][i]||(i+1)+'th':'-'} ${W[x.n].short}`,x.s||0,W[x.n].c==='fr'?'var(--fr)':'var(--it)',x.t?Math.round(x.s)+'%':'no votes']),100):'<p class="note">No votes yet. Rankings appear as people vote on each wine.</p>'}
 </div>`;
 }
