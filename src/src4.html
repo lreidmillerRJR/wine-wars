@@ -946,9 +946,9 @@ function rankTalk(g){
  const r=list.map(n=>{const c=counts('like:'+n),byK={};c.forEach(x=>byK[x.k]=x.n);return {n,...scoreOf(n),byK,f:fc?((fc.find(x=>+x.k===n)||{n:0}).n):0}}).sort((a,b)=>(b.s??-1)-(a.s??-1));
  if(!r.some(x=>x.t))return '';
  const lines=r.map(x=>{if(!x.t)return `<p><b>${esc(W[x.n].short)}:</b> no tasting votes.</p>`;
-  const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>x.byK[k]+' '+l);
-  const one=parts.length===1?(x.t===1?'1 person said '+parts[0].replace(/^\d+ /,''):'All '+x.t+' said '+parts[0].replace(/^\d+ /,'')):parts.join(', ');
-  return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${one}.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
+  const parts=[[3,'Love it'],[2,'Like it'],[1,'Meh'],[0,'Hate it']].filter(([k])=>x.byK[k]).map(([k,l])=>`${x.byK[k]} said ${l} (${k} ${k===1?'point':'points'}${x.byK[k]>1?' each':''})`);
+  const pts=[3,2,1,0].reduce((a,k)=>a+k*(x.byK[k]||0),0),mx=3*x.t;
+  return `<p><b>${esc(W[x.n].short)}: ${Math.round(x.s)}%.</b> ${parts.join(', ')}. That's ${pts} ${pts===1?'point':'points'} out of a possible ${mx}, so ${Math.round(x.s)}%.${fc?` ${x.f?pl(x.f)+' picked it as their favorite.':'Nobody picked it as their favorite.'}`:''}</p>`});
  let top='';if(g==='all'){const w=irv().win;if(w)top=`<p><b>Wine of the night (the top-3 vote): ${esc(W[w].short)}.</b> Below is how each wine did along the way.</p>`}
  return `<div class="ptalk"><div class="pmeta">Tonight's numbers (live)</div>${top}${lines.join('')}</div>`}
 function renderPres(){
