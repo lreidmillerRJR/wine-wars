@@ -346,9 +346,10 @@ body.guest #guest{display:block}
 .t3 .md{font-size:48px;line-height:1}.t3 b{font-size:38px;font-family:var(--serif,inherit);line-height:1.1}.t3 .was{font-size:22px;opacity:.85}.t3 q{font-size:26px;font-style:italic;color:#f3e6d6}
 .t3.empty{opacity:.5}
 .verdict{font-size:46px;color:var(--gold);margin:24px 0 0;font-family:var(--serif,inherit)}
-.awards{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
-.aw{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:26px 32px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}
-.aw .ai{grid-row:span 3;font-size:90px}.aw small{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.aw b{font-size:54px;font-family:var(--serif,inherit);line-height:1.1}.aw span:last-child{font-size:24px;opacity:.8}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px}
+.aw b.long{font-size:38px}
+.aw{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:18px 30px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}
+.aw .ai{grid-row:span 3;font-size:76px}.aw small{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.aw b{font-size:54px;font-family:var(--serif,inherit);line-height:1.1}.aw span:last-child{font-size:24px;opacity:.8}
 .plist{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
 .plist .rr{font-size:30px}
 .t3 .tg{font-size:20px;padding:3px 10px}
@@ -836,7 +837,7 @@ S.forEach((s,i)=>s.i=i);
 /* ---------- local state ---------- */
 const LS='iww26b';let local={aromas:{},tally:{},name:'',started:{}};
 try{local=Object.assign(local,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const BUILD='1798085369619';
+const BUILD='1798086057866';
 const VER='version '+new Date(+BUILD||0).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 if(local.build!==BUILD){local.started={};local.tally={};local.build=BUILD;try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
@@ -971,9 +972,13 @@ function peopleScreen(){const L=people(),win=irv().win;
  if(pIdx===0)return `<div class="pv fit"><div class="kick">Finale · the moment of truth</div><h1>Did you stick to your guns?</h1><p class="sub" style="font-size:30px">Person by person: what you said about each wine during the night, versus how you ranked them at the end.</p><div class="names big">${L.map(d=>`<span class="nm">${esc(d.name)}</span>`).join('')}</div></div>`;
  if(pIdx===L.length+1){const by=(f,dir)=>{let b=null,bv=null;L.forEach(d=>{const v=f(d);if(v===null)return;if(bv===null||(dir>0?v>bv:v<bv)){b=d;bv=v}});return b};
   const avg=d=>{const k=ORDER.map(n=>rated(d,n)).filter(x=>x!==undefined);return k.length>=3?k.reduce((a,b)=>a+b,0)/k.length:null};
-  const ff=by(d=>{const f=flipScore(d);return f>0?f:null},1),gen=by(avg,1),tough=by(avg,-1),same=by(d=>{const t=dec(d.v.final);return t.length&&win?(t[0]===win?1:0):null},1);
-  const A=[['🤸','Biggest flip-flopper',ff,'Changed their mind the most between the tasting and the final vote.'],['🎅','Most generous',gen,'Highest average rating all night.'],['🧐','Toughest critic',tough,'Lowest average rating all night.'],['🏆','Called it',same,'Their #1 was the family winner.']].filter(a=>a[2]);
-  return `<div class="pv fit"><div class="kick">Finale</div><h1>The awards</h1><div class="awards">${A.map(([i,t,d,s])=>`<div class="aw"><span class="ai">${i}</span><small>${t}</small><b>${esc(d.name)}</b><span>${s}</span></div>`).join('')}</div></div>`}
+  const ff=by(d=>{const f=flipScore(d);return f>0?f:null},1),gen=by(avg,1),tough=by(avg,-1);
+  const uniq=by(d=>{const df=[];ORDER.forEach(n=>{const k=rated(d,n);if(k===undefined)return;const o=L.filter(x=>x!==d).map(x=>rated(x,n)).filter(x=>x!==undefined);if(o.length)df.push(Math.abs(k-o.reduce((a,b)=>a+b,0)/o.length))});return df.length>=5&&L.length>2?df.reduce((a,b)=>a+b,0)/df.length:null},1);
+  const fans=ws=>{const c=L.map(d=>[d,ws.filter(n=>rated(d,n)===3).length]),m=Math.max(0,...c.map(x=>x[1]));return m?c.filter(x=>x[1]===m).map(x=>x[0]):[]};
+  const nm=a=>a.length===1?a[0].name:a.length===2?a[0].name+' and '+a[1].name:a.length===3?a[0].name+', '+a[1].name+' and '+a[2].name:a[0].name+', '+a[1].name+' and '+(a.length-2)+' others';
+  const bub=fans(GROUPS.sparkling.w),red=fans(GROUPS.red.w),one=d=>d?{name:d.name}:null,grp=a=>a.length?{name:nm(a),many:a.length>1}:null;
+  const A=[['🤸','Biggest flip-flopper',one(ff),'Changed their mind the most between the tasting and the final vote.'],['🎅','Most generous',one(gen),'Highest average rating all night.'],['🧐','Toughest critic',one(tough),'Lowest average rating all night.'],['🥁','Unique palate',one(uniq),'Their ratings were the most different from everyone else\'s.'],['🍾','Bubbles lover',grp(bub),'Most "Love it" votes for the bubbles.'],['🍷','Red lover',grp(red),'Most "Love it" votes for the reds.']].filter(a=>a[2]);
+  return `<div class="pv fit"><div class="kick">Finale</div><h1>The awards</h1><div class="awards">${A.map(([i,t,d,s])=>`<div class="aw"><span class="ai">${i}</span><small>${t}${d.many?' (tie)':''}</small><b${d.name.length>22?' class="long"':''}>${esc(d.name)}</b><span>${s}</span></div>`).join('')}</div></div>`}
  const d=L[pIdx-1],t=dec(d.v.final);
  return `<div class="pv fit pp"><div class="kick">Person ${pIdx} of ${L.length}</div><h1>${esc(d.name)}</h1>
  <div class="sub3">During the tasting</div><div class="strip">${ORDER.map(n=>{const s=said(d,n);return `<div class="st ${s?'k'+s.k:'none'}"><b>${n}</b><span>${s?s.tag:'no vote'}</span></div>`}).join('')}</div>
